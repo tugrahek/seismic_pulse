@@ -1,0 +1,315 @@
+# Seismic Pulse: project roadmap
+
+References such as "§4" point to sections of the course project document (Seismic Pulse, Term Project v4).
+Submission deadline: 30 December 2026.
+
+## 1. Goal and architecture
+
+Seismic Pulse is a Kappa pipeline for earthquake detection, forecasting and early magnitude estimation. Two weeks of 2019
+Ridgecrest seismometer data (4-18 July 2019, about 40 HHZ stations) are replayed through Kafka as if they were live, processed
+by one code base that runs both as a live stream and as a bounded rebuild, written to HDFS behind Hive tables, and checked by
+the course scorer against the official catalog and phase picks.
+
+```
+ producers (Linux containers)        engine (PySpark, Track A)            storage / serving            evaluation
+ -----------------------------       ---------------------------------    -------------------------    --------------
+ waveform chunks  -> seis.waveform.chunks --+                             /seismic/live/*    (Avro)
+                                            +-> Spark Structured Streaming -> /seismic/bounded/* (Parquet) -> course scorer
+ catalog feed     -> seis.catalog.feed    --+   live: continuous query        Hive external tables          (JSON metrics,
+                                                bounded: Trigger.AvailableNow, same code                    one run_id per run)
+```
+
+- One replayable event log (Kafka) and one code base. The live run reads the topics as a stream; the bounded run reads a closed
+  offset range of the same topics as fast as possible and stops (§5). There is no separate batch pipeline for stateful logic.
+- Track A (Spark, PySpark, Structured Streaming 4.x). Kafka 4.1, HDFS 3.4 and Hive 4.0.1 are the course cluster (§6).
+- Two clocks are never mixed: `_event_ms` fields are on the 2019 time line, `_wall_ms` fields record when the system acted
+  (§3.2). All times are UTC.
+- Output contract: six tables fixed by the course (§7): `triggers_avro`, `candidates_avro`, `station_health_avro`,
+  `predictions_avro`, `region_profiles_pq`, `experiment_runs`.
+- Every result must be rebuildable from the replay set: waveform chunks, catalog feed, static files, and versioned rules and
+  models (§3.3).
+
+## 2. Phase overview
+
+| Phase | Scope | Status |
+|---|---|---|
+| 0 | Environment and cluster | Done |
+| 1 | Replay into Kafka, Spark runtime, speed-layer skeleton (includes the technology spike, §6) | Not started |
+| 2 | UC1 station triggers | Not started |
+| 3 | UC2 candidates and catalog matching | Not started |
+| 4 | Batch and serving layer in Hive | Not started |
+| 5 | UC3 7-day forecasts (`forecast_m3_7d`) | Not started |
+| 6 | UC4 early magnitude (`eew_magnitude`) | Not started |
+| 7 | Scorer integration and evaluation | Not started |
+| 8 | Demo hardening | Not started |
+| 9 | Report and submission | Not started |
+
+Grading weights (§8.3): UC1 15, UC2 15, UC3 15, UC4 10, Kappa 15, Robustness 20, Report and demo 10.
+
+## 3. Phases
+
+### Phase 0: Environment and cluster
+
+- **Status:** Done.
+- **Goal:** a reproducible local cluster and Python environment that survive restarts without data loss.
+- **Prerequisites:** course package verified against its checksums.
+- **Deliverables / facts established:**
+  - Course package verified: 8020 of 8020 files match `SHA256SUMS`. It is read-only input and is not tracked.
+  - Repository, Windows virtual environment with pinned requirements, cluster wrapper `scripts/compose.ps1` and
+    `docker/compose.override.yml` (project name `seismic`, course file plus override).
+  - HDFS format fix: the stock course compose runs `hdfs namenode -format -force` on every start because the name directory it
+    guards is never the one in use. The override puts the name directory and the guard on the same path inside a volume, so the
+    NameNode is formatted once.
+  - Persistence: Kafka logs, NameNode metadata, DataNode blocks and the Hive metastore DB live in four named volumes. Four
+    stop/start cycles left Kafka topics, HDFS files and Hive tables identical (16 compared values, no differences). No anonymous
+    volumes remain.
+  - Start and stop behaviour: healthchecks with ordered start; the Hive services run their JVM as PID 1 so `stop` finishes in
+    about 3 s with exit code 143; `start --wait` takes about 34 s on a warm machine.
+  - Memory: container limits total 4992 MiB (idle use about 2 GiB), inside an 8 GB WSL VM cap.
+  - Hive 4.0.1 schema is initialised with `-initOrUpgradeSchema`, which is safe on every start. The six contract tables were
+    applied once (the DDL is not idempotent).
+  - Windows Smart App Control blocks ObsPy's native `mseed` extension on the host. ObsPy-dependent code (producers, helper
+    tests) therefore runs only in Linux containers from a pinned `python:3.12-slim` image digest. The scorer, `fastavro` and
+    `pyarrow` run on the host.
+  - Smoke tests passed for Kafka (produce/consume) and HDFS (write/read after restart).
+- **Exit criteria (met):** five services healthy; state identical across stop/start cycles; memory within limits; contract
+  tables exist in Hive.
+- **Deviations:** none from the course document. Carried into Phase 1: an Avro row read back through Hive, behaviour under load,
+  and the fact that the DataNode port is not published (engines that write to HDFS must run inside the compose network).
+
+### Phase 1: Replay into Kafka, Spark runtime, speed-layer skeleton
+
+- **Status:** Not started.
+- **Goal:** prove that the chosen engine can carry the whole design (the technology spike, §6) and put the skeleton of the
+  live/bounded code base on the cluster.
+- **Prerequisites:** Phase 0.
+- **Deliverables:**
+  - Phase 1a: runtime, replay, bounded skeleton.
+    - Spark 4.x engine container inside the compose network, within the remaining memory budget.
+    - Reference producers run in Linux containers with a shared `--wall-zero`; the replay offset of each run is logged (§3.2).
+    - Dev-tier replay (stations CLC, TOW2, SRT, JRC2, SLA; 2019-07-06 only, §2.3) into scratch topics named `p1.*`.
+    - Shared module with live and bounded launchers, so the bounded run is the same query on bounded input
+      (`Trigger.AvailableNow`, §5); configuration file tagged `rule_version=v1` (§4); an `experiment_runs` row written for every
+      run (§5 experiment 6); file sinks that roll by size or time to avoid tiny HDFS files (§9).
+    - Avro written by the engine and read through a Hive table.
+  - Phase 1b: recovery and timers.
+    - Graceful stop and hard kill of the live job followed by restart, with no lost and no duplicated output.
+    - Stateful event-time timer probe: keyed state, and a timer that fires on a quiet partition (heartbeats plus
+      `spark.sql.streaming.multipleWatermarkPolicy`, §6).
+    - Cleanup of the scratch `p1.*` topics, done only with explicit owner approval.
+  - Replay set: the real topics `seis.waveform.chunks` and `seis.catalog.feed` are filled once, as the clean replay set, only
+    after the code is stable (§3.3). Retention choice (keep both topics, or archive chunks in HDFS and replay with original
+    timestamps) is made after measuring size on the Dev tier; the full tier is about 24 million messages and 19 GB raw before
+    replication and checkpoints.
+  - Technology spike write-up for the report (graded within the Kappa points, §6).
+- **Exit criteria:**
+  1. The same stateful job produces identical output live and bounded on Dev-tier data.
+  2. A timer fires on a quiet partition; the probe shows the firing in the output.
+  3. A killed and restarted live job produces no missing and no duplicate rows, checked with Hive queries; the guarantee
+     achieved is named.
+  4. Avro written by the engine is readable through its Hive table (count and one row compared with the source).
+  5. The engine runs within the memory budget next to the cluster; peak memory is recorded.
+  6. The `p1.*` scratch topics are removed (with approval); the real topics hold the clean replay set with offsets recorded.
+- **Deviations:** if the spike fails, the first response is a reduced scope within Track A (for example fewer stations,
+  simpler state, smaller micro-batches). A switch of track happens only if the failure is fundamental, and is recorded in the
+  change log. Adjustment required by the course document: the spike comes first (§6), so it is part of this phase.
+
+### Phase 2: UC1 triggers
+
+- **Status:** Not started.
+- **Goal:** turn waveform chunks into station trigger events and per-minute station health (§4 UC1).
+- **Prerequisites:** Phase 1 (engine, replay, shared module).
+- **Deliverables:**
+  - Per-channel reordering with allowed lateness L (compared at 1 s and 5 s): duplicates dropped and counted, too-late chunks
+    sent to a side output and treated as gaps, heartbeats advance time but never enter the signal.
+  - Band-pass filter and recursive STA/LTA from the provided helpers, with state carried between chunks; helpers reproduce the
+    shared test vectors.
+  - `TRIGGER_ON` above 4.0 and `TRIGGER_OFF` below 1.5; reset after a gap longer than 1 s and a 30 s silent warm-up.
+  - Station health every minute: chunks, duplicates, too-late chunks, gap seconds, mean delay.
+  - Thresholds in the rule file, tagged `rule_version=v1`.
+  - Writers for `triggers_avro` and `station_health_avro`.
+- **Exit criteria:**
+  - All five ordering fixtures (in order, reversed, duplicated, jittered, gapped) give the expected triggers, duplicate counts
+    and too-late counts for L = 1 s and L = 5 s.
+  - Scorer UC1 output (precision, recall and trigger latency against the official P picks, one-to-one within 2 s) is produced
+    for the Dev tier and stored with its `run_id`.
+  - Both tables are queryable in Hive for that run.
+- **Deviations:** none.
+
+### Phase 3: UC2 candidates and catalog matching
+
+- **Status:** Not started.
+- **Goal:** associate triggers into candidate earthquakes and confirm them against a catalog that arrives late and changes
+  (§4 UC2).
+- **Prerequisites:** Phase 2; the catalog feed topic from Phase 1.
+- **Deliverables:**
+  - Association: triggers from different stations within 15 s and within 150 km of the first station form a candidate;
+    `PRELIMINARY` at the 3rd station, `CONFIRMED` at the 4th, `DISCARDED` if 4 stations are never reached; deterministic
+    `candidate_id` (hash of first trigger time and first station).
+  - Catalog consumption that uses only versions with `available_at` not later than the processing time (§3.2).
+  - Matching with the reference rule (0-30 s after origin, 150 km, score = time term + distance term, greedy one-to-one,
+    stated tie-breaks); re-matching within 60 s of a revised event and retraction of replaced matches.
+  - Lifecycle: `PRELIMINARY` -> `CONFIRMED` -> `PENDING_VALIDATION` -> `MATCHED` or `UNMATCHED` (no catalog event within 24 h);
+    `MATCHED` -> `REVISED`; `UNMATCHED` -> `MATCHED` on a late entry.
+  - Writer for `candidates_avro`.
+- **Exit criteria:**
+  - Catalog revision fixtures give the expected result.
+  - Scorer UC2 output: matched rate, false candidates per day, share of `DISCARDED`, time-to-match.
+  - One `REVISED` example and one late `UNMATCHED` -> `MATCHED` example are shown in Hive.
+  - One busy aftershock hour is one-to-one and identical after a replay.
+- **Deviations:** none.
+
+### Phase 4: Batch and serving layer in Hive
+
+- **Status:** Not started.
+- **Goal:** make every result queryable, rebuildable and comparable between live and bounded runs (§5, §7).
+- **Prerequisites:** Phase 1 (bounded skeleton); tables land incrementally as Phases 2, 3, 5 and 6 produce data.
+- **Deliverables:**
+  - External tables under `/seismic/` as in the course DDL: live Avro tables and bounded Parquet tables; times as BIGINT epoch
+    milliseconds in Avro and TIMESTAMP in Parquet; `run_id` on every row; partitions `dt` plus `rule_version` (UC1-UC3) or
+    `model_name` plus `model_version` (predictions); registration with `MSCK REPAIR TABLE`.
+  - File layout the scorer reads: files ending `.avro` or `.parquet` under `<table>/k=v/` folders.
+  - The bounded run writing Parquet for the same logical outputs as the live run.
+  - Reconciliation tooling (§5 experiment 1): compare final logical state by deterministic keys (triggers, final candidate
+    states, matches, slot features, forecasts), ignoring wall-clock fields and file order, and classify every difference.
+  - Reprocessing mechanism for v2 (§5 experiment 3): run beside v1 from the earliest offset as a new consumer group or
+    application id (`rule_version=v2`, `model_version=v2`), compare in Hive, document switch and roll-back; Avro schema
+    resolution keeps old files readable through the same table when a defaulted field is added.
+  - Rolling of sink files by size or time (§9).
+- **Exit criteria:**
+  - All six contract tables are queryable in Hive for a Dev-tier run.
+  - The reconciliation script runs on Dev-tier live and bounded outputs and produces a classified difference report.
+  - A table holding both old-schema and new-schema Avro files returns all rows, with the default for the new field.
+  - Small-file check: no partition holds thousands of tiny files after a one-day run.
+- **Deviations:** the course asks for Parquet from the bounded run; which Avro-named contract tables also get a Parquet twin is
+  a design choice (extra tables are allowed, §0) and is decided here.
+
+### Phase 5: UC3 7-day forecasts
+
+- **Status:** Not started.
+- **Goal:** every 6 hours, give each of the 140 region cells the probability of an M >= 3 earthquake in the next 7 days, and
+  evaluate it (§4 UC3, §4.5).
+- **Prerequisites:** catalog feed topic and static files (Phase 1); Hive tables and bounded runs (Phase 4). Does not depend on
+  Phases 2 and 3.
+- **Deliverables:**
+  - Latest-version map per cell for all catalog events, with revisions replacing earlier entries (also across cells).
+  - Features at each slot tick (00, 06, 12, 18 UTC) for every cell, quiet ones included, from versions with `available_at`
+    not later than the slot: `n_1d`, `n_7d`, `n_30d`, `n_m3_30d`, `max_mag_7d`, `hours_since_m3`, `rate_ratio_7d`, `fault_km`.
+  - Shared model format (JSON with `model_name`, `model_version`, `type`, `feature_version`, `features`, `coefficients`) and one
+    scoring function; model registry, training sets and labels as shared tables with a `model_name` column.
+  - Reference logistic regression `forecast_m3_7d`, trained as a bounded job (Spark MLlib) with a time split
+    (train 2000-2017, validate 2018, test 2019, §2.3); base-rate forecast stored beside it; forecasts never rewritten.
+  - Labels decided at `t + 14 days`, `PENDING_LABEL` before that (never 0); warm-up slots from 2019-06-04 tagged `is_warmup`
+    and left out of live metrics.
+  - Delayed-label join that evaluates a prediction when its label arrives and again when the label changes.
+  - Writers for `region_profiles_pq` and `predictions_avro` (model `forecast_m3_7d`, entity = cell id such as `35.5_-118.0`).
+- **Exit criteria:**
+  - `n_30d` of three cells at the first live slot equals an independent Hive query.
+  - Revision fixtures (M2.9 -> M3.1; an event moving between cells) keep the counts right.
+  - Brier and Brier skill scores for 2018 and 2019 (mature labels only), a 10-bin calibration plot for 2019, and a plot of the
+    Ridgecrest cell for 4-17 July 2019 with the M6.4 and M7.1 marked, plus a short paragraph on what the model saw before each.
+- **Deviations:** none.
+
+### Phase 6: UC4 early magnitude
+
+- **Status:** Not started.
+- **Goal:** estimate magnitude from the first 3 s of P wave, decide whether to alert, and measure the latency of doing so
+  (§4 UC4).
+- **Prerequisites:** Phases 2 and 3 (candidates, `PRELIMINARY` events); model format and registry from Phase 5; static files and
+  training windows.
+- **Deliverables:**
+  - Scoring on each `PRELIMINARY` candidate once the 3 s window of its 3rd station is complete.
+  - Features: log10 of peak displacement and the dominant period averaged over the first three stations, plus mean log distance
+    from the first station to stations 2 and 3. Nothing comes from the catalog.
+  - Training rows (one per candidate) from replaying each event's training windows through the same UC1 and UC2 code as a small
+    bounded run; picks only confirm the P wave (within 1 s); excluded events reported by magnitude and station.
+  - Reference linear model `eew_magnitude` (train 2010-2017, validate 2018), alert at M >= 4.0, stored as model JSON.
+  - Wall-clock timing fields on every prediction: `third_chunk_arrival_wall_ms`, `ready_wall_ms`, `alert_emitted_wall_ms`.
+  - Lead-time computation for the two `--speed 1` windows from the logged replay offset and the S arrival estimated from the
+    catalog hypocentre at 3.5 km/s (evaluation only).
+  - Writer for `predictions_avro` (model `eew_magnitude`, entity = `candidate_id`).
+- **Exit criteria:**
+  - Mean absolute magnitude error on 2018 and on the 2019 live window.
+  - Hits, misses and false alarms against catalog events of M >= 4 (alerts on `DISCARDED` candidates are false).
+  - Median and 95th-percentile scoring and end-to-end latencies.
+  - Lead time per city for the M6.4 and M7.1, with blind-zone cities named; negative values reported as they are.
+  - Latency budget (3 s window, up to 2 s chunking, L, processing) for L = 1 s and 5 s.
+  - Statement on whether the model underestimated the large earthquakes.
+- **Deviations:** none.
+
+### Phase 7: Scorer integration and evaluation
+
+- **Status:** Not started.
+- **Goal:** run the full tier, score it with the course scorer, and carry out the required experiments (§5).
+- **Prerequisites:** Phases 2-6; Phase 4 tooling.
+- **Deliverables:**
+  - Export of `/seismic` from HDFS and scorer runs for the 14-day window (`--uc 1,2,3,4`), one scorer JSON per `run_id`.
+  - Experiment 1, reconciliation: 14 days live, then bounded, canonical input; every difference classified.
+  - Experiment 2, late-data sensitivity: one day with jitter 0 and 5 s and L = 1 s and 5 s; trigger and candidate counts and
+    too-late chunks (a sensitivity study, not an equality test).
+  - Experiment 3, reprocessing with v2: one changed detector rule and v2 of one model with a new defaulted field, run beside v1.
+  - Experiment 4, fault tolerance: kill the live job during the M7.1 hour and restart; Hive queries show no lost or duplicated
+    trigger, candidate, alert or forecast; guarantee named; recovery time (kill to first new output).
+  - Experiment 5, performance: throughput of the 14 days at `--speed max` with parallelism 1, 2 and 4 on 12 partitions; latencies
+    in the two `--speed 1` windows; HDFS bytes and one query time, Avro against Parquet.
+  - Experiment 6, provenance: one `experiment_runs` row per run.
+- **Exit criteria:**
+  - Every experiment has a `run_id`, the scorer output where applicable, and Hive screenshots.
+  - The scorer self-test passes locally, and the scorer reads the exported tables without errors for all four use cases.
+- **Deviations:** the full-tier volume (about 19 GB raw) may not fit the host disk or memory budget. If so, the reduction (for
+  example fewer stations or fewer days for some experiments) is applied explicitly, justified and stated in the report; the
+  Dev tier remains the primary development target (§2.3, §3.3).
+
+### Phase 8: Demo hardening
+
+- **Status:** Not started.
+- **Goal:** a presentation and demo that start from a cold machine and work without manual repair (§8.2).
+- **Prerequisites:** Phase 7 results; a stable cluster configuration.
+- **Deliverables:**
+  - Clean-start script: start the cluster, wait until healthy, check topics, tables and engine, and print a readiness summary.
+  - Runbook covering start, demo steps, stop and the checks to run between steps.
+  - Short-window replay for the demo: triggers and candidates arriving and queried in Hive.
+  - Failure drills with expected outcomes: engine kill and restart, broker restart, late data, unavailable Hive.
+- **Exit criteria:**
+  - The demo runs end to end from a cold start twice in a row without manual fixes.
+  - Time from cold start to first visible trigger is measured and recorded in the runbook.
+  - Each failure drill has been executed once and its outcome matches the runbook.
+- **Deviations:** none.
+
+### Phase 9: Report and submission
+
+- **Status:** Not started.
+- **Goal:** deliver the final .zip and report (§8.2).
+- **Prerequisites:** Phase 7 results; Phase 8 runbook.
+- **Deliverables:**
+  - Archive with code (producers, shared module, live and bounded launchers, training jobs, v2 deployment) and configuration
+    (cluster and topic setup, Hive DDL, Avro schemas, rule files, model JSON files).
+  - Report (PDF or Markdown) with names and student numbers; the track and why; the technology spike; a deployment diagram; how
+    to run everything; one section per acceptance check (§4) and per experiment (§5), each with its `run_id`, the scorer output
+    and Hive screenshots; a short discussion of the hardest data problems and what another track would have done differently;
+    the honesty note on limits; data citations (SCEDC doi:10.7909/C3WD3xH1; network CI doi:10.7914/SN/CI).
+  - Presentation with the live demo.
+- **Exit criteria:**
+  - The archive unpacks and runs from a clean checkout following the report's instructions.
+  - Every number in the report names its `run_id`.
+  - Submission delivered by 30 December 2026.
+- **Deviations:** none.
+
+## 4. Dependencies and parallel work
+
+- Critical path: 0 -> 1 -> 2 -> 3 -> 6 -> 7 -> 8 -> 9. Phase 1 gates everything else.
+- Phase 5 (UC3) needs only the catalog feed, static files and the Phase 4 table and bounded-run basics, so it can run in parallel
+  with Phases 2 and 3.
+- Phase 4 is incremental: each use case adds its tables, and the generic parts (reconciliation, v2 mechanism, file layout) are
+  built once after the Phase 1 bounded skeleton exists.
+- Phase 6 starts after Phases 2 and 3 produce `PRELIMINARY` candidates; its training-row job reuses their code unchanged. Model
+  format and registry come from Phase 5, so the shared parts of Phases 5 and 6 should be built once.
+- Phases 7 and 8 are serial because they share the cluster and its memory budget. Report drafting (Phase 9) can start as soon as
+  Phase 2 has results.
+
+## 5. Change log
+
+| Date | Phase | Change | Reason |
+|---|---|---|---|
+| 2026-12-09 | 0 | Phase 0 recorded as done (host setup, cluster runtime verified) | Baseline for the roadmap |
+| 2026-12-09 | all | Roadmap created | Planning baseline for phases 1-9 |
