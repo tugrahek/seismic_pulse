@@ -1,0 +1,17 @@
+# Runs a job from src/jobs in the Spark engine container (compose service "spark", profile spark), local mode.
+#   .\scripts\spark-submit.ps1 phase1_chunk_index --mode bounded --topic p1.seis.waveform.chunks
+#   .\scripts\spark-submit.ps1 phase1_avro_probe
+# Driver memory and JVM options are fixed here (they cannot be set after the JVM starts); everything else is in
+# src/seismic/session.py and conf/rules.v1.json. The git commit is passed in as CODE_COMMIT for the experiment_runs row.
+$ErrorActionPreference = 'Continue'
+$root = Split-Path -Parent $PSScriptRoot
+if ($args.Count -lt 1) { [Console]::Error.WriteLine('usage: spark-submit.ps1 <job> [job args...]'); exit 2 }
+$job = $args[0]
+$rest = @($args | Select-Object -Skip 1)
+$commit = (& git -C $root rev-parse --short HEAD).Trim()
+if (& git -C $root status --porcelain) { $commit = "$commit-dirty" }
+& "$PSScriptRoot\compose.ps1" run --rm -T -e "CODE_COMMIT=$commit" spark /opt/spark/bin/spark-submit `
+    --master 'local[2]' --driver-memory 896m `
+    --driver-java-options '-Duser.language=en -Duser.country=US' `
+    "/work/src/jobs/$job.py" @rest
+exit $LASTEXITCODE

@@ -125,6 +125,36 @@ services:
       retries: 12
       start_period: 120s
 
+  # Spark engine for the job code in src/. Not started by "up" (profile); jobs run with scripts/spark-submit.ps1 (compose run).
+  # Runs inside the compose network because the DataNode port is not published. The image declares no volumes
+  # (checked), so there is nothing to cover with tmpfs; /tmp is a tmpfs for Spark's scratch space and counts towards the limit.
+  spark:
+    image: seismic-spark:4.0.2
+    profiles: ["spark"]
+    init: true               # a PID 1 without signal handlers ignores SIGTERM (see the Hive services)
+    mem_limit: 2048m
+    working_dir: /tmp
+    environment:
+      HADOOP_CONF_DIR: /opt/hadoop-conf
+      PYTHONPATH: /work/src:/opt/spark/python:/opt/spark/python/lib/py4j-0.10.9.9-src.zip
+    volumes:
+      - ./conf/core-site.xml:/opt/hadoop-conf/core-site.xml:ro   # fs.defaultFS and datanode hostnames (course file)
+      - ../contract:/contract:ro                                  # Avro schemas of the contract tables
+      - ../../src:/work/src:ro
+      - ../../conf:/work/conf:ro
+      - ../../out:/out:ro                                         # replay logs (replay offset of the run)
+    tmpfs:
+      # exec is required: Docker mounts tmpfs noexec by default, and the JVM loads native libraries (Snappy, LZ4)
+      # that it extracts into /tmp.
+      - /tmp:exec,mode=1777,size=512m
+    depends_on:
+      kafka:
+        condition: service_healthy
+      namenode:
+        condition: service_healthy
+      datanode:
+        condition: service_healthy
+
 volumes:
   kafka-data: {}
   namenode-data: {}

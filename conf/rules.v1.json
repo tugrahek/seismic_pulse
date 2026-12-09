@@ -1,0 +1,15 @@
+{
+  "rule_version": "v1",
+  "track": "A-spark",
+  "assets_version": "course-assets-v1",
+  "output_root": "/spike/phase1",
+  "checkpoint_root": "/spike/phase1/checkpoints",
+  "kafka": {
+    "bootstrap": "kafka:19092",
+    "max_offsets_per_trigger": 100000
+  },
+  "sink": {
+    "live_trigger_seconds": 10,
+    "max_records_per_file": 500000
+  }
+}

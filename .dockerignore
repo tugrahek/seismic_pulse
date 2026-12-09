@@ -1,0 +1,5 @@
+*
+!requirements.txt
+!requirements-replay.txt
+!docker/spark/requirements-spark.txt
+!cache/jars

@@ -80,13 +80,55 @@ Host ports: Kafka 9092, HDFS UI 9870 and RPC 8020, HiveServer2 10000
 
 The HDFS DataNode port is not published, so engines that write to HDFS must run inside the compose network.
 
+## Replay and Spark jobs
+
+Run from the project root in PowerShell with the cluster up (`.\scripts\compose.ps1 up -d --wait`). The plan and status of
+each phase are in `docs/ROADMAP.md`.
+
+1. Images, once. The Linux replay image: `docker build -f docker/replay/Dockerfile -t seismic-replay:1 .`. The Spark image
+   needs the Kafka and Avro jars that Spark does not ship. Resolve them with Maven into `cache/jars` (see
+   `docker/spark/pom.xml` and the checksums in `docker/spark/jars.lock`), then
+   `docker build -f docker/spark/Dockerfile -t seismic-spark:4.0.2 .`.
+2. Prefetch the Dev-tier waveforms, resumable (about 93 MB): `.\scripts\fetch-waveforms.ps1`.
+3. Replay into scratch topics. Only topics named `p1.*` are accepted; the real replay-set topics are never written by these
+   scripts. A dry run (`--out`) writes the messages to a file instead of Kafka and gives the expected counts and fingerprint:
+
+   ```powershell
+   $wz = [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds() + 5000
+   .\scripts\replay.ps1 run_producer waveform p1.seis.waveform.chunks --bootstrap kafka:19092 --stations dev `
+       --start 2019-07-06T03:00:00Z --end 2019-07-06T04:00:00Z --speed max --align-at 2019-07-06T03:00:00Z `
+       --wall-zero $wz --log /out/replay/waveform_log.jsonl --cache /cache
+   .\scripts\replay.ps1 verify_topic --topic p1.seis.waveform.chunks --compare /out/replay/waveform_dryrun.jsonl
+   ```
+
+4. Spark job, bounded (the same query runs live with `--mode live`). Each run writes to its own `run_id=<id>` folder, because a
+   file-sink directory that has already committed a batch silently skips a new run's batch:
+
+   ```powershell
+   .\scripts\spark-submit.ps1 phase1_chunk_index --mode bounded --topic p1.seis.waveform.chunks
+   ```
+
+5. Hive: create the scratch tables once with `.\scripts\hive.ps1 -File sql\phase1_spike.sql`, register new partitions with
+   `.\scripts\hive.ps1 -Query 'MSCK REPAIR TABLE spike.chunk_index_runs_pq'`, then query, for example
+   `.\scripts\hive.ps1 -Query 'SELECT run_id, count(*) FROM spike.chunk_index_runs_pq GROUP BY run_id'`.
+6. Avro through Hive: `.\scripts\spark-submit.ps1 phase1_avro_probe`, then `.\scripts\check-avro-probe.ps1`. Avro is written with
+   the `deflate` codec so that the course scorer's reader needs no extra package.
+
+Settings live in `conf/rules.v1.json` (tagged `rule_version=v1`). Every run appends one row to `experiment_runs`.
+
 ## Layout
 
 | Path | Content |
 |---|---|
-| `docker/` | compose override for the course cluster |
-| `scripts/` | cluster wrapper |
-| `requirements.txt` | pinned Python packages |
+| `docker/` | compose override for the course cluster (adds the `spark` service); `spark/` and `replay/` image definitions |
+| `scripts/` | cluster wrapper, waveform prefetch, replay, Spark and Hive helpers |
+| `src/seismic/` | shared module: configuration, Spark session, run provenance, live/bounded launcher |
+| `src/jobs/` | Spark jobs (Phase 1: chunk index skeleton, Avro probe) |
+| `src/replay/` | wrapper for the reference producers and the topic verifier |
+| `conf/` | rule/config files, one per `rule_version` |
+| `sql/` | Hive DDL for scratch tables |
+| `docs/ROADMAP.md` | phases, status, deviations, change log |
+| `requirements.txt`, `requirements-replay.txt` | pinned Python packages (host; replay image) |
 | `course-assets-v1/` | fixed course package (not tracked) |
 
 ## Data and citations

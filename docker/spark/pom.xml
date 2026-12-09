@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Resolver for the jars that the Spark 4.0.2 distribution does not ship: the Kafka source/sink and the Avro data source.
+  Used once on the build machine:
+    mvn -B -ntp -f docker/spark/pom.xml dependency:copy-dependencies -DincludeScope=runtime ^
+        -DoutputDirectory=cache/jars-all -Dmaven.repo.local=cache/m2
+  The jars that Spark already contains are filtered out, the rest is recorded in jars.lock and copied into the image,
+  so no package resolution happens when a job runs.
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>local.seismic</groupId>
+  <artifactId>spark-extra-jars</artifactId>
+  <version>1</version>
+  <packaging>pom</packaging>
+  <dependencies>
+    <dependency>
+      <groupId>org.apache.spark</groupId>
+      <artifactId>spark-sql-kafka-0-10_2.13</artifactId>
+      <version>4.0.2</version>
+    </dependency>
+    <dependency>
+      <groupId>org.apache.spark</groupId>
+      <artifactId>spark-avro_2.13</artifactId>
+      <version>4.0.2</version>
+    </dependency>
+  </dependencies>
+</project>

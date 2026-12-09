@@ -1,0 +1,9 @@
+# Jars added to /opt/spark/jars (not shipped with Spark 4.0.2). Generated from docker/spark/pom.xml with Maven 3.9.10.
+# Base distribution: apache/spark@sha256:87e5d6062e955a045b68376bbf97487d5057ecd8f4f896fb0590339981645de3 (4.0.2, Scala 2.13, Java 17)
+# Direct coordinates: org.apache.spark:spark-sql-kafka-0-10_2.13:4.0.2, org.apache.spark:spark-avro_2.13:4.0.2
+# sha256  size  file
+6d3bd18df8410f3e31b031aca582cc109342358a62a2759ebd0c4cdf30d06f8b  150048  commons-pool2-2.12.0.jar
+7568b998572d256f0b7bc0afdc1b7a2588b8b08415c62ce314c864a6851ae9d9  9215194  kafka-clients-3.9.1.jar
+fd102b6c6754f72f53a01ac882f0da2b1a6f9f02127647ac3e1f0ca951d4433b  90388  spark-avro_2.13-4.0.2.jar
+faa232c017b0cb4480c14643eb82abf6d0cac4b4d032059bf999b9246d045eb6  467924  spark-sql-kafka-0-10_2.13-4.0.2.jar
+cc5ccc2f8d0d600cb1c356f3de21fb8b21cfaae16e73e350f4fd25a2d727a7ce  64979  spark-token-provider-kafka-0-10_2.13-4.0.2.jar

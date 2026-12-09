@@ -34,7 +34,7 @@ the course scorer against the official catalog and phase picks.
 | Phase | Scope | Status |
 |---|---|---|
 | 0 | Environment and cluster | Done |
-| 1 | Replay into Kafka, Spark runtime, speed-layer skeleton (includes the technology spike, §6) | Not started |
+| 1 | Replay into Kafka, Spark runtime, speed-layer skeleton (includes the technology spike, §6) | In progress (1a done, 1b open) |
 | 2 | UC1 station triggers | Not started |
 | 3 | UC2 candidates and catalog matching | Not started |
 | 4 | Batch and serving layer in Hive | Not started |
@@ -79,7 +79,22 @@ Grading weights (§8.3): UC1 15, UC2 15, UC3 15, UC4 10, Kappa 15, Robustness 20
 
 ### Phase 1: Replay into Kafka, Spark runtime, speed-layer skeleton
 
-- **Status:** Not started.
+- **Status:** In progress. Phase 1a is done (2026-12-09); Phase 1b (recovery tests, timer probe, scratch topic cleanup) has not
+  started.
+- **Phase 1a results:**
+  - Engine: image `seismic-spark:4.0.2` (official Spark 4.0.2 distribution and Java 17 from a pinned `apache/spark` digest, on
+    the pinned `python:3.12-slim`; Kafka and Avro jars baked in, listed in `docker/spark/jars.lock`). Compose service `spark`
+    (profile, 2048 MiB limit, `init: true`) inside the cluster network. Measured peak memory of the whole stack during a run:
+    3.65 GiB (the engine itself 865 MiB); no container was OOM-killed.
+  - Replay: reference producers run in a Linux image with a shared `--wall-zero` (one replay offset is logged) into scratch
+    topics `p1.seis.waveform.chunks` (12 partitions) and `p1.seis.catalog.feed` (1 partition), retention unlimited. Dev window
+    2019-07-06 03:00-04:00: 18,000 chunks plus 43,200 heartbeats (61,200 messages); catalog day: 7,670 messages. The consumed
+    content has the same fingerprint as the producers' dry runs. The real topics were not written.
+  - Bounded skeleton (`src/jobs/phase1_chunk_index.py`, `Trigger.AvailableNow`): 18,000 Parquet rows on HDFS equal the chunks in
+    Kafka and in the dry run (per-station counts, sample sums and time ranges identical), queried through a Hive external
+    table; one `experiment_runs` row per run.
+  - Avro written by Spark with the contract schemas (arrays, maps, nullable unions, partition folders) is returned unchanged by
+    Hive, and the course scorer's loader reads the files.
 - **Goal:** prove that the chosen engine can carry the whole design (the technology spike, §6) and put the skeleton of the
   live/bounded code base on the cluster.
 - **Prerequisites:** Phase 0.
@@ -113,6 +128,21 @@ Grading weights (§8.3): UC1 15, UC2 15, UC3 15, UC4 10, Kappa 15, Robustness 20
 - **Deviations:** if the spike fails, the first response is a reduced scope within Track A (for example fewer stations,
   simpler state, smaller micro-batches). A switch of track happens only if the failure is fundamental, and is recorded in the
   change log. Adjustment required by the course document: the spike comes first (§6), so it is part of this phase.
+  Deviations found in Phase 1a:
+  - Python: the official Spark image ships Python 3.10 and no pandas/pyarrow, below the course's 3.11+. The engine image is
+    therefore built on the pinned `python:3.12-slim` with the official Spark distribution copied in.
+  - File sink commit log: Spark's file sink keeps `_spark_metadata` in its output directory and silently skips a batch that the
+    directory has already committed, so a second run with a fresh checkpoint wrote nothing. The skeleton now writes each run
+    to its own `run_id=<id>` folder and fails a bounded run that read zero rows. How the shared contract table locations
+    (`/seismic/live/<table>/`, no run folder) avoid the same trap is open and is decided in Phase 4.
+  - Avro codec: Spark's default (snappy) cannot be read by `fastavro`, which the course scorer uses; Avro is written with
+    `deflate`.
+  - Reference chunker: these stations' samples sit 8 ms off the 2 s grid, so every window yields a 199-sample chunk and a
+    1-sample chunk, twice the nominal number of chunks. All groups feed identical records; Phase 2 must handle 1-sample chunks
+    and the full-tier message estimate (about 24 million chunks, §3.3) is roughly doubled.
+  - The reference producers hard-code their topic names; a wrapper replaces the topic and refuses anything but `p1.*`.
+  - Scratch leftovers (not deleted): `spike.chunk_index_pq` (first-run layout, superseded), a first failed Spark attempt's
+    checkpoint, and one `experiment_runs` row for a run that wrote nothing (`...T182409`, `input_rows` 0).
 
 ### Phase 2: UC1 triggers
 
@@ -182,7 +212,8 @@ Grading weights (§8.3): UC1 15, UC2 15, UC3 15, UC4 10, Kappa 15, Robustness 20
   - A table holding both old-schema and new-schema Avro files returns all rows, with the default for the new field.
   - Small-file check: no partition holds thousands of tiny files after a one-day run.
 - **Deviations:** the course asks for Parquet from the bounded run; which Avro-named contract tables also get a Parquet twin is
-  a design choice (extra tables are allowed, §0) and is decided here.
+  a design choice (extra tables are allowed, §0) and is decided here. Also decided here: how several runs write into the same
+  contract table location without sharing a Spark file-sink commit log (see the Phase 1 deviations).
 
 ### Phase 5: UC3 7-day forecasts
 
@@ -313,3 +344,4 @@ Grading weights (§8.3): UC1 15, UC2 15, UC3 15, UC4 10, Kappa 15, Robustness 20
 |---|---|---|---|
 | 2026-12-09 | 0 | Phase 0 recorded as done (host setup, cluster runtime verified) | Baseline for the roadmap |
 | 2026-12-09 | all | Roadmap created | Planning baseline for phases 1-9 |
+| 2026-12-09 | 1 | Phase 1 split into 1a (runtime, replay, bounded skeleton, Avro through Hive) and 1b (recovery, timer probe, cleanup); 1a done | Keep each step verifiable; findings recorded under Phase 1 Deviations |
