@@ -136,13 +136,15 @@ services:
     working_dir: /tmp
     environment:
       HADOOP_CONF_DIR: /opt/hadoop-conf
-      PYTHONPATH: /work/src:/opt/spark/python:/opt/spark/python/lib/py4j-0.10.9.9-src.zip
+      PYTHONPATH: /work/src:/opt/seismohelpers:/opt/spark/python:/opt/spark/python/lib/py4j-0.10.9.9-src.zip
     volumes:
       - ./conf/core-site.xml:/opt/hadoop-conf/core-site.xml:ro   # fs.defaultFS and datanode hostnames (course file)
       - ../contract:/contract:ro                                  # Avro schemas of the contract tables
       - ../../src:/work/src:ro
       - ../../conf:/work/conf:ro
       - ../../out:/out:ro                                         # replay logs (replay offset of the run)
+      - ../seismohelpers/python:/opt/seismohelpers:ro             # course helpers (filter, STA/LTA)
+      - ../data:/assets/data:ro                                   # stations.csv (sensitivities)
     tmpfs:
       # exec is required: Docker mounts tmpfs noexec by default, and the JVM loads native libraries (Snappy, LZ4)
       # that it extracts into /tmp.

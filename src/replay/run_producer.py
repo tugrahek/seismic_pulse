@@ -2,7 +2,7 @@
 
 The reference producers hard-code their topic names, and a repeated run appends duplicates. The real topics
 (seis.waveform.chunks, seis.catalog.feed) must stay the clean replay set (course section 3.3), so this wrapper imports
-the unmodified course producer, replaces its TOPIC constant and refuses any topic that is not named p1.*.
+the unmodified course producer, replaces its TOPIC constant and refuses any topic that is not named p1.* or p2.*.
 
   python run_producer.py waveform p1.seis.waveform.chunks --bootstrap kafka:19092 --stations dev --start ... --end ...
   python run_producer.py catalog  p1.seis.catalog.feed     --bootstrap kafka:19092 --start ... --end ...
@@ -19,8 +19,8 @@ def main():
     if len(sys.argv) < 3 or sys.argv[1] not in ("waveform", "catalog"):
         raise SystemExit(__doc__)
     kind, topic, rest = sys.argv[1], sys.argv[2], sys.argv[3:]
-    if topic in REAL_TOPICS or not topic.startswith("p1."):
-        raise SystemExit(f"refusing topic '{topic}': phase 1 writes scratch topics named p1.* only")
+    if topic in REAL_TOPICS or not topic.startswith(("p1.", "p2.")):
+        raise SystemExit(f"refusing topic '{topic}': only scratch topics named p1.* or p2.* are written")
     sys.path.insert(0, ASSETS_PRODUCERS)
     producer = importlib.import_module(f"{kind}_producer")
     producer.TOPIC = topic  # main() reads this module global when it creates the Sink

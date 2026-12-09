@@ -35,7 +35,7 @@ the course scorer against the official catalog and phase picks.
 |---|---|---|
 | 0 | Environment and cluster | Done |
 | 1 | Replay into Kafka, Spark runtime, speed-layer skeleton (includes the technology spike, §6) | Done (real topics not yet filled, owner decides) |
-| 2 | UC1 station triggers | In progress (2a done) |
+| 2 | UC1 station triggers | In progress (2a, 2b done) |
 | 3 | UC2 candidates and catalog matching | Not started |
 | 4 | Batch and serving layer in Hive | Not started |
 | 5 | UC3 7-day forecasts (`forecast_m3_7d`) | Not started |
@@ -192,6 +192,18 @@ Grading weights (§8.3): UC1 15, UC2 15, UC3 15, UC4 10, Kappa 15, Robustness 20
   - Definitions used: a chunk is too late when later audio of its channel has already entered the filter; `peak_ratio` is
     the ratio at onset for `TRIGGER_ON` and the largest ratio of the episode for `TRIGGER_OFF`; `mean_delay_ms` is how far
     the partition's event-time clock was past the chunk's end when it arrived.
+- **Phase 2b results:**
+  - Job `src/jobs/uc1_triggers.py`: `transformWithStateInPandas` keyed by Kafka partition (12 shuffle partitions), the
+    state of a partition as one value in RocksDB, records processed in offset order. Probe: without a watermark the
+    processor receives every row; with one, rows older than it are dropped before the processor, so too-late chunks could
+    not be counted.
+  - The ten fixture runs (five orders, L = 1 s and 5 s) through Kafka and Spark give the expected triggers, duplicate and
+    too-late counts, and the same rows as the core run directly on the files.
+  - One real hour: bounded, live (other micro-batches), and a bounded run that failed between two renames and was resumed
+    hold the same 476 triggers and 295 health rows. They lack one `TRIGGER_OFF` of the helper reference, in the last
+    seconds of the replay (open tail, below). Engine peak 1,371 MiB, whole stack 3.60 GiB.
+  - The course scorer gives the same UC1 result for a run with or without the other run's twin in the export (it filters
+    by `run_id` in `load()` before matching).
 - **Goal:** turn waveform chunks into station trigger events and per-minute station health (§4 UC1).
 - **Prerequisites:** Phase 1 (engine, replay, shared module).
 - **Deliverables:**
@@ -209,7 +221,13 @@ Grading weights (§8.3): UC1 15, UC2 15, UC3 15, UC4 10, Kappa 15, Robustness 20
   - Scorer UC1 output (precision, recall and trigger latency against the official P picks, one-to-one within 2 s) is produced
     for the Dev tier and stored with its `run_id`.
   - Both tables are queryable in Hive for that run.
-- **Deviations:** none.
+- **Deviations:**
+  - Sink: the contract tables are written from `foreachBatch` by `src/seismic/sinks.py` (staging outside the tables, then
+    rename to a name made of run id and batch id), not by Spark's file sink: one stateful query feeds several tables, a
+    shared table directory with a file-sink commit log silently skips a new run, and no file in a table is ever deleted.
+    `run_id` stays a data column, with only the partitions of the contract DDL.
+  - UC1 uses no watermark and no timers: event time advances through the chunks and heartbeats of the same partition. The
+    final L + 2 s of a replay are therefore not processed and the last health minute stays open.
 
 ### Phase 3: UC2 candidates and catalog matching
 

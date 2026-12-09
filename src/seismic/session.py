@@ -4,11 +4,8 @@ from pyspark.sql import SparkSession
 
 
 def build_spark(app_name: str, extra_conf: dict = None) -> SparkSession:
-    builder = SparkSession.builder
-    for k, v in (extra_conf or {}).items():
-        builder = builder.config(k, v)
-    spark = (
-        builder.appName(app_name)
+    builder = (
+        SparkSession.builder.appName(app_name)
         .config("spark.sql.session.timeZone", "UTC")
         .config("spark.sql.shuffle.partitions", "4")
         .config("spark.sql.parquet.outputTimestampType", "TIMESTAMP_MICROS")
@@ -19,7 +16,9 @@ def build_spark(app_name: str, extra_conf: dict = None) -> SparkSession:
         .config("spark.sql.streaming.numRecentProgressUpdates", "1000")
         .config("spark.ui.enabled", "false")
         .config("spark.local.dir", "/tmp/spark-local")
-        .getOrCreate()
     )
+    for k, v in (extra_conf or {}).items():  # last, so that a job can override the defaults above
+        builder = builder.config(k, v)
+    spark = builder.getOrCreate()
     spark.sparkContext.setLogLevel("WARN")
     return spark

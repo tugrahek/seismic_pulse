@@ -20,6 +20,11 @@
     "off_threshold": 1.5,
     "gap_reset_ms": 1000,
     "lateness_ms": 1000,
-    "duplicate_horizon_ms": 120000
+    "duplicate_horizon_ms": 120000,
+    "max_offsets_per_trigger": 50000,
+    "shuffle_partitions": 12,
+    "output_root": "/spike/phase2/out",
+    "staging_root": "/spike/phase2/staging",
+    "checkpoint_root": "/spike/phase2/checkpoints"
   }
 }

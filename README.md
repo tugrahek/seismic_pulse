@@ -137,6 +137,18 @@ The trigger logic (reorder buffer, band-pass and STA/LTA of the course helpers, 
   times as the core fed chunk by chunk, and the core is timed:
   `.\scripts\replay.ps1 reference_uc1 --start 2019-07-06T03:00:00Z --hours 1`
 
+Running the job (cluster up; scratch topics `p2.*` only):
+
+- `.\scripts\spark-submit.ps1 uc1_triggers --mode bounded --topic p2.hour.waveform.chunks` (`--mode live` for the
+  continuous query). Live output is Avro under `<output_root>/live/`, bounded output Parquet under
+  `<output_root>/bounded/`; `uc1.output_root` is a scratch path unless `--output-root` is given.
+- The tables are not written by Spark's file sink: each micro-batch is staged outside the table directories and every
+  file is renamed to `part-<run_id>-b<batch>`. A batch processed again after a crash keeps the existing files (after
+  comparing their rows), so nothing in a table is deleted or overwritten.
+- `.\scripts\uc1-fixtures.ps1 -Tag a`: the five ordering fixtures through Kafka and Spark, L = 1 s and 5 s.
+- `.\scripts\uc1-hour.ps1 -Tag a`: one real hour, bounded against live and against a failed and resumed run, and the
+  scorer with live and bounded copies in one export.
+
 ## Layout
 
 | Path | Content |
@@ -144,7 +156,7 @@ The trigger logic (reorder buffer, band-pass and STA/LTA of the course helpers, 
 | `docker/` | compose override for the course cluster (adds the `spark` service); `spark/` and `replay/` image definitions |
 | `scripts/` | cluster wrapper, waveform prefetch, replay, Spark and Hive helpers |
 | `src/seismic/` | shared module: configuration, Spark session, run provenance, live/bounded launcher, UC1 core |
-| `src/jobs/` | Spark jobs (Phase 1: chunk index skeleton, Avro probe, timer probe) |
+| `src/jobs/` | Spark jobs: UC1 triggers; probes and the Phase 1 chunk index skeleton |
 | `src/replay/` | wrapper for the reference producers, topic verifier, dry-run comparison, UC1 offline reference |
 | `tests/` | unit tests |
 | `conf/` | rule/config files, one per `rule_version` |

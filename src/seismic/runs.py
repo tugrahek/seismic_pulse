@@ -28,8 +28,8 @@ def utcnow() -> datetime:
     return datetime.now(timezone.utc).replace(tzinfo=None)
 
 
-def new_run_id(job: str, mode: str) -> str:
-    return f"p1-{job}-{mode}-{utcnow():%Y%m%dT%H%M%S}"
+def new_run_id(job: str, mode: str, prefix: str = "p1") -> str:
+    return f"{prefix}-{job}-{mode}-{utcnow():%Y%m%dT%H%M%S}"
 
 
 def read_replay_info(log_path: str, producer: str = "waveform") -> dict:
@@ -74,8 +74,13 @@ def source_offsets(query) -> str:
     return json.dumps({"start": start if start is not None else "earliest", "end": end, "input_rows": rows}, sort_keys=True)
 
 
-def write_experiment_run(spark, cfg, *, run_id, run_kind, code_commit, offsets, replay, start_time, end_time):
+def experiment_run_frame(spark, cfg, *, run_id, run_kind, code_commit, offsets, replay, start_time, end_time,
+                         reorder_lateness_ms=None):
     row = (run_id, cfg.track, run_kind, cfg.assets_version, code_commit, cfg.rule_version, "none", "none", offsets,
-           replay.get("replay_speed"), replay.get("replay_offset_ms"), None, start_time, end_time)
-    df = spark.createDataFrame([row], EXPERIMENT_RUNS_SCHEMA)
+           replay.get("replay_speed"), replay.get("replay_offset_ms"), reorder_lateness_ms, start_time, end_time)
+    return spark.createDataFrame([row], EXPERIMENT_RUNS_SCHEMA)
+
+
+def write_experiment_run(spark, cfg, **fields):
+    df = experiment_run_frame(spark, cfg, **fields)
     df.coalesce(1).write.mode("append").parquet(f"{cfg.output_root}/bounded/experiment_runs")

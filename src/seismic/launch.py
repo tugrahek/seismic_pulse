@@ -15,6 +15,7 @@ from pyspark.sql.streaming import StreamingQueryListener
 
 from . import config as cfgmod
 from . import runs
+from . import sinks
 from .session import build_spark
 
 
@@ -129,13 +130,24 @@ def _announce_triggers(query):
         time.sleep(0.02)
 
 
+def _consumed_offsets(query) -> int:
+    """Sum over all partitions of the end offsets of the last finished micro-batch."""
+    last = query.lastProgress
+    if not last or not last.get("sources"):
+        return 0
+    end = runs._offsets(last["sources"][0].get("endOffset"))
+    return sum(int(v) for parts in end.values() for v in parts.values()) if end else 0
+
+
 def _wait_graceful(query, args):
     """Block until the query ends, or stop it cleanly between two micro-batches when asked to."""
     while True:
         if query.awaitTermination(1):
             return
         batches = sum(1 for p in query.recentProgress if p.get("numInputRows", 0) > 0)
-        want = os.path.exists(args.stop_file) or (args.stop_after_batches and batches >= args.stop_after_batches)
+        offset_sum = getattr(args, "stop_at_offset_sum", 0)
+        want = (os.path.exists(args.stop_file) or (args.stop_after_batches and batches >= args.stop_after_batches)
+                or (offset_sum and _consumed_offsets(query) >= offset_sum))
         if not want:
             continue
         # stop only while no micro-batch is executing (poll tightly: with a processing-time trigger the idle gap is long)
@@ -198,4 +210,69 @@ def run_streaming_job(job: str, args, build_df, sink_format_for_mode, table_dir:
     if args.mode == "bounded" and json.loads(offsets)["input_rows"] == 0 and not rec["resumed"]:
         raise SystemExit(f"[{job}] bounded run {run_id} processed 0 input rows: nothing was written "
                          f"(empty source, or a sink directory that already committed batch 0)")
+    return run_id, spark
+
+
+def run_table_job(job: str, args, build_df, split, *, tables: list, checkpoint_root: str, output_root: str,
+                  staging_root: str, spark_conf: dict, reorder_lateness_ms: int):
+    """Like run_streaming_job, for a query whose output feeds several tables through foreachBatch and sinks.TableWriter.
+
+    build_df(spark, cfg, run_id) -> streaming DataFrame; split(batch_df, cfg, run_id, fmt) -> [(table, DataFrame,
+    partition columns, avro schema or None)]. Live runs write Avro under <output_root>/live/, bounded runs Parquet under
+    <output_root>/bounded/. Resume a run by passing the same --run-id."""
+    cfg = cfgmod.load(args.config)
+    if args.max_offsets_per_trigger:
+        cfg.raw["kafka"]["max_offsets_per_trigger"] = args.max_offsets_per_trigger
+    run_id = args.run_id or runs.new_run_id(job, args.mode, prefix="p2")
+    checkpoint = f"{checkpoint_root.rstrip('/')}/{job}/{run_id}"
+    if checkpoint.startswith("/seismic/"):
+        raise SystemExit("the checkpoint root must lie outside /seismic")
+    spark = build_spark(f"{job}-{args.mode}-{run_id}", spark_conf)
+    spark.streams.addListener(_ProgressPrinter())
+    start = runs.utcnow()
+    fmt = "avro" if args.mode == "live" else "parquet"
+    base = f"{output_root.rstrip('/')}/{args.mode}"
+    writer = sinks.TableWriter(spark, output_root, staging_root, run_id, args.fail_after_publishes)
+    ckpt_path = spark._jvm.org.apache.hadoop.fs.Path(checkpoint)
+    resumed = ckpt_path.getFileSystem(spark._jsc.hadoopConfiguration()).exists(ckpt_path)
+    if not resumed:
+        writer.refuse_if_published([f"{base}/{t}" for t in tables])
+    if os.path.exists(args.stop_file):
+        os.remove(args.stop_file)
+
+    def handle(batch_df, batch_id):
+        batch_df.persist()
+        try:
+            rows = batch_df.count()  # every state partition is evaluated exactly once, then read from the cache
+            written = {}
+            if rows:
+                for table, df, partitions, schema in split(batch_df, cfg, run_id, fmt):
+                    n = df.count()
+                    if n:
+                        writer.publish(df, f"{base}/{table}", partitions, f"{run_id}-b{batch_id:06d}", fmt, schema)
+                    written[table] = n
+            print("SINK " + json.dumps({"batch": batch_id, "rows": rows, **written}), flush=True)
+        finally:
+            batch_df.unpersist()
+
+    query = (build_df(spark, cfg, run_id).writeStream.foreachBatch(handle).outputMode("append")
+             .option("checkpointLocation", checkpoint).trigger(**trigger_for(args.mode, cfg)).start())
+    print(f"[{job}] run_id={run_id} mode={args.mode} format={fmt} tables={base} resumed={resumed}", flush=True)
+    if args.announce_trigger:
+        threading.Thread(target=_announce_triggers, args=(query,), daemon=True).start()
+    try:
+        _wait_graceful(query, args)
+    finally:
+        offsets = runs.source_offsets(query)
+        row = runs.experiment_run_frame(
+            spark, cfg, run_id=run_id, run_kind=args.mode, code_commit=os.environ.get("CODE_COMMIT", "unknown"),
+            offsets=offsets, replay=runs.read_replay_info(args.replay_log), start_time=start, end_time=runs.utcnow(),
+            reorder_lateness_ms=reorder_lateness_ms)
+        writer.fail_after_publishes = 0
+        # one file per process segment of a run, always in Parquet (contract table experiment_runs)
+        writer.publish(row, f"{output_root.rstrip('/')}/bounded/experiment_runs", [], f"{run_id}-s{start:%Y%m%dT%H%M%S%f}",
+                       "parquet")
+        print(f"[{job}] experiment_runs row written for {run_id}; source_offsets={offsets}", flush=True)
+    if args.mode == "bounded" and json.loads(offsets)["input_rows"] == 0 and not resumed:
+        raise SystemExit(f"[{job}] bounded run {run_id} processed 0 input rows: nothing was written")
     return run_id, spark
