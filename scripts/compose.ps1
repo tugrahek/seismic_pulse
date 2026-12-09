@@ -32,5 +32,7 @@ if (-not (Get-Command docker -ErrorAction SilentlyContinue)) {
 $base     = Join-Path $root 'course-assets-v1/docker/docker-compose.yml'
 $override = Join-Path $root 'docker/compose.override.yml'
 
+# Compose writes progress to stderr; with 'Stop' PowerShell 5.1 would turn that into a terminating error.
+$ErrorActionPreference = 'Continue'
 & docker compose -p seismic -f $base -f $override @forward
 exit $LASTEXITCODE

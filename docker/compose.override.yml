@@ -16,15 +16,32 @@
 services:
   kafka:
     mem_limit: 1280m
+    # The image declares VOLUMEs on these two paths; unused here, so tmpfs prevents Docker from creating
+    # anonymous volumes for them (which would never be cleaned up).
+    # Every path the image declares as VOLUME is covered: secrets and config by tmpfs, the data dir by kafka-data.
+    tmpfs:
+      - /etc/kafka/secrets
+      - /mnt/shared/config
+    volumes:
+      - kafka-data:/var/lib/kafka/data
     environment:
       KAFKA_LOG_DIRS: /var/lib/kafka/data
       KAFKA_HEAP_OPTS: "-Xms768m -Xmx768m"
       KAFKA_OPTS: "-Duser.language=en -Duser.country=US"
     healthcheck:
-      # The KRaft broker opens its client listener only after startup has completed.
-      test: ["CMD-SHELL", "nc -z kafka 19092"]
+      # Sends a raw ApiVersions v0 request (the call kafka-broker-api-versions.sh makes) to the internal listener and
+      # requires correlation id 1 and error code 0 in the reply. No second JVM, so no memory spike inside the limit.
+      test:
+        - CMD
+        - bash
+        - -c
+        - >-
+          exec 3<>/dev/tcp/kafka/19092 &&
+          printf '\x00\x00\x00\x0a\x00\x12\x00\x00\x00\x00\x00\x01\xff\xff' >&3 &&
+          r=$$(timeout 5 head -c 10 <&3 | od -An -tx1 | tr -d ' \n') &&
+          [ "$${r:8:12}" = 000000010000 ]
       interval: 15s
-      timeout: 5s
+      timeout: 8s
       retries: 12
       start_period: 30s
 
@@ -63,6 +80,11 @@ services:
 
   metastore:
     mem_limit: 1024m
+    stop_grace_period: 30s
+    # The image starts "sh -c /entrypoint.sh": that shell stays PID 1 and ignores SIGTERM (a PID 1 without a handler
+    # does), so every stop ended in SIGKILL (exit 137). Starting the script directly lets "exec hive ..." make the
+    # JVM PID 1, which handles SIGTERM and shuts down cleanly.
+    entrypoint: ["/entrypoint.sh"]
     environment:
       # Derby database inside the volume. /opt/hive/data/warehouse is the only hive-owned, otherwise unused directory.
       # Hive 4 initialises with -initOrUpgradeSchema, which is safe to repeat on every start.
@@ -83,7 +105,15 @@ services:
 
   hiveserver2:
     mem_limit: 1280m
+    stop_grace_period: 30s
+    entrypoint: ["/entrypoint.sh"]   # see metastore: makes the JVM PID 1 so it receives SIGTERM
+    # HiveServer2 writes hiveserver2.pid next to its config, inside the container filesystem, which survives
+    # stop/start. The next start then sees "already running" (the new process even gets the same PID) and exits.
+    # A tmpfs for the PID file is emptied on every stop.
+    tmpfs:
+      - /run/hs2:mode=1777
     environment:
+      HIVESERVER2_PID_DIR: /run/hs2
       SERVICE_OPTS: "-Xmx896m -Duser.language=en -Duser.country=US -Dhive.metastore.uris=thrift://metastore:9083"
     depends_on:
       metastore:
