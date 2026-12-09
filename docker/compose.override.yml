@@ -1,0 +1,102 @@
+# Local overrides for the course cluster. The course file (course-assets-v1/docker/docker-compose.yml)
+# is left untouched; use scripts/compose.ps1, which loads both files under the project name "seismic".
+#
+# What this file changes, and why (each point was checked against the pinned images):
+#  1. Persistence: Kafka logs, NameNode metadata, DataNode blocks and the Hive metastore DB live in named volumes.
+#  2. NameNode format guard: the image runs as user "hadoop", so the default name dir is /tmp/hadoop-hadoop/dfs/name,
+#     but the course file points ENSURE_NAMENODE_DIR at /tmp/hadoop-root/..., which never exists. /opt/starter.sh then runs
+#     "hdfs namenode -format -force" on EVERY start. Here the name dir and ENSURE_NAMENODE_DIR are the same path inside
+#     the volume, so the NameNode is formatted once and never again.
+#  3. Kafka: without KAFKA_LOG_DIRS the broker stores data in /tmp/kafka-logs, not in the mounted volume.
+#  4. Healthchecks and start order (service_healthy). The NameNode check does not wait for "safemode off": with existing
+#     data the NameNode stays in safemode until the DataNode reports, which would deadlock the start.
+#  5. Memory: limits sum to 4992 MB; JVM heaps are set below each limit; JVM locale is fixed to en_US.
+#
+# Never run "down" lightly: it removes the containers. Volumes survive "down" but not "down -v".
+services:
+  kafka:
+    mem_limit: 1280m
+    environment:
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
+      KAFKA_HEAP_OPTS: "-Xms768m -Xmx768m"
+      KAFKA_OPTS: "-Duser.language=en -Duser.country=US"
+    healthcheck:
+      # The KRaft broker opens its client listener only after startup has completed.
+      test: ["CMD-SHELL", "nc -z kafka 19092"]
+      interval: 15s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+
+  namenode:
+    mem_limit: 768m
+    environment:
+      ENSURE_NAMENODE_DIR: /data/name
+      HDFS-SITE.XML_dfs.namenode.name.dir: file:///data/name
+      HDFS_NAMENODE_OPTS: "-Xms512m -Xmx512m -Duser.language=en -Duser.country=US"
+    volumes:
+      - namenode-data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf 'http://localhost:9870/jmx?qry=Hadoop:service=NameNode,name=NameNodeStatus' | grep -q '\"State\"[[:space:]]*:[[:space:]]*\"active\"'"]
+      interval: 15s
+      timeout: 10s
+      retries: 12
+      start_period: 40s
+
+  datanode:
+    mem_limit: 640m
+    environment:
+      HDFS-SITE.XML_dfs.datanode.data.dir: file:///data/datanode
+      HDFS_DATANODE_OPTS: "-Xms384m -Xmx384m -Duser.language=en -Duser.country=US"
+    volumes:
+      - datanode-data:/data
+    depends_on:
+      namenode:
+        condition: service_healthy
+    healthcheck:
+      # Healthy once the NameNode counts this DataNode as live.
+      test: ["CMD-SHELL", "curl -sf 'http://namenode:9870/jmx?qry=Hadoop:service=NameNode,name=FSNamesystemState' | grep -Eq '\"NumLiveDataNodes\"[[:space:]]*:[[:space:]]*1'"]
+      interval: 15s
+      timeout: 10s
+      retries: 12
+      start_period: 40s
+
+  metastore:
+    mem_limit: 1024m
+    environment:
+      # Derby database inside the volume. /opt/hive/data/warehouse is the only hive-owned, otherwise unused directory.
+      # Hive 4 initialises with -initOrUpgradeSchema, which is safe to repeat on every start.
+      SERVICE_OPTS: "-Xmx640m -Duser.language=en -Duser.country=US -Djavax.jdo.option.ConnectionURL=jdbc:derby:;databaseName=/opt/hive/data/warehouse/metastore_db;create=true"
+    volumes:
+      - metastore-db:/opt/hive/data/warehouse
+    depends_on:
+      namenode:
+        condition: service_healthy
+      datanode:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/9083"]
+      interval: 15s
+      timeout: 5s
+      retries: 12
+      start_period: 90s
+
+  hiveserver2:
+    mem_limit: 1280m
+    environment:
+      SERVICE_OPTS: "-Xmx896m -Duser.language=en -Duser.country=US -Dhive.metastore.uris=thrift://metastore:9083"
+    depends_on:
+      metastore:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/10000"]
+      interval: 20s
+      timeout: 5s
+      retries: 12
+      start_period: 120s
+
+volumes:
+  kafka-data: {}
+  namenode-data: {}
+  datanode-data: {}
+  metastore-db: {}
