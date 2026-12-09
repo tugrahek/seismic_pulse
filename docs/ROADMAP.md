@@ -35,7 +35,7 @@ the course scorer against the official catalog and phase picks.
 |---|---|---|
 | 0 | Environment and cluster | Done |
 | 1 | Replay into Kafka, Spark runtime, speed-layer skeleton (includes the technology spike, §6) | Done (real topics not yet filled, owner decides) |
-| 2 | UC1 station triggers | Not started |
+| 2 | UC1 station triggers | In progress (2a done) |
 | 3 | UC2 candidates and catalog matching | Not started |
 | 4 | Batch and serving layer in Hive | Not started |
 | 5 | UC3 7-day forecasts (`forecast_m3_7d`) | Not started |
@@ -180,7 +180,18 @@ Grading weights (§8.3): UC1 15, UC2 15, UC3 15, UC4 10, Kappa 15, Robustness 20
 
 ### Phase 2: UC1 triggers
 
-- **Status:** Not started.
+- **Status:** In progress. Sub-phases: 2a core without Spark (done), 2b streaming operator and table writer,
+  2c one Dev hour (live, bounded, restart, offline reference), 2d full Dev day and scorer.
+- **Phase 2a results:**
+  - Trigger core in `src/seismic/uc1.py`. All five ordering fixtures give the expected triggers, duplicate counts, too-late
+    counts and resets for L = 1 s and L = 5 s; the output does not change when the state is stored and reloaded at random
+    points or when the signal is cut into other chunk sizes. The course helper vector tests pass (6/6, Linux container).
+  - One real hour (2019-07-06 03:00-04:00, five Dev stations): ON/OFF times equal to the helpers run over the unchunked
+    trace (477 trigger events). Core time 0.23 s per station-hour on one core, about 28 s for the Dev day, so the pure
+    Python helpers are kept (no vectorised rewrite).
+  - Definitions used: a chunk is too late when later audio of its channel has already entered the filter; `peak_ratio` is
+    the ratio at onset for `TRIGGER_ON` and the largest ratio of the episode for `TRIGGER_OFF`; `mean_delay_ms` is how far
+    the partition's event-time clock was past the chunk's end when it arrived.
 - **Goal:** turn waveform chunks into station trigger events and per-minute station health (§4 UC1).
 - **Prerequisites:** Phase 1 (engine, replay, shared module).
 - **Deliverables:**
@@ -389,3 +400,4 @@ Grading weights (§8.3): UC1 15, UC2 15, UC3 15, UC4 10, Kappa 15, Robustness 20
 | 2026-12-09 | all | Roadmap created | Planning baseline for phases 1-9 |
 | 2026-12-09 | 1 | Phase 1 split into 1a (runtime, replay, bounded skeleton, Avro through Hive) and 1b (recovery, timer probe, cleanup); 1a done | Keep each step verifiable; findings recorded under Phase 1 Deviations |
 | 2026-12-10 | 1 | Phase 1 recorded as done: live mode, graceful and hard-kill restart, stateful timer probe, scratch cleanup | Phase 1b results and deviations under Phase 1; two open items added to Phase 4 |
+| 2026-12-10 | 2 | Phase 2 split into 2a-2d; 2a done (trigger core, fixtures, real-hour reference, throughput) | Keep each step verifiable |

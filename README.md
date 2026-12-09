@@ -114,7 +114,7 @@ each phase are in `docs/ROADMAP.md`.
 6. Avro through Hive: `.\scripts\spark-submit.ps1 phase1_avro_probe`, then `.\scripts\check-avro-probe.ps1`. Avro is written with
    the `deflate` codec so that the course scorer's reader needs no extra package.
 
-7. Live mode, recovery and the timer probe (Phase 1b). `.\scriptsecovery-test.ps1 -Name x -Speed 20 -Action graceful|kill|none`
+7. Live mode, recovery and the timer probe (Phase 1b). `.\scripts\recovery-test.ps1 -Name x -Speed 20 -Action graceful|kill|none`
    replays into its own scratch topic, runs the live chunk index, interrupts it (stop file between micro-batches, or
    `docker kill`), resumes it with the same `--run-id`, and compares the Hive result with the producer dry run. On resume the
    launcher deletes data files the sink's commit log does not list (written by a batch that was killed before its commit),
@@ -125,15 +125,28 @@ each phase are in `docs/ROADMAP.md`.
 
 Settings live in `conf/rules.v1.json` (tagged `rule_version=v1`). Every run appends one row to `experiment_runs`.
 
+## UC1 station triggers
+
+The trigger logic (reorder buffer, band-pass and STA/LTA of the course helpers, triggers, station health) is
+`src/seismic/uc1.py`, plain Python without Spark. Thresholds and the default lateness are the `uc1` section of
+`conf/rules.v1.json`.
+
+- Unit tests (ordering fixtures, state round trips, re-chunking), from the project root:
+  `.\.venv\Scripts\python -B -m pytest -q -p no:cacheprovider tests`
+- Offline reference on real data (replay image): the helpers run over the unchunked trace must give the same ON/OFF
+  times as the core fed chunk by chunk, and the core is timed:
+  `.\scripts\replay.ps1 reference_uc1 --start 2019-07-06T03:00:00Z --hours 1`
+
 ## Layout
 
 | Path | Content |
 |---|---|
 | `docker/` | compose override for the course cluster (adds the `spark` service); `spark/` and `replay/` image definitions |
 | `scripts/` | cluster wrapper, waveform prefetch, replay, Spark and Hive helpers |
-| `src/seismic/` | shared module: configuration, Spark session, run provenance, live/bounded launcher |
+| `src/seismic/` | shared module: configuration, Spark session, run provenance, live/bounded launcher, UC1 core |
 | `src/jobs/` | Spark jobs (Phase 1: chunk index skeleton, Avro probe, timer probe) |
-| `src/replay/` | wrapper for the reference producers, the topic verifier and the dry-run comparison |
+| `src/replay/` | wrapper for the reference producers, topic verifier, dry-run comparison, UC1 offline reference |
+| `tests/` | unit tests |
 | `conf/` | rule/config files, one per `rule_version` |
 | `sql/` | Hive DDL for scratch tables |
 | `docs/ROADMAP.md` | phases, status, deviations, change log |

@@ -11,5 +11,15 @@
   "sink": {
     "live_trigger_seconds": 10,
     "max_records_per_file": 500000
+  },
+  "uc1": {
+    "sta_seconds": 1.0,
+    "lta_seconds": 30.0,
+    "bandpass_hz": [1.0, 20.0],
+    "on_threshold": 4.0,
+    "off_threshold": 1.5,
+    "gap_reset_ms": 1000,
+    "lateness_ms": 1000,
+    "duplicate_horizon_ms": 120000
   }
 }
