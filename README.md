@@ -114,6 +114,15 @@ each phase are in `docs/ROADMAP.md`.
 6. Avro through Hive: `.\scripts\spark-submit.ps1 phase1_avro_probe`, then `.\scripts\check-avro-probe.ps1`. Avro is written with
    the `deflate` codec so that the course scorer's reader needs no extra package.
 
+7. Live mode, recovery and the timer probe (Phase 1b). `.\scriptsecovery-test.ps1 -Name x -Speed 20 -Action graceful|kill|none`
+   replays into its own scratch topic, runs the live chunk index, interrupts it (stop file between micro-batches, or
+   `docker kill`), resumes it with the same `--run-id`, and compares the Hive result with the producer dry run. On resume the
+   launcher deletes data files the sink's commit log does not list (written by a batch that was killed before its commit),
+   because Hive reads the directory, not the log. `.\scripts\spark-submit.ps1 phase1_timer_probe --mode bounded|live` runs the
+   stateful event-time timer probe (`transformWithStateInPandas`). Peak memory: `scripts/sample-stats.ps1` and
+   `python scripts/summarize-stats.py <csv>`. Register partitions with `SET hive.msck.path.validation=skip;` before
+   `MSCK REPAIR TABLE` when an empty run folder exists.
+
 Settings live in `conf/rules.v1.json` (tagged `rule_version=v1`). Every run appends one row to `experiment_runs`.
 
 ## Layout
@@ -123,8 +132,8 @@ Settings live in `conf/rules.v1.json` (tagged `rule_version=v1`). Every run appe
 | `docker/` | compose override for the course cluster (adds the `spark` service); `spark/` and `replay/` image definitions |
 | `scripts/` | cluster wrapper, waveform prefetch, replay, Spark and Hive helpers |
 | `src/seismic/` | shared module: configuration, Spark session, run provenance, live/bounded launcher |
-| `src/jobs/` | Spark jobs (Phase 1: chunk index skeleton, Avro probe) |
-| `src/replay/` | wrapper for the reference producers and the topic verifier |
+| `src/jobs/` | Spark jobs (Phase 1: chunk index skeleton, Avro probe, timer probe) |
+| `src/replay/` | wrapper for the reference producers, the topic verifier and the dry-run comparison |
 | `conf/` | rule/config files, one per `rule_version` |
 | `sql/` | Hive DDL for scratch tables |
 | `docs/ROADMAP.md` | phases, status, deviations, change log |

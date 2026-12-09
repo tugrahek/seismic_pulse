@@ -65,3 +65,42 @@ CREATE EXTERNAL TABLE IF NOT EXISTS spike.predictions_avro (
 PARTITIONED BY (model_name STRING, model_version STRING, dt STRING)
 STORED AS AVRO
 LOCATION '/spike/phase1/live/avro_probe/predictions_avro/';
+
+-- Phase 1b: live-mode output of the chunk index (Avro, one folder per run, as above).
+CREATE EXTERNAL TABLE IF NOT EXISTS spike.chunk_index_runs_avro (
+  seed_id STRING,
+  start_event_ms BIGINT,
+  sampling_rate DOUBLE,
+  n_samples INT,
+  kafka_partition INT,
+  kafka_offset BIGINT,
+  kafka_ts_ms BIGINT)
+PARTITIONED BY (run_id STRING, rule_version STRING, dt STRING)
+STORED AS AVRO
+LOCATION '/spike/phase1/live/chunk_index_runs_avro/';
+
+-- Phase 1b: rows emitted by the event-time timer probe (one row per timer firing).
+CREATE EXTERNAL TABLE IF NOT EXISTS spike.timer_probe_runs (
+  kafka_partition BIGINT,
+  expiry_ms BIGINT,
+  watermark_ms BIGINT,
+  first_seen_ms BIGINT,
+  last_chunk_ms BIGINT,
+  n_chunks BIGINT,
+  n_heartbeats BIGINT)
+PARTITIONED BY (run_id STRING, rule_version STRING, dt STRING)
+STORED AS PARQUET
+LOCATION '/spike/phase1/bounded/timer_probe_runs/';
+
+-- Same probe rows when the probe runs in live mode (the launcher writes live output under /live/).
+CREATE EXTERNAL TABLE IF NOT EXISTS spike.timer_probe_runs_live (
+  kafka_partition BIGINT,
+  expiry_ms BIGINT,
+  watermark_ms BIGINT,
+  first_seen_ms BIGINT,
+  last_chunk_ms BIGINT,
+  n_chunks BIGINT,
+  n_heartbeats BIGINT)
+PARTITIONED BY (run_id STRING, rule_version STRING, dt STRING)
+STORED AS PARQUET
+LOCATION '/spike/phase1/live/timer_probe_runs/';

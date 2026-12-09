@@ -1,3 +1,5 @@
 numpy==2.2.6
 pandas==2.3.3
 pyarrow==20.0.0
+# transformWithStateInPandas (stateful timer probe) imports the protobuf runtime; the bundled gencode is 5.28.3
+protobuf==5.29.5

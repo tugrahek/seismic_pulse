@@ -61,13 +61,13 @@ def _offsets(value):
 def source_offsets(query) -> str:
     """First start offsets and last end offsets of a streaming query, as a JSON string. A query that began at the
     start of the topic (no start offsets in its first batch) reports start 'earliest'."""
-    start, end, rows = None, None, 0
+    start, end, rows, first = None, None, 0, True
     for p in query.recentProgress:
         if not p.get("sources"):
             continue
         s = p["sources"][0]
-        if start is None and _offsets(s.get("startOffset")) is not None:
-            start = _offsets(s.get("startOffset"))
+        if first:  # only the very first batch decides: a missing start offset there means 'from the beginning'
+            start, first = _offsets(s.get("startOffset")), False
         if _offsets(s.get("endOffset")) is not None:
             end = _offsets(s.get("endOffset"))
         rows += int(p.get("numInputRows", 0))

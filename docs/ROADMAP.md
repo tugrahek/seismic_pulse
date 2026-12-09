@@ -34,7 +34,7 @@ the course scorer against the official catalog and phase picks.
 | Phase | Scope | Status |
 |---|---|---|
 | 0 | Environment and cluster | Done |
-| 1 | Replay into Kafka, Spark runtime, speed-layer skeleton (includes the technology spike, §6) | In progress (1a done, 1b open) |
+| 1 | Replay into Kafka, Spark runtime, speed-layer skeleton (includes the technology spike, §6) | Done (real topics not yet filled, owner decides) |
 | 2 | UC1 station triggers | Not started |
 | 3 | UC2 candidates and catalog matching | Not started |
 | 4 | Batch and serving layer in Hive | Not started |
@@ -79,8 +79,8 @@ Grading weights (§8.3): UC1 15, UC2 15, UC3 15, UC4 10, Kappa 15, Robustness 20
 
 ### Phase 1: Replay into Kafka, Spark runtime, speed-layer skeleton
 
-- **Status:** In progress. Phase 1a is done (2026-12-09); Phase 1b (recovery tests, timer probe, scratch topic cleanup) has not
-  started.
+- **Status:** Done (1a and 1b, 2026-12-09/10). Not done on purpose: the real topics `seis.waveform.chunks` and
+  `seis.catalog.feed` have not been written; the owner decides when the code is stable (§3.3).
 - **Phase 1a results:**
   - Engine: image `seismic-spark:4.0.2` (official Spark 4.0.2 distribution and Java 17 from a pinned `apache/spark` digest, on
     the pinned `python:3.12-slim`; Kafka and Avro jars baked in, listed in `docker/spark/jars.lock`). Compose service `spark`
@@ -95,6 +95,30 @@ Grading weights (§8.3): UC1 15, UC2 15, UC3 15, UC4 10, Kappa 15, Robustness 20
     table; one `experiment_runs` row per run.
   - Avro written by Spark with the contract schemas (arrays, maps, nullable unions, partition folders) is returned unchanged by
     Hive, and the course scorer's loader reads the files.
+- **Phase 1b results:**
+  - Live mode (processing-time trigger, 10 s) ran end to end against a topic that a replay filled at 60x: 18,000 Avro rows in
+    Hive, equal to the producer dry run (per-station counts, sample sums, `(seed_id, start_event_ms)` unique).
+  - Graceful stop between two micro-batches and restart from the checkpoint: 18,000 rows, 0 lost, 0 duplicates.
+  - `docker kill` during a micro-batch and restart: 18,000 rows, 0 lost, 0 duplicates. In the run that hit the window the
+    killed batch had left one uncommitted Avro file in the sink directory (listed on HDFS, absent from the sink's commit
+    log); the resume deleted it before Spark rewrote that batch. Other kills landed before the write (nothing to clean) or
+    after the commit-log entry (Spark skips the rewrite), also with exact counts.
+  - Guarantee achieved: exactly-once for committed output (source offsets and sink commit log in the checkpoint; a replayed
+    batch is idempotent for readers of the commit log), made true for directory readers (Hive, the scorer) by
+    `reconcile_sink` on every resume. Between a kill and the restart the directory can hold an uncommitted (possibly
+    truncated) file; no consumer should read the live tables in that window.
+  - Stateful probe: `transformWithStateInPandas` (Spark 4.0 operator v2, RocksDB state store; chosen over
+    `applyInPandasWithState`, which has one state value and one timeout per key and is superseded). Key = Kafka partition,
+    one event-time timer per key. The 8 heartbeat-only partitions fired their timer in the first batch whose watermark
+    passed it, not before; the 4 chunk partitions never fired. Live and bounded output are identical; a graceful stop and a
+    `docker kill` with the timers pending, then a resume, give the identical rows (`out/logs/timer_probe_proof.txt`).
+    Observation: the watermark is global to the query, so quiet partitions are advanced by the busy ones; heartbeats keep it
+    moving only when all data stops. `multipleWatermarkPolicy` matters when two streams (waveform and catalog) are
+    combined (Phase 3).
+  - Memory: engine container peak 1,227 MiB (probe, RocksDB and the Python worker) and 996 MiB (live chunk index) against
+    its 2,048 MiB limit; whole stack peak 3.90 GiB (budget 6.5 GiB); no container was OOM-killed (`docker events`).
+  - Cleanup: the nine `p1.*` topics, the Hive table `spike.chunk_index_pq` (definition only, files stay) and the abandoned
+    checkpoint of the first failed run were removed.
 - **Goal:** prove that the chosen engine can carry the whole design (the technology spike, §6) and put the skeleton of the
   live/bounded code base on the cluster.
 - **Prerequisites:** Phase 0.
@@ -141,8 +165,18 @@ Grading weights (§8.3): UC1 15, UC2 15, UC3 15, UC4 10, Kappa 15, Robustness 20
     1-sample chunk, twice the nominal number of chunks. All groups feed identical records; Phase 2 must handle 1-sample chunks
     and the full-tier message estimate (about 24 million chunks, §3.3) is roughly doubled.
   - The reference producers hard-code their topic names; a wrapper replaces the topic and refuses anything but `p1.*`.
-  - Scratch leftovers (not deleted): `spike.chunk_index_pq` (first-run layout, superseded), a first failed Spark attempt's
-    checkpoint, and one `experiment_runs` row for a run that wrote nothing (`...T182409`, `input_rows` 0).
+  - tmpfs `/tmp` of the engine container needs `exec` (JVM native libraries such as Snappy are extracted there).
+  - Phase 1b: the engine image gained `protobuf` (needed by `transformWithStateInPandas`), and a launcher that
+    stops gracefully between micro-batches and removes uncommitted sink files on resume (see the results above). A first
+    version of that cleanup read the commit log with Spark's text reader, which treats paths below `_spark_metadata` as hidden,
+    found no committed files and deleted one committed output file of a scratch run; it now reads the log with the Hadoop API
+    and refuses to delete when it cannot read it.
+  - One `experiment_runs` row is written per process segment, so a resumed run has several rows with the same `run_id`
+    (none for a killed segment); Phase 4 decides how provenance rows are consolidated.
+  - Known scratch rows and leftovers (kept): the `experiment_runs` row of the run that wrote nothing (`...T182409`,
+    `input_rows` 0) and rows of the 1b test runs; HDFS scratch under `/spike/**` (run folders, checkpoints, the files of the
+    dropped table `chunk_index_pq`, an empty run folder `p1-live-a` and the probe output of `p1-probe-restart` whose one file
+    was deleted by the bug above); Kafka topic `smoke.test`.
 
 ### Phase 2: UC1 triggers
 
@@ -211,6 +245,15 @@ Grading weights (§8.3): UC1 15, UC2 15, UC3 15, UC4 10, Kappa 15, Robustness 20
   - The reconciliation script runs on Dev-tier live and bounded outputs and produces a classified difference report.
   - A table holding both old-schema and new-schema Avro files returns all rows, with the default for the new field.
   - Small-file check: no partition holds thousands of tiny files after a one-day run.
+- **Open items from Phase 1:**
+  - Scorer glob versus `run_id=` layout: the scorer expects `<table>/k=v/...` with the table folder named exactly like the
+    table; the skeleton writes `<table>/run_id=<id>/rule_version=.../dt=.../`. Check what the scorer does with `run_id` as a
+    partition column (it would shadow or duplicate the `run_id` data column) and settle the layout.
+  - File-sink commit log on shared contract table roots: one sink directory per live query (or an idempotent writer with
+    deterministic file names per batch) and the resume cleanup (`reconcile_sink`) must carry over to the contract roots.
+  - `reconcile_sink` deletes files; before it runs on any contract table it needs unit tests (committed file never deleted,
+    orphan deleted, unreadable log -> refuse) and a list-only dry-run mode.
+  - `experiment_runs`: consolidate multiple segment rows per `run_id`.
 - **Deviations:** the course asks for Parquet from the bounded run; which Avro-named contract tables also get a Parquet twin is
   a design choice (extra tables are allowed, §0) and is decided here. Also decided here: how several runs write into the same
   contract table location without sharing a Spark file-sink commit log (see the Phase 1 deviations).
@@ -345,3 +388,4 @@ Grading weights (§8.3): UC1 15, UC2 15, UC3 15, UC4 10, Kappa 15, Robustness 20
 | 2026-12-09 | 0 | Phase 0 recorded as done (host setup, cluster runtime verified) | Baseline for the roadmap |
 | 2026-12-09 | all | Roadmap created | Planning baseline for phases 1-9 |
 | 2026-12-09 | 1 | Phase 1 split into 1a (runtime, replay, bounded skeleton, Avro through Hive) and 1b (recovery, timer probe, cleanup); 1a done | Keep each step verifiable; findings recorded under Phase 1 Deviations |
+| 2026-12-10 | 1 | Phase 1 recorded as done: live mode, graceful and hard-kill restart, stateful timer probe, scratch cleanup | Phase 1b results and deviations under Phase 1; two open items added to Phase 4 |
