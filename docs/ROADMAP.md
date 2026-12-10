@@ -35,7 +35,7 @@ the course scorer against the official catalog and phase picks.
 |---|---|---|
 | 0 | Environment and cluster | Done |
 | 1 | Replay into Kafka, Spark runtime, speed-layer skeleton (includes the technology spike, §6) | Done (real topics not yet filled, owner decides) |
-| 2 | UC1 station triggers | In progress (2a, 2b, 2c done) |
+| 2 | UC1 station triggers | Done |
 | 3 | UC2 candidates and catalog matching | Not started |
 | 4 | Batch and serving layer in Hive | Not started |
 | 5 | UC3 7-day forecasts (`forecast_m3_7d`) | Not started |
@@ -180,8 +180,8 @@ Grading weights (§8.3): UC1 15, UC2 15, UC3 15, UC4 10, Kappa 15, Robustness 20
 
 ### Phase 2: UC1 triggers
 
-- **Status:** In progress. Sub-phases: 2a core without Spark (done), 2b streaming operator and table writer,
-  2c one Dev hour (live, bounded, restart, offline reference), 2d full Dev day and scorer.
+- **Status:** Done (2a core without Spark, 2b streaming operator and table writer, 2c one Dev hour with restart tests and
+  offline references, 2d full Dev day and scorer).
 - **Phase 2a results:**
   - Trigger core in `src/seismic/uc1.py`. All five ordering fixtures give the expected triggers, duplicate counts, too-late
     counts and resets for L = 1 s and L = 5 s; the output does not change when the state is stored and reloaded at random
@@ -215,6 +215,33 @@ Grading weights (§8.3): UC1 15, UC2 15, UC3 15, UC4 10, Kappa 15, Robustness 20
     between two renames gives the same result. Guarantee: exactly-once output in the tables.
   - Health: 295 rows, no duplicates, no late chunks, no gaps. Engine peak 1,484 MiB (limit 2,048), whole stack
     3.81 GiB, no OOM.
+- **Phase 2d results** (Dev day 2019-07-06, five stations, code commit `8dcb16d`):
+  - Replay into `p2.dev.waveform.chunks`: 432,000 chunks, 1,468,800 messages, same fingerprint as the producer dry run.
+  - Live run `p2-uc1-live-dev-a` (Avro) and bounded run `p2-uc1-bounded-dev-a` (Parquet) under `/seismic`: 11,454 trigger
+    rows (5,727 `TRIGGER_ON`) and 7,195 health rows (every station, every minute 00:00-23:58), identical, no repeated
+    rows. Hive counts equal the file rows (live tables; the bounded copies have no Hive table yet).
+  - Course scorer, whole day: precision 0.401, recall 0.384, F1 0.392, median trigger minus pick +100 ms, p95 1.6 s; the
+    same for both runs, with or without the other run's copy in the export. L = 5 s (run `p2-uc1-bounded-dev-L5`, under
+    `/spike`) gives identical rows. Result files in `docs/results/`.
+  - Wall time: dry run, replay and verification 2 min 50 s; live run 5 min, bounded run 2 min. Engine peak 1,746 MiB
+    (limit 2,048), whole stack 4.48 GiB, no OOM. HiveServer2 peaked at 1,275 of 1,280 MiB.
+- **Why recall is low** (analysis only, nothing tuned; `src/replay/diagnose_uc1.py`):
+  - Recall is 0.54-0.63 in the three hours before the M7.1 and 0.24-0.33 in the six hours after it: picks rise to 360-540
+    an hour while triggers stay near 250. The hour used in 2b and 2c is the worst of the day.
+  - Of 3,676 missed picks: 57% have a ratio below 1.5 within 2 s of the pick (the 30 s average is still high from earlier
+    shaking, or the arrival is weak); 26% get a trigger 2-10 s later (at 10-40 km about 60% of these are within 1 s of
+    the expected S arrival, so the S wave probably triggered); 14% reach 1.5-4; 3% arrive while the station is still
+    triggered; under 1% share a trigger with another pick. The replay tail and the warm-up cost 3 picks.
+  - All five stations are scored (recall 0.35-0.41 each). A wider pick window would give recall 0.44 at 3 s and 0.49 at
+    5 s; the official window stays 2 s.
+  - 2,422 triggers have no catalog pick within 10 s. 46% of them coincide with triggers at two or more other stations
+    (probably events missing from the pick list); at CLC and JRC2 they are two to six times more frequent in local
+    daytime (probably noise). Both readings are inferences from one day.
+  - Candidate changes for a v2 rule, none applied: a shorter long-term window or a higher pass band (aimed at the large
+    first group and the late triggers; effect unknown, and the course helpers fix both values, so it needs its own
+    STA/LTA); ON threshold 3.5 (142 missed picks have a peak ratio above 3.5, about 2.4 points of recall, probably at
+    some cost in precision; an estimate, since a lower threshold also changes when a station is already triggered).
+    v1 stays the reference.
 - **Goal:** turn waveform chunks into station trigger events and per-minute station health (§4 UC1).
 - **Prerequisites:** Phase 1 (engine, replay, shared module).
 - **Deliverables:**
@@ -239,6 +266,9 @@ Grading weights (§8.3): UC1 15, UC2 15, UC3 15, UC4 10, Kappa 15, Robustness 20
     `run_id` stays a data column, with only the partitions of the contract DDL.
   - UC1 uses no watermark and no timers: event time advances through the chunks and heartbeats of the same partition. The
     final L + 2 s of a replay are therefore not processed and the last health minute stays open.
+  - The Dev day has no late chunks, so the `late_chunks` side output holds no rows and no table was registered for it.
+  - Each micro-batch writes one file per table that has rows (30 per table for the day at 50,000 messages a batch). A
+    live run at `--speed 1` would write up to one per table every 10 s; compaction is an open item of Phase 4.
 
 ### Phase 3: UC2 candidates and catalog matching
 
@@ -294,6 +324,16 @@ Grading weights (§8.3): UC1 15, UC2 15, UC3 15, UC4 10, Kappa 15, Robustness 20
   - `reconcile_sink` deletes files; before it runs on any contract table it needs unit tests (committed file never deleted,
     orphan deleted, unreadable log -> refuse) and a list-only dry-run mode.
   - `experiment_runs`: consolidate multiple segment rows per `run_id`.
+  - Closed for the UC1 tables by the Phase 2 writer (the other use cases should reuse it): the layout is the DDL
+    partitions with `run_id` as a data column, there is no file-sink commit log in a table directory, and
+    `reconcile_sink` is not used on contract tables.
+- **Open items from Phase 2:**
+  - HiveServer2 peaked at 1,275 of its 1,280 MiB in the 2d run: review its memory limit before heavier queries.
+  - Small files: a live run at real speed writes up to one file per table every 10 s (only for batches with rows; health
+    about one a minute): add compaction.
+  - The bounded Parquet copies of `triggers_avro` and `station_health_avro` under `/seismic/bounded/` have no Hive table
+    yet; create them with the other bounded Parquet tables. Their `_ms` columns are BIGINT (the scorer compares them as
+    numbers), while the deliverable above says TIMESTAMP in Parquet: settle this then.
 - **Deviations:** the course asks for Parquet from the bounded run; which Avro-named contract tables also get a Parquet twin is
   a design choice (extra tables are allowed, §0) and is decided here. Also decided here: how several runs write into the same
   contract table location without sharing a Spark file-sink commit log (see the Phase 1 deviations).
@@ -370,6 +410,9 @@ Grading weights (§8.3): UC1 15, UC2 15, UC3 15, UC4 10, Kappa 15, Robustness 20
 - **Exit criteria:**
   - Every experiment has a `run_id`, the scorer output where applicable, and Hive screenshots.
   - The scorer self-test passes locally, and the scorer reads the exported tables without errors for all four use cases.
+- **Open items from Phase 2:**
+  - UC1 v2 candidates from the 2d diagnosis: a shorter long-term window or a higher pass band, and ON threshold 3.5. The
+    official pick window stays 2 s.
 - **Deviations:** the full-tier volume (about 19 GB raw) may not fit the host disk or memory budget. If so, the reduction (for
   example fewer stations or fewer days for some experiments) is applied explicitly, justified and stated in the report; the
   Dev tier remains the primary development target (§2.3, §3.3).
@@ -430,3 +473,4 @@ Grading weights (§8.3): UC1 15, UC2 15, UC3 15, UC4 10, Kappa 15, Robustness 20
 | 2026-12-09 | 1 | Phase 1 split into 1a (runtime, replay, bounded skeleton, Avro through Hive) and 1b (recovery, timer probe, cleanup); 1a done | Keep each step verifiable; findings recorded under Phase 1 Deviations |
 | 2026-12-10 | 1 | Phase 1 recorded as done: live mode, graceful and hard-kill restart, stateful timer probe, scratch cleanup | Phase 1b results and deviations under Phase 1; two open items added to Phase 4 |
 | 2026-12-10 | 2 | Phase 2 split into 2a-2d; 2a done (trigger core, fixtures, real-hour reference, throughput) | Keep each step verifiable |
+| 2026-12-10 | 2 | Phase 2 recorded as done: full Dev day scored, recall analysed | Phase 2d results and deviations under Phase 2; two Phase 4 open items closed for UC1 |

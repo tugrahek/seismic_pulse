@@ -1,0 +1,40 @@
+{
+ "run_id": "p2-uc1-live-dev-a",
+ "window": [
+  "2019-07-06T00:00:00Z",
+  "2019-07-07T00:00:00Z"
+ ],
+ "scorer_version": "1.0.0",
+ "uc1": {
+  "triggers": 5727,
+  "picks": 5972,
+  "matched": 2295,
+  "precision": 0.4007333682556312,
+  "recall": 0.38429336905559275,
+  "trigger_minus_pick_ms": {
+   "median": 100.0,
+   "p95": 1639.2999999999997
+  }
+ },
+ "station_health": {
+  "rows": 7195,
+  "duplicates": 0,
+  "chunks_too_late": 0,
+  "gap_seconds": 0.0
+ },
+ "derived": {
+  "f1": 0.3923412257457902
+ },
+ "run": {
+  "run_kind": "live",
+  "code_commit": "8dcb16d",
+  "assets_version": "course-assets-v1",
+  "rule_version": "v1",
+  "reorder_lateness_ms": 1000,
+  "replay_speed": "max",
+  "replay_offset_ms": 234514719377,
+  "source_offsets": "{\"end\": {\"p2.dev.waveform.chunks\": {\"0\": 86400, \"1\": 86400, \"10\": 86400, \"11\": 172800, \"2\": 86400, \"3\": 172800, \"4\": 86400, \"5\": 259200, \"6\": 86400, \"7\": 86400, \"8\": 172800, \"9\": 86400}}, \"input_rows\": 1468800, \"start\": \"earliest\"}",
+  "start_time": "2026-12-10 07:00:40.002961+00:00",
+  "end_time": "2026-12-10 07:05:37.839561+00:00"
+ }
+}

@@ -155,6 +155,17 @@ Running the job (cluster up; scratch topics `p2.*` only):
   `python src/replay/compare_uc1.py reference --export out/export/<export> --run <run> --events out/logs/events.json`
   (exact ON/OFF times of the course helpers; ObsPy's own detector within 20 ms).
 
+Full Dev day into the contract tables, and its score:
+
+1. Replay, as above, with `--start 2019-07-06T00:00:00Z --end 2019-07-07T00:00:00Z` into `p2.dev.waveform.chunks`
+   (about 1.47 million messages), and a dry run with `--out` to verify the topic.
+2. `.\scripts\spark-submit.ps1 uc1_triggers --mode live --topic p2.dev.waveform.chunks --run-id <id> --output-root /seismic --replay-log /out/replay/<log>.jsonl --stop-at-offset-sum 1468800`
+   and the same with `--mode bounded` and another run id (without the last option).
+3. `.\scripts\export-hdfs.ps1 -Path /seismic -Name <name>`, then
+   `python -B src/replay/score_uc1.py --export out/export/<name> --run-id <id> --start 2019-07-06T00:00:00Z --end 2019-07-07T00:00:00Z`
+   writes `docs/results/<id>.json` (course scorer output plus F1 and the run's provenance row).
+4. Missed picks by cause: `src/replay/diagnose_uc1.py` in the replay image (see its header).
+
 ## Layout
 
 | Path | Content |
@@ -168,6 +179,7 @@ Running the job (cluster up; scratch topics `p2.*` only):
 | `conf/` | rule/config files, one per `rule_version` |
 | `sql/` | Hive DDL for scratch tables |
 | `docs/ROADMAP.md` | phases, status, deviations, change log |
+| `docs/results/` | scorer output per run id |
 | `requirements.txt`, `requirements-replay.txt` | pinned Python packages (host; replay image) |
 | `course-assets-v1/` | fixed course package (not tracked) |
 
