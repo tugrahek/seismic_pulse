@@ -119,8 +119,8 @@ def main():
         ap.set_defaults(replay_log="")
 
     args = launch.parse_args(__doc__, extra=extra)
-    if not args.topic.startswith("p2."):
-        raise SystemExit("phase 2 reads scratch topics (p2.*) only")
+    if not args.topic.startswith(("p2.", "p3.")):
+        raise SystemExit("only scratch topics (p2.*, p3.*) are read")
     if args.triggers_topic is not None and not args.triggers_topic.startswith("p3."):
         raise SystemExit("triggers are published to scratch topics (p3.*) only")
     cfg = cfgmod.load(args.config)

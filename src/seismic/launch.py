@@ -219,7 +219,8 @@ def run_table_job(job: str, args, build_df, split, *, tables: list, checkpoint_r
 
     build_df(spark, cfg, run_id) -> streaming DataFrame; split(batch_df, cfg, run_id, fmt) -> [(table, DataFrame,
     partition columns, avro schema or None)]. Live runs write Avro under <output_root>/live/, bounded runs Parquet under
-    <output_root>/bounded/. Resume a run by passing the same --run-id.
+    <output_root>/bounded/. Side tables named side/<table> are Avro under <output_root>/side/ in both modes. Resume a run
+    by passing the same --run-id.
 
     publish_extra(batch_df, batch_id), if given, runs after a batch's table files are in place and before the batch is
     committed, so it is at-least-once."""
@@ -238,8 +239,15 @@ def run_table_job(job: str, args, build_df, split, *, tables: list, checkpoint_r
     writer = sinks.TableWriter(spark, output_root, staging_root, run_id, args.fail_after_publishes)
     ckpt_path = spark._jvm.org.apache.hadoop.fs.Path(checkpoint)
     resumed = ckpt_path.getFileSystem(spark._jsc.hadoopConfiguration()).exists(ckpt_path)
+
+    def location(table):
+        """(directory, format) of a table."""
+        if table.startswith("side/"):
+            return f"{output_root.rstrip('/')}/{table}", "avro"
+        return f"{base}/{table}", fmt
+
     if not resumed:
-        writer.refuse_if_published([f"{base}/{t}" for t in tables])
+        writer.refuse_if_published([location(t)[0] for t in tables])
     if os.path.exists(args.stop_file):
         os.remove(args.stop_file)
 
@@ -252,7 +260,8 @@ def run_table_job(job: str, args, build_df, split, *, tables: list, checkpoint_r
                 for table, df, partitions, schema in split(batch_df, cfg, run_id, fmt):
                     n = df.count()
                     if n:
-                        writer.publish(df, f"{base}/{table}", partitions, f"{run_id}-b{batch_id:06d}", fmt, schema)
+                        directory, table_format = location(table)
+                        writer.publish(df, directory, partitions, f"{run_id}-b{batch_id:06d}", table_format, schema)
                     written[table] = n
                 if publish_extra:
                     publish_extra(batch_df, batch_id)

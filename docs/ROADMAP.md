@@ -36,7 +36,7 @@ the course scorer against the official catalog and phase picks.
 | 0 | Environment and cluster | Done |
 | 1 | Replay into Kafka, Spark runtime, speed-layer skeleton (includes the technology spike, §6) | Done (real topics not yet filled, owner decides) |
 | 2 | UC1 station triggers | Done |
-| 3 | UC2 candidates and catalog matching | In progress (3a, 3b done) |
+| 3 | UC2 candidates and catalog matching | In progress (3a, 3b, 3c done) |
 | 4 | Batch and serving layer in Hive | Not started |
 | 5 | UC3 7-day forecasts (`forecast_m3_7d`) | Not started |
 | 6 | UC4 early magnitude (`eew_magnitude`) | Not started |
@@ -290,6 +290,19 @@ Grading weights (§8.3): UC1 15, UC2 15, UC3 15, UC4 10, Kappa 15, Robustness 20
   - Day topic: 11,454 triggers (exactly the table rows, none repeated) and 360 progress records of the 12 partitions; no
     trigger at or below the frontier; the UC2 core fed from it counts 0 late triggers and 986 candidates, as in 3a.
   - Peak memory: engine 1,731 MiB, whole stack 3.23 GiB with the Hive services stopped, no OOM.
+- **Phase 3c results** (UC2 Spark job; catalog replayed by the course producer into `p3.catalog.feed`, equal to its dry
+  run; output under `/spike/phase3`):
+  - Fixtures through Kafka and Spark (three course catalog fixtures and a lifecycle case, 6-7 micro-batches each): the rows
+    equal the core's and the expected rows.
+  - Dev hour 03:00-04:00: live (replay at 20x, UC1 and UC2 side by side) and bounded give 182 rows each for 41 candidates,
+    equal to the offline core and to each other; 0 late triggers.
+  - History side table through Hive with fetch-only queries: 364 rows, equal to the files.
+  - Memory peaks: UC1 1,465 MiB, UC2 1,276 MiB (driver 768 MiB), whole stack 4.10 GiB with Hive stopped; no OOM. Largest
+    state 1.8 MB (catalog read ahead of the triggers), 16 KB at the end.
+  - The first hour run stopped when the host went into standby (on battery) and was repeated under a new tag.
+- **Design choices (3c):**
+  - The side tables live under `<root>/side/` (`side/candidate_transitions_avro`, `side/late_triggers`), not `aux/`:
+    Windows reserves the name `aux`, so the HDFS export to the host failed.
 - **Design choices (3a):**
   - A first trigger whose window passes below three stations is dropped alone and the later ones stay eligible; groups below
     three stations are not written.
@@ -433,6 +446,9 @@ Grading weights (§8.3): UC1 15, UC2 15, UC3 15, UC4 10, Kappa 15, Robustness 20
 - **Exit criteria:**
   - Every experiment has a `run_id`, the scorer output where applicable, and Hive screenshots.
   - The scorer self-test passes locally, and the scorer reads the exported tables without errors for all four use cases.
+- **Option from Phase 3:** a derived latest-row snapshot under a separate `run_id` (each candidate's latest row, taken
+  from the history side table after the run), scored next to the history run, to show the 4 matches that the scorer's rank
+  rule hides (Phase 9 lists them). It must be labelled as derived; the live job is not changed for it.
 - **Open items from Phase 2:**
   - UC1 v2 candidates from the 2d diagnosis: a shorter long-term window or a higher pass band, and ON threshold 3.5. The
     official pick window stays 2 s.
@@ -469,6 +485,17 @@ Grading weights (§8.3): UC1 15, UC2 15, UC3 15, UC4 10, Kappa 15, Robustness 20
     and Hive screenshots; a short discussion of the hardest data problems and what another track would have done differently;
     the honesty note on limits; data citations (SCEDC doi:10.7909/C3WD3xH1; network CI doi:10.7914/SN/CI).
   - Presentation with the live demo.
+- **Report item from Phase 3:** the scorer keeps the highest `(state rank, catalog_version)` row of a candidate
+  (`scorer.py` lines 129-138), not the latest one. On the Dev day (offline reference of 3a, to be confirmed by the 3e run)
+  4 candidates show a replaced match: each replacing event has a single version, published 28 hours to 3 days late, which
+  cannot outrank the version 2 row of the event it replaced.
+
+  | Candidate | Scorer shows | Latest match |
+  |---|---|---|
+  | `99061fe580f06c66` | 37230884 v2 | 38459167 v1 |
+  | `3b36c09fb31cb387` | 37493797 v2 | 37493781 v1 |
+  | `a4883ab759696d09` | 37419812 v2 | 37419804 v1 |
+  | `4f68be506e6f16f5` | 37498253 v2 | 37498261 v1 |
 - **Exit criteria:**
   - The archive unpacks and runs from a clean checkout following the report's instructions.
   - Every number in the report names its `run_id`.
@@ -496,6 +523,7 @@ Grading weights (§8.3): UC1 15, UC2 15, UC3 15, UC4 10, Kappa 15, Robustness 20
 | 2026-12-09 | 1 | Phase 1 split into 1a (runtime, replay, bounded skeleton, Avro through Hive) and 1b (recovery, timer probe, cleanup); 1a done | Keep each step verifiable; findings recorded under Phase 1 Deviations |
 | 2026-12-10 | 1 | Phase 1 recorded as done: live mode, graceful and hard-kill restart, stateful timer probe, scratch cleanup | Phase 1b results and deviations under Phase 1; two open items added to Phase 4 |
 | 2026-12-10 | 2 | Phase 2 split into 2a-2d; 2a done (trigger core, fixtures, real-hour reference, throughput) | Keep each step verifiable |
-| 2026-12-10 | 3 | Phase 3 split into 3a-3e; 3a done (UC2 core, offline Dev-day reference) |
-| 2026-12-10 | 3 | 3b done: UC1 can publish triggers and partition clocks to a `p3.*` topic; tables unchanged | UC2 input without a watermark or a chained operator | Keep each step verifiable |
 | 2026-12-10 | 2 | Phase 2 recorded as done: full Dev day scored, recall analysed | Phase 2d results and deviations under Phase 2; two Phase 4 open items closed for UC1 |
+| 2026-12-10 | 3 | Phase 3 split into 3a-3e; 3a done (UC2 core, offline Dev-day reference) | Keep each step verifiable |
+| 2026-12-10 | 3 | 3b done: UC1 can publish triggers and partition clocks to a `p3.*` topic; tables unchanged | UC2 input without a watermark or a chained operator |
+| 2026-12-10 | 3 | 3c done: UC2 Spark job, live and bounded equal on the Dev hour; history in `side/candidate_transitions_avro` | The candidate contract has no event time for a step |

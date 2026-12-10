@@ -19,8 +19,8 @@ for path in sys.argv[1:]:
     with open(path, encoding="utf-8-sig") as f:
         for line in f:
             parts = line.strip().split(",", 2)
-            if len(parts) < 3 or " / " not in parts[2]:
-                continue
+            if len(parts) < 3 or " / " not in parts[2] or not parts[2][:1].isdigit():
+                continue  # docker stats prints '-- / --' for a container that is just starting or stopping
             ts, name, usage = parts
             used, lim = usage.split(" / ")
             if re.match(r"seismic-(live|spark)", name):

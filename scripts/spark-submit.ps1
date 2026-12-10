@@ -4,6 +4,7 @@
 # Set SPARK_RUN_NAME to give the container a fixed name (needed to stop or kill it from another shell:
 #   docker exec <name> touch /tmp/stop     graceful stop between two micro-batches
 #   docker kill <name>                     hard kill (SIGKILL)
+# SPARK_DRIVER_MEMORY overrides the driver heap (default 896m), for a second engine container beside the first.
 # Driver memory and JVM options are fixed here (they cannot be set after the JVM starts); everything else is in
 # src/seismic/session.py and conf/rules.v1.json. The git commit is passed in as CODE_COMMIT for the experiment_runs row.
 $ErrorActionPreference = 'Continue'
@@ -13,10 +14,11 @@ $job = $args[0]
 $rest = @($args | Select-Object -Skip 1)
 $commit = (& git -C $root rev-parse --short HEAD).Trim()
 if (& git -C $root status --porcelain) { $commit = "$commit-dirty" }
+$driverMemory = if ($env:SPARK_DRIVER_MEMORY) { $env:SPARK_DRIVER_MEMORY } else { '896m' }
 $nameArgs = @()
 if ($env:SPARK_RUN_NAME) { $nameArgs = @('--name', $env:SPARK_RUN_NAME) }
 & "$PSScriptRoot\compose.ps1" run --rm -T @nameArgs -e "CODE_COMMIT=$commit" spark /opt/spark/bin/spark-submit `
-    --master 'local[2]' --driver-memory 896m `
+    --master 'local[2]' --driver-memory $driverMemory `
     --driver-java-options '-Duser.language=en -Duser.country=US' `
     "/work/src/jobs/$job.py" @rest
 exit $LASTEXITCODE

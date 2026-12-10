@@ -176,8 +176,18 @@ Full Dev day into the contract tables, and its score:
 ## UC2 event candidates
 
 The association, catalog matching and candidate lifecycle are `src/seismic/uc2.py`, plain Python without Spark; its
-settings are the `uc2` section of `conf/rules.v1.json` and its rules are described at the top of the file. The Spark job
-is not written yet (see `docs/ROADMAP.md`, Phase 3).
+settings are the `uc2` section of `conf/rules.v1.json` and its rules are described at the top of the file.
+
+The job `src/jobs/uc2_candidates.py` runs that core over two topics, UC1's derived trigger topic and the catalog feed
+(`--triggers-topic`, `--catalog-topic`, both `p3.*`), live or bounded. It writes `candidates_avro` and two side tables,
+`side/candidate_transitions_avro` (every step of every candidate with its event time) and `side/late_triggers`. A bounded
+run needs a closed trigger topic: after UC1 has finished, `replay.ps1 feed_uc2 --topic <topic> --end-of-input`.
+
+- `.\scripts\uc2-fixtures.ps1 -Tag a`: the course catalog fixtures and a lifecycle case through Kafka and Spark.
+- `.\scripts\uc2-hour.ps1 -Tag a`: the Dev hour, live (replay at 20x, UC1 and UC2 side by side) and bounded; both are
+  compared with the core run offline and with each other. It needs the catalog dry run below, and keeps Windows from
+  sleeping while it runs.
+- `.\scripts\uc2-hive.ps1 -Tag a`: that run's history side table through Hive, with fetch-only queries.
 
 Offline reference on a UC1 run (host; `catalog_producer.py --out` writes the catalog feed without Kafka):
 

@@ -36,6 +36,10 @@
     "match_radius_km": 150,
     "unmatched_after_ms": 86400000,
     "candidate_retention_ms": 691200000,
-    "dedupe_horizon_ms": 3600000
+    "dedupe_horizon_ms": 3600000,
+    "max_offsets_per_trigger": 20000,
+    "output_root": "/spike/phase3/uc2",
+    "staging_root": "/spike/phase3/staging",
+    "checkpoint_root": "/spike/phase3/checkpoints"
   }
 }
