@@ -3,13 +3,16 @@
 The same query runs live (processing-time trigger, Avro) and bounded (Trigger.AvailableNow, Parquet).
 
   spark-submit uc1_triggers.py --mode bounded --topic p2.hour.waveform.chunks
-"""
+
+With --triggers-topic p3.<name> each micro-batch is also published for UC2, after its table files: the triggers, then
+one progress record per input partition with that partition's event-time clock (at-least-once, in partition 0). Without
+the option nothing is published and the job is the Phase 2 job."""
 from pyspark.sql import functions as F
 from pyspark.sql import types as T
 
 from seismic import config as cfgmod
 from seismic import launch, uc1
-from seismic.uc1_stateful import OUTPUT, Uc1Processor
+from seismic.uc1_stateful import OUTPUT, PROGRESS, Uc1Processor
 
 JOB = "uc1"
 AVRO_DIR = "/contract/avro"
@@ -26,7 +29,7 @@ MESSAGE = T.StructType([
 ])
 
 
-def build_df(topic: str, params: uc1.Params, sensitivity: dict):
+def build_df(topic: str, params: uc1.Params, sensitivity: dict, progress: bool = False):
     def build(spark, cfg, run_id):
         raw = (
             spark.readStream.format("kafka")
@@ -49,7 +52,7 @@ def build_df(topic: str, params: uc1.Params, sensitivity: dict):
             F.col("m.samples").alias("samples"),
         )
         return events.groupBy("kafka_partition").transformWithStateInPandas(
-            statefulProcessor=Uc1Processor(params, sensitivity), outputStructType=OUTPUT,
+            statefulProcessor=Uc1Processor(params, sensitivity, progress), outputStructType=OUTPUT,
             outputMode="Append", timeMode="None")
     return build
 
@@ -83,11 +86,32 @@ def split(batch_df, cfg, run_id: str, fmt: str) -> list:
             ("late_chunks", late, ["rule_version", "dt"], None)]
 
 
+def publisher(topic: str, bootstrap: str, lateness_ms: int):
+    """Writes a batch to the derived trigger topic: every trigger first, then the progress records, so a partition's
+    clock never overtakes its triggers in the log."""
+    def publish(batch_df, batch_id):
+        # built per batch: a column needs the SparkSession, which does not exist yet when the publisher is made
+        is_progress = F.col("record_type") == PROGRESS
+        trigger = F.struct(F.lit("trigger").alias("type"), "seed_id", "kind", "trigger_event_ms", "peak_ratio",
+                           F.col("kafka_partition").alias("partition"), "emitted_wall_ms")
+        progress = F.struct(F.lit("progress").alias("type"), F.col("kafka_partition").alias("partition"), "clock_ms",
+                            F.lit(lateness_ms).alias("lateness_ms"))
+        (batch_df.where(is_progress | (F.col("record_type") == uc1.TRIGGER))
+         .coalesce(1)
+         .sortWithinPartitions(is_progress, "kafka_partition", "kafka_offset", "seed_id", "trigger_event_ms")
+         .select(F.when(is_progress, F.to_json(progress)).otherwise(F.to_json(trigger)).alias("value"),
+                 F.lit(0).alias("partition"))
+         .write.format("kafka").option("kafka.bootstrap.servers", bootstrap).option("topic", topic).save())
+    return publish
+
+
 def main():
     def extra(ap):
         ap.add_argument("--topic", required=True)
         ap.add_argument("--lateness-ms", type=int, help="override uc1.lateness_ms of the rule file")
         ap.add_argument("--output-root", help="override uc1.output_root (tables go to <root>/live and <root>/bounded)")
+        ap.add_argument("--work-root", help="checkpoints and staging below this instead of the uc1 roots of the rule file")
+        ap.add_argument("--triggers-topic", help="also publish triggers and partition clocks to this p3.* topic")
         ap.add_argument("--stop-at-offset-sum", type=int, default=0,
                         help="graceful stop once the end offsets of all partitions add up to this (end of a live test)")
         ap.add_argument("--fail-after-publishes", type=int, default=0,
@@ -97,6 +121,8 @@ def main():
     args = launch.parse_args(__doc__, extra=extra)
     if not args.topic.startswith("p2."):
         raise SystemExit("phase 2 reads scratch topics (p2.*) only")
+    if args.triggers_topic is not None and not args.triggers_topic.startswith("p3."):
+        raise SystemExit("triggers are published to scratch topics (p3.*) only")
     cfg = cfgmod.load(args.config)
     rules = cfg.raw["uc1"]
     params = uc1.Params.from_rules(cfg.raw, args.lateness_ms)
@@ -107,10 +133,15 @@ def main():
             "spark.sql.shuffle.partitions": str(rules["shuffle_partitions"]),  # fixed by the first checkpoint
             "spark.sql.streaming.stateStore.rocksdb.boundedMemoryUsage": "true",
             "spark.sql.streaming.stateStore.rocksdb.maxMemoryUsageMB": "128"}
+    publish = (publisher(args.triggers_topic, cfg.kafka["bootstrap"], params.lateness_ms)
+               if args.triggers_topic else None)
+    work = args.work_root.rstrip("/") if args.work_root else None
     launch.run_table_job(
-        JOB, args, build_df(args.topic, params, uc1.load_sensitivities(STATIONS_CSV)), split, tables=TABLES,
-        checkpoint_root=rules["checkpoint_root"], output_root=args.output_root or rules["output_root"],
-        staging_root=rules["staging_root"], spark_conf=conf, reorder_lateness_ms=params.lateness_ms)
+        JOB, args, build_df(args.topic, params, uc1.load_sensitivities(STATIONS_CSV), publish is not None), split,
+        tables=TABLES, publish_extra=publish,
+        checkpoint_root=f"{work}/checkpoints" if work else rules["checkpoint_root"],
+        output_root=args.output_root or rules["output_root"],
+        staging_root=f"{work}/staging" if work else rules["staging_root"], spark_conf=conf, reorder_lateness_ms=params.lateness_ms)
 
 
 if __name__ == "__main__":

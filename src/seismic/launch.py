@@ -214,12 +214,15 @@ def run_streaming_job(job: str, args, build_df, sink_format_for_mode, table_dir:
 
 
 def run_table_job(job: str, args, build_df, split, *, tables: list, checkpoint_root: str, output_root: str,
-                  staging_root: str, spark_conf: dict, reorder_lateness_ms: int):
+                  staging_root: str, spark_conf: dict, reorder_lateness_ms: int, publish_extra=None):
     """Like run_streaming_job, for a query whose output feeds several tables through foreachBatch and sinks.TableWriter.
 
     build_df(spark, cfg, run_id) -> streaming DataFrame; split(batch_df, cfg, run_id, fmt) -> [(table, DataFrame,
     partition columns, avro schema or None)]. Live runs write Avro under <output_root>/live/, bounded runs Parquet under
-    <output_root>/bounded/. Resume a run by passing the same --run-id."""
+    <output_root>/bounded/. Resume a run by passing the same --run-id.
+
+    publish_extra(batch_df, batch_id), if given, runs after a batch's table files are in place and before the batch is
+    committed, so it is at-least-once."""
     cfg = cfgmod.load(args.config)
     if args.max_offsets_per_trigger:
         cfg.raw["kafka"]["max_offsets_per_trigger"] = args.max_offsets_per_trigger
@@ -251,6 +254,8 @@ def run_table_job(job: str, args, build_df, split, *, tables: list, checkpoint_r
                     if n:
                         writer.publish(df, f"{base}/{table}", partitions, f"{run_id}-b{batch_id:06d}", fmt, schema)
                     written[table] = n
+                if publish_extra:
+                    publish_extra(batch_df, batch_id)
             print("SINK " + json.dumps({"batch": batch_id, "rows": rows, **written}), flush=True)
         finally:
             batch_df.unpersist()

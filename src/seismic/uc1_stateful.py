@@ -1,7 +1,10 @@
 """Spark operator around the UC1 core (transformWithStateInPandas, key = Kafka partition).
 
 No watermark and no timers (timeMode "None"): event time advances only through the records of the partition, which are
-processed in offset order. The state of a partition is the JSON blob of uc1.Uc1Partition in one ValueState."""
+processed in offset order. The state of a partition is the JSON blob of uc1.Uc1Partition in one ValueState.
+
+With progress=True (the triggers are also published to a derived topic) each processed partition adds one 'progress'
+record holding its clock after the batch; the table writer does not use it."""
 import time
 
 import pandas as pd
@@ -9,6 +12,8 @@ from pyspark.sql import types as T
 from pyspark.sql.streaming import StatefulProcessor, StatefulProcessorHandle
 
 from seismic import uc1
+
+PROGRESS = "progress"
 
 # one output stream for all record types; the table writer splits it by record_type
 OUTPUT_FIELDS = (
@@ -39,9 +44,10 @@ def to_frame(records: list) -> pd.DataFrame:
 
 
 class Uc1Processor(StatefulProcessor):
-    def __init__(self, params: uc1.Params, sensitivity: dict):
+    def __init__(self, params: uc1.Params, sensitivity: dict, progress: bool = False):
         self.params = params
         self.sensitivity = sensitivity
+        self.progress = progress
 
     def init(self, handle: StatefulProcessorHandle) -> None:
         self.state = handle.getValueState("uc1_partition", STATE)
@@ -70,6 +76,9 @@ class Uc1Processor(StatefulProcessor):
                     record["kafka_offset"] = int(r.kafka_offset)  # the record that caused this output
                 out += new
         self.state.update((part.dump(),))
+        if self.progress and part.clock is not None:
+            out.append({"record_type": PROGRESS, "kafka_partition": partition, "clock_ms": part.clock,
+                        "kafka_offset": int(batch["kafka_offset"].iloc[-1]), "emitted_wall_ms": int(time.time() * 1000)})
         return iter([to_frame(out)]) if out else iter([])
 
     def close(self) -> None:

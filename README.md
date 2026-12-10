@@ -155,6 +155,13 @@ Running the job (cluster up; scratch topics `p2.*` only):
   `python src/replay/compare_uc1.py reference --export out/export/<export> --run <run> --events out/logs/events.json`
   (exact ON/OFF times of the course helpers; ObsPy's own detector within 20 ms).
 
+Publishing triggers for UC2: `--triggers-topic p3.<name>` (a topic with one partition, created beforehand) makes the job
+write, after each micro-batch's table files, the triggers and then one progress record per input partition holding its
+event-time clock. This is at-least-once; the tables are the same with or without it. `--work-root /spike/phase3` moves the
+checkpoint and staging directories. `.\scripts\uc1-publish.ps1 -Data hour|day -Tag a` runs both modes with and without
+publishing, compares the tables row by row with each other and with the Phase 2 runs, and checks the topic
+(`src/replay/check_publish.py`).
+
 Full Dev day into the contract tables, and its score:
 
 1. Replay, as above, with `--start 2019-07-06T00:00:00Z --end 2019-07-07T00:00:00Z` into `p2.dev.waveform.chunks`

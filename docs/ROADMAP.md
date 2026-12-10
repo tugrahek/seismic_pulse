@@ -36,7 +36,7 @@ the course scorer against the official catalog and phase picks.
 | 0 | Environment and cluster | Done |
 | 1 | Replay into Kafka, Spark runtime, speed-layer skeleton (includes the technology spike, §6) | Done (real topics not yet filled, owner decides) |
 | 2 | UC1 station triggers | Done |
-| 3 | UC2 candidates and catalog matching | In progress (3a done) |
+| 3 | UC2 candidates and catalog matching | In progress (3a, 3b done) |
 | 4 | Batch and serving layer in Hive | Not started |
 | 5 | UC3 7-day forecasts (`forecast_m3_7d`) | Not started |
 | 6 | UC4 early magnitude (`eew_magnitude`) | Not started |
@@ -284,6 +284,12 @@ Grading weights (§8.3): UC1 15, UC2 15, UC3 15, UC4 10, Kappa 15, Robustness 20
     the highest-ranked row of a candidate, so 4 candidates show it another event than the latest one.
   - Time to match: first match median 303 s, p95 565 s; the scorer's figure, which uses the version of the last revision,
     median 57,953 s.
+- **Phase 3b results** (UC1 publishes triggers and partition clocks; scratch output under `/spike/phase3`):
+  - Dev hour and Dev day, live and bounded: the UC1 rows with publishing, without it and of the Phase 2 runs are identical
+    row by row (hour 476 trigger and 295 health rows, day 11,454 and 7,195).
+  - Day topic: 11,454 triggers (exactly the table rows, none repeated) and 360 progress records of the 12 partitions; no
+    trigger at or below the frontier; the UC2 core fed from it counts 0 late triggers and 986 candidates, as in 3a.
+  - Peak memory: engine 1,731 MiB, whole stack 3.23 GiB with the Hive services stopped, no OOM.
 - **Design choices (3a):**
   - A first trigger whose window passes below three stations is dropped alone and the later ones stay eligible; groups below
     three stations are not written.
@@ -490,5 +496,6 @@ Grading weights (§8.3): UC1 15, UC2 15, UC3 15, UC4 10, Kappa 15, Robustness 20
 | 2026-12-09 | 1 | Phase 1 split into 1a (runtime, replay, bounded skeleton, Avro through Hive) and 1b (recovery, timer probe, cleanup); 1a done | Keep each step verifiable; findings recorded under Phase 1 Deviations |
 | 2026-12-10 | 1 | Phase 1 recorded as done: live mode, graceful and hard-kill restart, stateful timer probe, scratch cleanup | Phase 1b results and deviations under Phase 1; two open items added to Phase 4 |
 | 2026-12-10 | 2 | Phase 2 split into 2a-2d; 2a done (trigger core, fixtures, real-hour reference, throughput) | Keep each step verifiable |
-| 2026-12-10 | 3 | Phase 3 split into 3a-3e; 3a done (UC2 core, offline Dev-day reference) | Keep each step verifiable |
+| 2026-12-10 | 3 | Phase 3 split into 3a-3e; 3a done (UC2 core, offline Dev-day reference) |
+| 2026-12-10 | 3 | 3b done: UC1 can publish triggers and partition clocks to a `p3.*` topic; tables unchanged | UC2 input without a watermark or a chained operator | Keep each step verifiable |
 | 2026-12-10 | 2 | Phase 2 recorded as done: full Dev day scored, recall analysed | Phase 2d results and deviations under Phase 2; two Phase 4 open items closed for UC1 |
