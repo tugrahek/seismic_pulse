@@ -36,7 +36,7 @@ the course scorer against the official catalog and phase picks.
 | 0 | Environment and cluster | Done |
 | 1 | Replay into Kafka, Spark runtime, speed-layer skeleton (includes the technology spike, §6) | Done (real topics not yet filled, owner decides) |
 | 2 | UC1 station triggers | Done |
-| 3 | UC2 candidates and catalog matching | In progress (3a, 3b, 3c done) |
+| 3 | UC2 candidates and catalog matching | In progress (3a-3d done) |
 | 4 | Batch and serving layer in Hive | Not started |
 | 5 | UC3 7-day forecasts (`forecast_m3_7d`) | Not started |
 | 6 | UC4 early magnitude (`eew_magnitude`) | Not started |
@@ -300,6 +300,15 @@ Grading weights (§8.3): UC1 15, UC2 15, UC3 15, UC4 10, Kappa 15, Robustness 20
   - Memory peaks: UC1 1,465 MiB, UC2 1,276 MiB (driver 768 MiB), whole stack 4.10 GiB with Hive stopped; no OOM. Largest
     state 1.8 MB (catalog read ahead of the triggers), 16 KB at the end.
   - The first hour run stopped when the host went into standby (on battery) and was repeated under a new tag.
+- **Phase 3d results** (interruption tests, scratch output under `/spike/phase3`; no change under `src/`):
+  - UC2 in live mode over the topics of the Dev hour, interrupted and resumed with the same run id: graceful stop,
+    `docker kill` at the start of a batch (before any file), mid-batch, between the renames of a batch, the same in the
+    last batch, and an injected failure. Each run holds exactly the 182 candidate and 182 history rows of an uninterrupted
+    run: none missing, extra or repeated.
+  - UC1 killed after it published a batch and before it committed it (NameNode paused for seconds): the trigger topic held
+    30 repeated messages, UC1's tables equal the uninterrupted run (476 triggers, 295 health rows) and UC2 over that topic
+    gives the same rows.
+  - Guarantee: exactly-once rows in the tables; the derived trigger topic is at-least-once.
 - **Design choices (3c):**
   - The side tables live under `<root>/side/` (`side/candidate_transitions_avro`, `side/late_triggers`), not `aux/`:
     Windows reserves the name `aux`, so the HDFS export to the host failed.
@@ -527,3 +536,4 @@ Grading weights (§8.3): UC1 15, UC2 15, UC3 15, UC4 10, Kappa 15, Robustness 20
 | 2026-12-10 | 3 | Phase 3 split into 3a-3e; 3a done (UC2 core, offline Dev-day reference) | Keep each step verifiable |
 | 2026-12-10 | 3 | 3b done: UC1 can publish triggers and partition clocks to a `p3.*` topic; tables unchanged | UC2 input without a watermark or a chained operator |
 | 2026-12-10 | 3 | 3c done: UC2 Spark job, live and bounded equal on the Dev hour; history in `side/candidate_transitions_avro` | The candidate contract has no event time for a step |
+| 2026-12-10 | 3 | 3d done: UC2 and UC1 interrupted and resumed, UC2 rows exactly once | Required before the contract tables are written |

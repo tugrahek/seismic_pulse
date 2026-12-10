@@ -188,6 +188,10 @@ run needs a closed trigger topic: after UC1 has finished, `replay.ps1 feed_uc2 -
   compared with the core run offline and with each other. It needs the catalog dry run below, and keeps Windows from
   sleeping while it runs.
 - `.\scripts\uc2-hive.ps1 -Tag a`: that run's history side table through Hive, with fetch-only queries.
+- `.\scripts\uc2-recovery.ps1 -Tag a -Source b`: UC2 interrupted (graceful stop, `docker kill` at the start of a batch, mid-batch
+  and between the renames of one batch, injected failure) and a UC1 killed between publishing a batch and committing it, so that the
+  trigger topic holds repeated messages; every resumed run must hold exactly the rows of an uninterrupted one
+  (`scripts/check_uc2_recovery.py`). It uses the topics of the hour run tagged `-Source`.
 
 Offline reference on a UC1 run (host; `catalog_producer.py --out` writes the catalog feed without Kafka):
 
