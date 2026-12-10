@@ -188,6 +188,12 @@ run needs a closed trigger topic: after UC1 has finished, `replay.ps1 feed_uc2 -
   compared with the core run offline and with each other. It needs the catalog dry run below, and keeps Windows from
   sleeping while it runs.
 - `.\scripts\uc2-hive.ps1 -Tag a`: that run's history side table through Hive, with fetch-only queries.
+- `.\scripts\uc2-day.ps1 -Tag b`: the full Dev day into the contract tables under `/seismic` (append only), live and
+  bounded, UC1 and UC2 under one run id per mode. `scripts/check_uc2_day.py` then checks the export (counts, repeats,
+  schema, UC1 unchanged, and from `scripts/list-seismic.sh` listings that nothing existing changed),
+  `src/replay/score_uc2.py` writes `docs/results/<run_id>.json` (`--uc 1,2`), and `.\scripts\uc2-hive-day.ps1` counts
+  the rows in Hive and shows example histories (`sql/uc2_transitions.sql` declares the history table).
+- `python -B scripts/check_scorer_rank.py <new directory>`: which row of a candidate the course scorer uses.
 - `.\scripts\uc2-recovery.ps1 -Tag a -Source b`: UC2 interrupted (graceful stop, `docker kill` at the start of a batch, mid-batch
   and between the renames of one batch, injected failure) and a UC1 killed between publishing a batch and committing it, so that the
   trigger topic holds repeated messages; every resumed run must hold exactly the rows of an uninterrupted one

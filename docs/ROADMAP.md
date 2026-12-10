@@ -36,7 +36,7 @@ the course scorer against the official catalog and phase picks.
 | 0 | Environment and cluster | Done |
 | 1 | Replay into Kafka, Spark runtime, speed-layer skeleton (includes the technology spike, §6) | Done (real topics not yet filled, owner decides) |
 | 2 | UC1 station triggers | Done |
-| 3 | UC2 candidates and catalog matching | In progress (3a-3d done) |
+| 3 | UC2 candidates and catalog matching | Done |
 | 4 | Batch and serving layer in Hive | Not started |
 | 5 | UC3 7-day forecasts (`forecast_m3_7d`) | Not started |
 | 6 | UC4 early magnitude (`eew_magnitude`) | Not started |
@@ -272,8 +272,26 @@ Grading weights (§8.3): UC1 15, UC2 15, UC3 15, UC4 10, Kappa 15, Robustness 20
 
 ### Phase 3: UC2 candidates and catalog matching
 
-- **Status:** In progress. Steps: 3a core without Spark (done), 3b UC1 publishes triggers and partition clocks to a derived
+- **Status:** Done (2026-12-10/11). Steps: 3a core without Spark, 3b UC1 publishes triggers and partition clocks to a derived
   topic, 3c Spark job and catalog replay on one hour, 3d recovery, 3e full Dev day and scorer.
+- **Phase 3e results** (Dev day 2019-07-06 into the contract tables, code commit `881193d`; runs `p3-live-dev-a` and
+  `p3-bounded-dev-a`, UC1 and UC2 under one run id each; results in `docs/results/`):
+  - Both runs: 986 candidates, 709 confirmed, 637 matched, 4,324 candidate rows and 4,324 history rows, equal to each
+    other and to the offline core; no repeated row, no late trigger, no catalog event held by two candidates (the M7.1 hour
+    included). UC1 rows equal Phase 2's (11,454 triggers, 7,195 health rows).
+  - Course scorer (`--uc 1,2`, identical for both runs): matched rate 0.898, 72 false candidates a day, discarded share
+    0.281, catalog recall (M >= 2.5 within 100 km) 0.260, agreement with its own matching 0.994. UC1 unchanged (F1 0.392).
+  - Time to match: to the first match median 303 s, p95 565 s; the scorer's figure (version of its row) median 57,953 s,
+    p95 477,418 s. 237 matches (207 candidates) were later replaced by another event; the scorer shows 4 of those
+    candidates their older event (Phase 9 lists them).
+  - `/seismic` was only added to: the 122 files that existed keep their size, time and checksum.
+  - Hive: `count(*)` per run equals the rows of the files for `candidates_avro`, `candidate_transitions_avro`,
+    `triggers_avro` and `station_health_avro`. A `REVISED` example (candidate `000f7c910e147c86`, event 38459199 v1 -> v2)
+    and a late `UNMATCHED` -> `MATCHED` example (`5e3d001466157a75`, event 38456279) are shown from the history table.
+  - Memory peaks: UC1 1,776 MiB, UC2 1,493 MiB, whole stack 4.63 GiB with Hive stopped; 3.12 GiB during the Hive queries,
+    HiveServer2 at 1,275 of 1,280 MiB; no OOM.
+  - Scorer behaviour confirmed by a fixture (`scripts/check_scorer_rank.py`): it reads
+    `candidates_avro/rule_version=v1/dt=` and keeps the highest `(state rank, catalog_version)` row, the first read on a tie.
 - **Phase 3a results:**
   - Core in `src/seismic/uc2.py`; 130 unit tests (association edges, matching against `scorer.official_matches` on 100
     random scenarios, lifecycle, course catalog fixtures through the course producer, 200 random interleavings of the two
@@ -379,6 +397,10 @@ Grading weights (§8.3): UC1 15, UC2 15, UC3 15, UC4 10, Kappa 15, Robustness 20
   - The bounded Parquet copies of `triggers_avro` and `station_health_avro` under `/seismic/bounded/` have no Hive table
     yet; create them with the other bounded Parquet tables. Their `_ms` columns are BIGINT (the scorer compares them as
     numbers), while the deliverable above says TIMESTAMP in Parquet: settle this then.
+- **Open items from Phase 3:**
+  - HiveServer2 reached 1,275 of its 1,280 MiB again with `GROUP BY` counts over a few thousand rows.
+  - The bounded Parquet copy of `candidates_avro` has no Hive table yet; the side tables are Avro in both modes.
+  - A run id of a UC1 + UC2 pipeline has two `experiment_runs` rows, one per job.
 - **Deviations:** the course asks for Parquet from the bounded run; which Avro-named contract tables also get a Parquet twin is
   a design choice (extra tables are allowed, §0) and is decided here. Also decided here: how several runs write into the same
   contract table location without sharing a Spark file-sink commit log (see the Phase 1 deviations).
@@ -495,7 +517,7 @@ Grading weights (§8.3): UC1 15, UC2 15, UC3 15, UC4 10, Kappa 15, Robustness 20
     the honesty note on limits; data citations (SCEDC doi:10.7909/C3WD3xH1; network CI doi:10.7914/SN/CI).
   - Presentation with the live demo.
 - **Report item from Phase 3:** the scorer keeps the highest `(state rank, catalog_version)` row of a candidate
-  (`scorer.py` lines 129-138), not the latest one. On the Dev day (offline reference of 3a, to be confirmed by the 3e run)
+  (`scorer.py` lines 129-138), not the latest one. On the Dev day (offline reference of 3a, confirmed by run `p3-live-dev-a`)
   4 candidates show a replaced match: each replacing event has a single version, published 28 hours to 3 days late, which
   cannot outrank the version 2 row of the event it replaced.
 
@@ -537,3 +559,4 @@ Grading weights (§8.3): UC1 15, UC2 15, UC3 15, UC4 10, Kappa 15, Robustness 20
 | 2026-12-10 | 3 | 3b done: UC1 can publish triggers and partition clocks to a `p3.*` topic; tables unchanged | UC2 input without a watermark or a chained operator |
 | 2026-12-10 | 3 | 3c done: UC2 Spark job, live and bounded equal on the Dev hour; history in `side/candidate_transitions_avro` | The candidate contract has no event time for a step |
 | 2026-12-10 | 3 | 3d done: UC2 and UC1 interrupted and resumed, UC2 rows exactly once | Required before the contract tables are written |
+| 2026-12-11 | 3 | Phase 3 done: full Dev day in the contract tables, scored (UC2 matched rate 0.898, 72 false candidates a day) | Phase 3 results under Phase 3; three Phase 4 open items added |
