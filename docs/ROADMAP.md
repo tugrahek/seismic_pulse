@@ -35,7 +35,7 @@ the course scorer against the official catalog and phase picks.
 |---|---|---|
 | 0 | Environment and cluster | Done |
 | 1 | Replay into Kafka, Spark runtime, speed-layer skeleton (includes the technology spike, §6) | Done (real topics not yet filled, owner decides) |
-| 2 | UC1 station triggers | In progress (2a, 2b done) |
+| 2 | UC1 station triggers | In progress (2a, 2b, 2c done) |
 | 3 | UC2 candidates and catalog matching | Not started |
 | 4 | Batch and serving layer in Hive | Not started |
 | 5 | UC3 7-day forecasts (`forecast_m3_7d`) | Not started |
@@ -204,6 +204,17 @@ Grading weights (§8.3): UC1 15, UC2 15, UC3 15, UC4 10, Kappa 15, Robustness 20
     seconds of the replay (open tail, below). Engine peak 1,371 MiB, whole stack 3.60 GiB.
   - The course scorer gives the same UC1 result for a run with or without the other run's twin in the export (it filters
     by `run_id` in `load()` before matching).
+- **Phase 2c results** (one real hour, 2019-07-06 03:00-04:00, five Dev stations):
+  - Offline references: the run's ON/OFF times equal the course helpers run over the unchunked trace, and a detector
+    built from ObsPy only gives the same events with 0 ms difference, up to the unreleased end of the replay (one
+    `TRIGGER_OFF` of the helpers lies in it).
+  - Bounded and live runs with different micro-batches hold the same rows.
+  - Live job interrupted while the replay (20x) was arriving, then resumed: graceful stop between batches, `docker kill`
+    during a batch, and `docker kill` after the batch's trigger file was in place but not its health file. Each time 476
+    of 476 triggers and 295 of 295 health rows, none lost, extra or repeated, also checked in Hive. An injected failure
+    between two renames gives the same result. Guarantee: exactly-once output in the tables.
+  - Health: 295 rows, no duplicates, no late chunks, no gaps. Engine peak 1,484 MiB (limit 2,048), whole stack
+    3.81 GiB, no OOM.
 - **Goal:** turn waveform chunks into station trigger events and per-minute station health (§4 UC1).
 - **Prerequisites:** Phase 1 (engine, replay, shared module).
 - **Deliverables:**

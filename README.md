@@ -148,6 +148,12 @@ Running the job (cluster up; scratch topics `p2.*` only):
 - `.\scripts\uc1-fixtures.ps1 -Tag a`: the five ordering fixtures through Kafka and Spark, L = 1 s and 5 s.
 - `.\scripts\uc1-hour.ps1 -Tag a`: one real hour, bounded against live and against a failed and resumed run, and the
   scorer with live and bounded copies in one export.
+- `.\scripts\uc1-recovery.ps1 -Name g1 -Action graceful|kill|kill-publish`: the live job interrupted while the replay of
+  that hour is still arriving, then resumed. Compare the result with a bounded run of the hour:
+  `python src/replay/compare_uc1.py runs --export out/export/<export> --a <bounded run> --b p2-uc1-g1`.
+- Offline detectors against a run: `.\scripts\replay.ps1 reference_uc1 --events /out/logs/events.json`, then
+  `python src/replay/compare_uc1.py reference --export out/export/<export> --run <run> --events out/logs/events.json`
+  (exact ON/OFF times of the course helpers; ObsPy's own detector within 20 ms).
 
 ## Layout
 

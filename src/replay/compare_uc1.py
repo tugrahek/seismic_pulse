@@ -3,6 +3,9 @@
   compare_uc1.py fixtures --export out/export/fix-x --tag x     the ten fixture runs against the course expectations and
                                                                 against the core run directly on the fixture files
   compare_uc1.py runs --export out/export/hour --a RUN --b RUN  two runs of the same topic must hold the same rows
+  compare_uc1.py reference --export out/export/hour --run RUN --events out/logs/events.json
+                    a run's triggers against the offline detectors of reference_uc1.py --events: exactly the helper times,
+                    and the ObsPy times within --tolerance-ms, up to the end of the audio the replay releases
 
 Rows are compared as sorted lists (order of files and rows is irrelevant), leaving out run_id and emitted_wall_ms only.
 """
@@ -125,6 +128,32 @@ def runs(a) -> dict:
     return result
 
 
+def reference(a) -> dict:
+    with open(a.events, encoding="utf-8") as f:
+        stations = json.load(f)
+    rows = [r for r in load(a.export, "triggers_avro") if r["run_id"] == a.run]
+    result = {"run": a.run, "tolerance_ms": a.tolerance_ms, "stations": {},
+              "ok": bool(rows) and {r["seed_id"] for r in rows} <= set(stations)}
+    for seed_id, ref in sorted(stations.items()):
+        until = ref["released_until_ms"]
+        got = sorted((r["trigger_event_ms"], r["kind"]) for r in rows if r["seed_id"] == seed_id)
+        helpers = sorted((t, k) for k, t in ref["helpers"] if t < until)
+        entry = {"spark": len(got), "helpers": len(helpers), "exactly_helpers": got == helpers,
+                 "helper_events_in_unreleased_tail": sum(1 for _, t in ref["helpers"] if t >= until)}
+        for kind in ("TRIGGER_ON", "TRIGGER_OFF"):
+            mine = [t for t, k in got if k == kind]
+            other = sorted(t for k, t in ref["obspy"] if k == kind and t < until)
+            same = len(mine) == len(other)
+            worst = max((abs(x - y) for x, y in zip(mine, other)), default=0) if same else None
+            entry[kind] = {"spark": len(mine), "obspy": len(other), "max_difference_ms": worst,
+                           "within_tolerance": same and worst <= a.tolerance_ms}
+        entry["ok"] = entry["exactly_helpers"] and entry["TRIGGER_ON"]["within_tolerance"] \
+            and entry["TRIGGER_OFF"]["within_tolerance"]
+        result["stations"][seed_id] = entry
+        result["ok"] &= entry["ok"]
+    return result
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="command", required=True)
@@ -136,10 +165,15 @@ def main():
     p.add_argument("--a", required=True)
     p.add_argument("--b", required=True)
     p.add_argument("--allow-no-triggers", action="store_true")
+    p = sub.add_parser("reference")
+    p.add_argument("--export", required=True)
+    p.add_argument("--run", required=True)
+    p.add_argument("--events", required=True)
+    p.add_argument("--tolerance-ms", type=int, default=20)
     for s in sub.choices.values():
         s.add_argument("--out")
     a = ap.parse_args()
-    result = fixtures(a) if a.command == "fixtures" else runs(a)
+    result = {"fixtures": fixtures, "runs": runs, "reference": reference}[a.command](a)
     text = json.dumps(result, indent=1)
     print(text)
     if a.out:
