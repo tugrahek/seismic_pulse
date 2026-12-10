@@ -166,15 +166,32 @@ Full Dev day into the contract tables, and its score:
    writes `docs/results/<id>.json` (course scorer output plus F1 and the run's provenance row).
 4. Missed picks by cause: `src/replay/diagnose_uc1.py` in the replay image (see its header).
 
+## UC2 event candidates
+
+The association, catalog matching and candidate lifecycle are `src/seismic/uc2.py`, plain Python without Spark; its
+settings are the `uc2` section of `conf/rules.v1.json` and its rules are described at the top of the file. The Spark job
+is not written yet (see `docs/ROADMAP.md`, Phase 3).
+
+Offline reference on a UC1 run (host; `catalog_producer.py --out` writes the catalog feed without Kafka):
+
+```powershell
+.\.venv\Scripts\python -B course-assets-v1\producers\catalog_producer.py --start 2019-07-06T00:00:00Z `
+    --end 2019-07-14T00:00:00Z --out out\replay\p3_catalog_dryrun.jsonl --log out\replay\p3_catalog_dryrun_log.jsonl
+.\.venv\Scripts\python -B src\replay\reference_uc2.py --export out\export\<export> --uc1-run <run> `
+    --catalog out\replay\p3_catalog_dryrun.jsonl --out out\p3\<name> --start 2019-07-06T00:00:00Z --end 2019-07-07T00:00:00Z
+```
+
+It fails unless the latest row of every candidate agrees with the course scorer's matching over the final catalog.
+
 ## Layout
 
 | Path | Content |
 |---|---|
 | `docker/` | compose override for the course cluster (adds the `spark` service); `spark/` and `replay/` image definitions |
 | `scripts/` | cluster wrapper, waveform prefetch, replay, Spark and Hive helpers |
-| `src/seismic/` | shared module: configuration, Spark session, run provenance, live/bounded launcher, UC1 core |
+| `src/seismic/` | shared module: configuration, Spark session, run provenance, live/bounded launcher, UC1 and UC2 cores |
 | `src/jobs/` | Spark jobs: UC1 triggers; probes and the Phase 1 chunk index skeleton |
-| `src/replay/` | wrapper for the reference producers, topic verifier, dry-run comparison, UC1 offline reference |
+| `src/replay/` | wrapper for the reference producers, topic verifier, dry-run comparison, UC1 and UC2 offline references |
 | `tests/` | unit tests |
 | `conf/` | rule/config files, one per `rule_version` |
 | `sql/` | Hive DDL for scratch tables |

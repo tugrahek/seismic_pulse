@@ -36,7 +36,7 @@ the course scorer against the official catalog and phase picks.
 | 0 | Environment and cluster | Done |
 | 1 | Replay into Kafka, Spark runtime, speed-layer skeleton (includes the technology spike, §6) | Done (real topics not yet filled, owner decides) |
 | 2 | UC1 station triggers | Done |
-| 3 | UC2 candidates and catalog matching | Not started |
+| 3 | UC2 candidates and catalog matching | In progress (3a done) |
 | 4 | Batch and serving layer in Hive | Not started |
 | 5 | UC3 7-day forecasts (`forecast_m3_7d`) | Not started |
 | 6 | UC4 early magnitude (`eew_magnitude`) | Not started |
@@ -272,7 +272,24 @@ Grading weights (§8.3): UC1 15, UC2 15, UC3 15, UC4 10, Kappa 15, Robustness 20
 
 ### Phase 3: UC2 candidates and catalog matching
 
-- **Status:** Not started.
+- **Status:** In progress. Steps: 3a core without Spark (done), 3b UC1 publishes triggers and partition clocks to a derived
+  topic, 3c Spark job and catalog replay on one hour, 3d recovery, 3e full Dev day and scorer.
+- **Phase 3a results:**
+  - Core in `src/seismic/uc2.py`; 130 unit tests (association edges, matching against `scorer.official_matches` on 100
+    random scenarios, lifecycle, course catalog fixtures through the course producer, 200 random interleavings of the two
+    inputs with state reloads).
+  - Offline on the Dev day (triggers of `p2-uc1-live-dev-a`, catalog 07-06 to 07-14): 986 candidates, 709 confirmed, 277
+    discarded, 637 matched; the latest rows equal the scorer's matching over the final catalog.
+  - 237 matches (207 candidates) were later replaced by another event, none removed without a replacement. The scorer keeps
+    the highest-ranked row of a candidate, so 4 candidates show it another event than the latest one.
+  - Time to match: first match median 303 s, p95 565 s; the scorer's figure, which uses the version of the last revision,
+    median 57,953 s.
+- **Design choices (3a):**
+  - A first trigger whose window passes below three stations is dropped alone and the later ones stay eligible; groups below
+    three stations are not written.
+  - Matching is recomputed on the connected component of eligible pairs, which contains the +-60 s of the course rule.
+  - The course catalog fixtures state UC3 cell counts; Phase 3 uses them as input with its own expected rows, the counts
+    belong to Phase 5.
 - **Goal:** associate triggers into candidate earthquakes and confirm them against a catalog that arrives late and changes
   (§4 UC2).
 - **Prerequisites:** Phase 2; the catalog feed topic from Phase 1.
@@ -473,4 +490,5 @@ Grading weights (§8.3): UC1 15, UC2 15, UC3 15, UC4 10, Kappa 15, Robustness 20
 | 2026-12-09 | 1 | Phase 1 split into 1a (runtime, replay, bounded skeleton, Avro through Hive) and 1b (recovery, timer probe, cleanup); 1a done | Keep each step verifiable; findings recorded under Phase 1 Deviations |
 | 2026-12-10 | 1 | Phase 1 recorded as done: live mode, graceful and hard-kill restart, stateful timer probe, scratch cleanup | Phase 1b results and deviations under Phase 1; two open items added to Phase 4 |
 | 2026-12-10 | 2 | Phase 2 split into 2a-2d; 2a done (trigger core, fixtures, real-hour reference, throughput) | Keep each step verifiable |
+| 2026-12-10 | 3 | Phase 3 split into 3a-3e; 3a done (UC2 core, offline Dev-day reference) | Keep each step verifiable |
 | 2026-12-10 | 2 | Phase 2 recorded as done: full Dev day scored, recall analysed | Phase 2d results and deviations under Phase 2; two Phase 4 open items closed for UC1 |
