@@ -4,8 +4,9 @@ A Kappa pipeline for earthquake detection, forecasting and early magnitude estim
 High Performance Data Processing term project. Two weeks of 2019 Ridgecrest seismometer data are replayed through
 Kafka; results are written to HDFS and queried through Hive.
 
-Status: Phases 0-3 are done (cluster, replay and Spark runtime, UC1 station triggers and UC2 event candidates on the
-Dev tier); Phase 4, the batch and serving layer in Hive, is in progress. Results and what is left are in `docs/ROADMAP.md`.
+Status: Phases 0-4 are done (cluster, replay and Spark runtime, UC1 station triggers and UC2 event candidates on the Dev
+tier, the batch and serving layer in Hive); `predictions_avro` and `region_profiles_pq` stay empty until Phases 5 and 6.
+Results and what is left are in `docs/ROADMAP.md`.
 
 ## Prerequisites
 
@@ -279,7 +280,8 @@ and the derived topics `p3.dev.p4live-<Tag>.triggers` and `p3.dev.p4bounded-<Tag
 topics or checkpoints exist, stops if the tree is not clean (every run records its commit), keeps Windows awake, lists and
 exports `/seismic`, starts the Hive services after the Spark jobs, registers and queries the serving layer in a UTC session, runs
 the host checks (`check_uc2_day.py`, `reconcile.py`, `check_timestamps.py`, `score_uc2.py` for both runs) and ends with
-`scripts/check_p4g.py`, the verdict. A failed run leaves its rows (the tables are append only); the next attempt needs a new tag.
+`scripts/check_p4g.py`, the verdict. A failed run leaves its rows (the tables are append only); the next attempt needs a new tag. `p4-live-dev-a` and `p4-bounded-dev-a`
+(code commit `d7c0957`) passed every check; their scores are `docs/results/p4-*-dev-a.json`, equal to those of Phase 3e.
 
 ## Live against bounded
 

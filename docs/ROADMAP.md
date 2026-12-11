@@ -37,7 +37,7 @@ the course scorer against the official catalog and phase picks.
 | 1 | Replay into Kafka, Spark runtime, speed-layer skeleton (includes the technology spike, §6) | Done (real topics not yet filled, owner decides) |
 | 2 | UC1 station triggers | Done |
 | 3 | UC2 candidates and catalog matching | Done |
-| 4 | Batch and serving layer in Hive | In progress (4a-4d and 4f done) |
+| 4 | Batch and serving layer in Hive | Done (`predictions_avro` and `region_profiles_pq` empty until Phases 5 and 6) |
 | 5 | UC3 7-day forecasts (`forecast_m3_7d`) | Not started |
 | 6 | UC4 early magnitude (`eew_magnitude`) | Not started |
 | 7 | Scorer integration and evaluation | Not started |
@@ -360,7 +360,7 @@ Grading weights (§8.3): UC1 15, UC2 15, UC3 15, UC4 10, Kappa 15, Robustness 20
 
 ### Phase 4: Batch and serving layer in Hive
 
-- **Status:** In progress. Plan approved 2026-12-11; 4a-4d and 4f done.
+- **Status:** Done 2026-12-11 (4a-4d, 4f, 4g); the two tables of Phases 5 and 6 are still empty.
 - **Steps:**
   - 4a: README status; `reconcile_sink` made safe.
   - 4b: reconciliation tool for live against bounded (triggers, health, final candidate states, matches; slot features and
@@ -389,6 +389,23 @@ Grading weights (§8.3): UC1 15, UC2 15, UC3 15, UC4 10, Kappa 15, Robustness 20
 - **4a results:** the cleanup is in `src/seismic/sink_cleanup.py`; by default it only lists, it refuses to delete below
   `/seismic`, and it refuses altogether when the commit log is missing, not fully readable or names files that are not
   there. Unit tests run it against a stand-in file system; it has not run on the cluster since the change.
+- **4g results** (the Dev day 2019-07-06 into `/seismic`, run ids `p4-live-dev-a` and `p4-bounded-dev-a`, code commit `d7c0957` with a
+  clean tree; evidence `out/logs/p4g_a_*`, verdict `out/logs/p4g_a_verdict.json`, 24 of 24 checks; scores and reconcile report in
+  `docs/results/p4-live-dev-a.json`, `p4-bounded-dev-a.json`, `reconcile-p4-dev-a.json`):
+  - Rows per run: 11,454 triggers, 7,195 health rows, 4,324 candidate rows (history the same), 986 candidates, 709 confirmed, 637
+    matched; no repeated row, no late trigger, UC1 rows equal the Phase 2 reference run. Live UC1 took 5 min 19 s, bounded UC1 2 min
+    37 s, bounded UC2 27 s.
+  - The course scorer gives the same output for both runs as for the Phase 3e runs (matched rate 0.8984, 72 false candidates a day,
+    237 retractions); the reconcile report of live against bounded has 0 differences (triggers, health, candidates, matches).
+  - One `experiment_runs` row per run (finalized, commit `d7c0957`, no "-dirty") and two segment rows each. The `*_ts` columns of the
+    bounded files equal `_ms` in every row, read by Hive in a UTC session as well; a Los Angeles session fails the same check for
+    every row. Hive counts equal the files; `SHOW PARTITIONS` equals the HDFS leaf folders of all 9 partitioned tables.
+  - `/seismic`: the 312 old files kept their size, time and checksum; 192 new files (123 live, 69 bounded), all of the two run ids;
+    no topic `seis.*`. Files per folder: at most 90 in a leaf folder (live and bounded triggers and health, all runs together), at
+    most 30 of one run (live batches every 10 s).
+  - Memory: project peak 4.49 GiB (UC1 1,646, UC2 1,418, Kafka 759, NameNode 393, DataNode 381 MiB at the peak; UC1 1,757 MiB at
+    most); HiveServer2 1,318 MiB (cgroup peak 1,459 of 1,536 MiB), metastore 563 MiB; NameNode 404 MiB at most, sampled five times a
+    second from inside (the `hdfs` commands ran in client containers); no OOM kill, no other container on the daemon.
 - **4f results** (evidence `out/logs/p4f_a_*`, `p4f_a_hive_*`; run `p4f-v2-live-a`, output `/spike/phase4/hour-f-a`):
   - `conf/rules.v2.json` is `rules.v1.json` with `rule_version` "v2" and `uc1.on_threshold` 3.5 (v1: 4.0); nothing else
     differs. `rules.v1.json` has the same SHA-256 before and after (83a631c1...86eb3).
@@ -684,3 +701,4 @@ Grading weights (§8.3): UC1 15, UC2 15, UC3 15, UC4 10, Kappa 15, Robustness 20
 | 2026-12-11 | 4 | 4c done: serving tables and views over the bounded Parquet copies; HiveServer2 1,536 MiB with queries from a client container; UTC sessions | A client inside HiveServer2's container took it to 1,525 MiB |
 | 2026-12-11 | 4 | 4d done: `*_ts` columns in bounded Parquet; one `experiment_runs` row per run (segments + `finalize_run`); `--live-trigger-seconds`; the Dev hour live and bounded under `/spike/phase4` equal and reconciled | Course section 7 asks for TIMESTAMP in Parquet; one row per run |
 | 2026-12-11 | 4 | 4f done: `rules.v2.json` (ON 3.5) run on the Dev hour (526 triggers against 476), a view switched to v2 and back, old Avro files read with a new field only through `avro.schema.literal`; NameNode 708 MiB traced to HDFS clients inside its container | Minimal v2 and schema-evolution evidence; the real experiment is Phase 7 |
+| 2026-12-11 | 4 | 4g done, Phase 4 done: the Dev day through the Phase 4 code into `/seismic` (`p4-*-dev-a`), scores equal to Phase 3e, live and bounded reconciled, 312 old files unchanged | Acceptance of Phase 4; the HDFS clients of all harnesses moved out of the NameNode first |

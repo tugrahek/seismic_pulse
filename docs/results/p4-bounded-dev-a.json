@@ -1,0 +1,123 @@
+{
+ "run_id": "p4-bounded-dev-a",
+ "window": [
+  "2019-07-06T00:00:00Z",
+  "2019-07-07T00:00:00Z"
+ ],
+ "scorer_version": "1.0.0",
+ "uc1": {
+  "triggers": 5727,
+  "picks": 5972,
+  "matched": 2295,
+  "precision": 0.4007333682556312,
+  "recall": 0.38429336905559275,
+  "trigger_minus_pick_ms": {
+   "median": 100.0,
+   "p95": 1639.2999999999997
+  }
+ },
+ "station_health": {
+  "rows": 7195,
+  "duplicates": 0,
+  "chunks_too_late": 0,
+  "gap_seconds": 0.0
+ },
+ "uc2": {
+  "candidates": 986,
+  "discarded_share": 0.28093306288032455,
+  "matched_rate": 0.8984485190409027,
+  "false_candidates_per_day": 72.0,
+  "catalog_recall_m2_5_within_100km": 0.2604501607717042,
+  "group_matches_agreeing_with_official": 0.9937205651491365,
+  "time_to_match_s": {
+   "median": 57953.25,
+   "p95": 477417.6237999999
+  }
+ },
+ "derived": {
+  "f1": 0.3923412257457902,
+  "candidates": 986,
+  "confirmed": 709,
+  "matched": 637,
+  "time_to_first_match_s": {
+   "median": 303.151,
+   "p95": 565.2242,
+   "n": 637
+  },
+  "retractions": {
+   "total": 237,
+   "to_another_event": 237,
+   "to_none": 0,
+   "candidates": 207
+  },
+  "scorer_shows_another_event": [
+   {
+    "candidate_id": "3b36c09fb31cb387",
+    "scorer_row": [
+     "REVISED",
+     "37493797",
+     2
+    ],
+    "latest_row": [
+     "REVISED",
+     "37493781",
+     1
+    ]
+   },
+   {
+    "candidate_id": "4f68be506e6f16f5",
+    "scorer_row": [
+     "REVISED",
+     "37498253",
+     2
+    ],
+    "latest_row": [
+     "REVISED",
+     "37498261",
+     1
+    ]
+   },
+   {
+    "candidate_id": "99061fe580f06c66",
+    "scorer_row": [
+     "REVISED",
+     "37230884",
+     2
+    ],
+    "latest_row": [
+     "REVISED",
+     "38459167",
+     1
+    ]
+   },
+   {
+    "candidate_id": "a4883ab759696d09",
+    "scorer_row": [
+     "REVISED",
+     "37419812",
+     2
+    ],
+    "latest_row": [
+     "REVISED",
+     "37419804",
+     1
+    ]
+   }
+  ]
+ },
+ "runs": [
+  {
+   "job": "uc1+uc2",
+   "run_kind": "bounded",
+   "code_commit": "d7c0957",
+   "assets_version": "course-assets-v1",
+   "rule_version": "v1",
+   "reorder_lateness_ms": 1000,
+   "replay_speed": "max",
+   "replay_offset_ms": 234514719377,
+   "source_offsets": "[{\"end\": {\"p2.dev.waveform.chunks\": {\"0\": 86400, \"1\": 86400, \"10\": 86400, \"11\": 172800, \"2\": 86400, \"3\": 172800, \"4\": 86400, \"5\": 259200, \"6\": 86400, \"7\": 86400, \"8\": 172800, \"9\": 86400}}, \"input_rows\": 1468800, \"start\": \"earliest\"},{\"end\": {\"p3.catalog.feed\": {\"0\": 42279}, \"p3.dev.p4bounded-a.triggers\": {\"0\": 11815}}, \"input_rows\": 54094, \"start\": \"earliest\"}]",
+   "start_time": "2026-12-11 19:16:08.007389+00:00",
+   "end_time": "2026-12-11 19:19:01.900088+00:00"
+  }
+ ]
+}
