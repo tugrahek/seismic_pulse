@@ -37,7 +37,7 @@ the course scorer against the official catalog and phase picks.
 | 1 | Replay into Kafka, Spark runtime, speed-layer skeleton (includes the technology spike, §6) | Done (real topics not yet filled, owner decides) |
 | 2 | UC1 station triggers | Done |
 | 3 | UC2 candidates and catalog matching | Done |
-| 4 | Batch and serving layer in Hive | In progress (4a done) |
+| 4 | Batch and serving layer in Hive | In progress (4a, 4b done) |
 | 5 | UC3 7-day forecasts (`forecast_m3_7d`) | Not started |
 | 6 | UC4 early magnitude (`eew_magnitude`) | Not started |
 | 7 | Scorer integration and evaluation | Not started |
@@ -358,14 +358,13 @@ Grading weights (§8.3): UC1 15, UC2 15, UC3 15, UC4 10, Kappa 15, Robustness 20
 
 ### Phase 4: Batch and serving layer in Hive
 
-- **Status:** In progress. Plan approved 2026-12-11; 4a done.
+- **Status:** In progress. Plan approved 2026-12-11; 4a and 4b done.
 - **Steps:**
   - 4a: README status; `reconcile_sink` made safe.
   - 4b: reconciliation tool for live against bounded (triggers, health, final candidate states, matches; slot features and
-    forecasts are added by Phases 5 and 6).
-  - 4c: Hive serving layer: HiveServer2 limit, tables over the bounded Parquet copies, views, one registration script. It
-    must show that scoring and reconciliation select by `run_id`, so that p3 and p4 runs under `/seismic` never mix (test
-    on an export holding both).
+    forecasts are added by Phases 5 and 6), and proof that reconciliation and scoring select by `run_id`, so that runs
+    under `/seismic` never mix.
+  - 4c: Hive serving layer: HiveServer2 limit, tables over the bounded Parquet copies, views, one registration script.
   - 4d: writer changes: `*_ts` columns, one `experiment_runs` row per run, a live trigger interval option.
   - 4f: v2 and schema evolution, kept minimal: v1 against v2 counts, a view switch and roll-back, a scratch table with old
     and new schema files, all under `/spike`. The v2 rule's ON threshold is 3.5 (v1: 4.0); `conf/rules.v1.json` stays
@@ -383,6 +382,18 @@ Grading weights (§8.3): UC1 15, UC2 15, UC3 15, UC4 10, Kappa 15, Robustness 20
 - **4a results:** the cleanup is in `src/seismic/sink_cleanup.py`; by default it only lists, it refuses to delete below
   `/seismic`, and it refuses altogether when the commit log is missing, not fully readable or names files that are not
   there. Unit tests run it against a stand-in file system; it has not run on the cluster since the change.
+- **4b results** (`src/replay/reconcile.py` on the export of `/seismic` after Phase 3e; report in
+  `docs/results/reconcile-p3-dev-a.json`):
+  - `p3-live-dev-a` against `p3-bounded-dev-a`: 11,454 triggers, 7,195 health rows, 986 candidates and 637 matches, no
+    difference.
+  - A candidate's final state is its latest step in the history side table (event time, then state rank), with the first
+    trigger time and stations of `candidates_avro`. The earlier rows of `candidates_avro` are not compared.
+  - Run id selection, on host copies of that export (`scripts/check_reconcile.py`; the p4 runs do not exist yet): the p3
+    rows were added a second time under other run ids, once unchanged and once altered so that reading them would show
+    (every candidate `DISCARDED`, triggers and health shifted). Reconciliation found no difference with the same counts,
+    and the unchanged course scorer wrote exactly `docs/results/p3-*-dev-a.json` for both runs.
+  - One injected difference of each class (`only_live`, `only_bounded`, `value_differs`, `duplicate`) was reported exactly
+    once.
 - **Goal:** make every result queryable, rebuildable and comparable between live and bounded runs (§5, §7).
 - **Prerequisites:** Phase 1 (bounded skeleton); tables land incrementally as Phases 2, 3, 5 and 6 produce data.
 - **Deliverables:**
@@ -590,3 +601,4 @@ Grading weights (§8.3): UC1 15, UC2 15, UC3 15, UC4 10, Kappa 15, Robustness 20
 | 2026-12-11 | 3 | Phase 3 done: full Dev day in the contract tables, scored (UC2 matched rate 0.898, 72 false candidates a day) | Phase 3 results under Phase 3; three Phase 4 open items added |
 | 2026-12-11 | 4 | Phase 4 split into 4a-4d, 4f and 4g; compaction moved to Phase 9 as optional | The largest folder holds 60 files |
 | 2026-12-11 | 4 | 4a done: the sink cleanup lists uncommitted files and deletes them only on request, never below `/seismic` | It deletes files and once removed a committed one |
+| 2026-12-11 | 4 | 4b done: reconciliation tool; Dev-day live and bounded runs show no difference; the run id check moved from 4c to 4b | It needs no cluster |

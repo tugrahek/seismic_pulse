@@ -213,6 +213,23 @@ Offline reference on a UC1 run (host; `catalog_producer.py --out` writes the cat
 
 It fails unless the latest row of every candidate agrees with the course scorer's matching over the final catalog.
 
+## Live against bounded
+
+`src/replay/reconcile.py` (host, on an export of `/seismic`) compares the final logical state of a live and a bounded run by
+key: triggers, station health, the latest state of every candidate, and which candidate holds each catalog event. It reads
+only the rows of the two run ids, ignores wall-clock and derived `_ts` columns, and counts every difference as `only_live`,
+`only_bounded`, `value_differs` or `duplicate`. It writes a JSON report and a short summary and exits 1 if anything differs
+(2 if a run has no rows, so that a mistyped id cannot pass):
+
+```powershell
+.\.venv\Scripts\python -B src\replay\reconcile.py --export out\export\<export> --live-run-id <live run> `
+    --bounded-run-id <bounded run> --out docs\results\reconcile-<name>.json
+```
+
+`scripts/check_reconcile.py` checks on copies of an export that other runs under `/seismic` never mix into the comparison
+or the scores, and that injected differences are each counted once (it needs `docs/results/<run_id>.json` of both runs; the
+four scorer runs take about a quarter of an hour on a full day).
+
 ## Layout
 
 | Path | Content |
@@ -221,12 +238,12 @@ It fails unless the latest row of every candidate agrees with the course scorer'
 | `scripts/` | cluster wrapper, waveform prefetch, replay, Spark and Hive helpers |
 | `src/seismic/` | shared module: configuration, Spark session, run provenance, live/bounded launcher, UC1 and UC2 cores |
 | `src/jobs/` | Spark jobs: UC1 triggers; probes and the Phase 1 chunk index skeleton |
-| `src/replay/` | wrapper for the reference producers, topic verifier, dry-run comparison, UC1 and UC2 offline references |
+| `src/replay/` | wrapper for the reference producers, topic verifier, dry-run comparison, UC1 and UC2 offline references, live against bounded reconciliation |
 | `tests/` | unit tests |
 | `conf/` | rule/config files, one per `rule_version` |
 | `sql/` | Hive DDL for scratch tables |
 | `docs/ROADMAP.md` | phases, status, deviations, change log |
-| `docs/results/` | scorer output per run id |
+| `docs/results/` | scorer output per run id, reconciliation reports |
 | `requirements.txt`, `requirements-replay.txt` | pinned Python packages (host; replay image) |
 | `course-assets-v1/` | fixed course package (not tracked) |
 
