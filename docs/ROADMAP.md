@@ -37,7 +37,7 @@ the course scorer against the official catalog and phase picks.
 | 1 | Replay into Kafka, Spark runtime, speed-layer skeleton (includes the technology spike, §6) | Done (real topics not yet filled, owner decides) |
 | 2 | UC1 station triggers | Done |
 | 3 | UC2 candidates and catalog matching | Done |
-| 4 | Batch and serving layer in Hive | Not started |
+| 4 | Batch and serving layer in Hive | In progress (4a done) |
 | 5 | UC3 7-day forecasts (`forecast_m3_7d`) | Not started |
 | 6 | UC4 early magnitude (`eew_magnitude`) | Not started |
 | 7 | Scorer integration and evaluation | Not started |
@@ -105,7 +105,7 @@ Grading weights (§8.3): UC1 15, UC2 15, UC3 15, UC4 10, Kappa 15, Robustness 20
     after the commit-log entry (Spark skips the rewrite), also with exact counts.
   - Guarantee achieved: exactly-once for committed output (source offsets and sink commit log in the checkpoint; a replayed
     batch is idempotent for readers of the commit log), made true for directory readers (Hive, the scorer) by
-    `reconcile_sink` on every resume. Between a kill and the restart the directory can hold an uncommitted (possibly
+    `reconcile_sink` on every resume (since Phase 4a only with `--reconcile-delete`). Between a kill and the restart the directory can hold an uncommitted (possibly
     truncated) file; no consumer should read the live tables in that window.
   - Stateful probe: `transformWithStateInPandas` (Spark 4.0 operator v2, RocksDB state store; chosen over
     `applyInPandasWithState`, which has one state value and one timeout per key and is superseded). Key = Kafka partition,
@@ -358,7 +358,31 @@ Grading weights (§8.3): UC1 15, UC2 15, UC3 15, UC4 10, Kappa 15, Robustness 20
 
 ### Phase 4: Batch and serving layer in Hive
 
-- **Status:** Not started.
+- **Status:** In progress. Plan approved 2026-12-11; 4a done.
+- **Steps:**
+  - 4a: README status; `reconcile_sink` made safe.
+  - 4b: reconciliation tool for live against bounded (triggers, health, final candidate states, matches; slot features and
+    forecasts are added by Phases 5 and 6).
+  - 4c: Hive serving layer: HiveServer2 limit, tables over the bounded Parquet copies, views, one registration script. It
+    must show that scoring and reconciliation select by `run_id`, so that p3 and p4 runs under `/seismic` never mix (test
+    on an export holding both).
+  - 4d: writer changes: `*_ts` columns, one `experiment_runs` row per run, a live trigger interval option.
+  - 4f: v2 and schema evolution, kept minimal: v1 against v2 counts, a view switch and roll-back, a scratch table with old
+    and new schema files, all under `/spike`. The v2 rule's ON threshold is 3.5 (v1: 4.0); `conf/rules.v1.json` stays
+    byte-identical. Anything more belongs to Phase 7.
+  - 4g: Dev-day acceptance run into `/seismic` (run ids `p4-*`), after 4c, 4d and 4f are committed.
+  - There is no 4e: compaction moved to Phase 9 as an optional item.
+- **Decisions:**
+  - HiveServer2 memory limit 1,280 -> 1,536 MiB (4c).
+  - `_ms` columns stay BIGINT, which the scorer needs; new bounded Parquet also gets `*_ts` TIMESTAMP columns, and Hive
+    views derive them for older files.
+  - `reconcile_sink` only lists uncommitted files unless `--reconcile-delete` is given.
+  - New runs write one finished `experiment_runs` row each; a view consolidates the older rows.
+  - No compaction in this phase: the largest folder holds 60 files, which meets the small-file exit criterion.
+  - Phase 4 counts as done while `predictions_avro` and `region_profiles_pq` are still empty (Phases 5 and 6 fill them).
+- **4a results:** the cleanup is in `src/seismic/sink_cleanup.py`; by default it only lists, it refuses to delete below
+  `/seismic`, and it refuses altogether when the commit log is missing, not fully readable or names files that are not
+  there. Unit tests run it against a stand-in file system; it has not run on the cluster since the change.
 - **Goal:** make every result queryable, rebuildable and comparable between live and bounded runs (§5, §7).
 - **Prerequisites:** Phase 1 (bounded skeleton); tables land incrementally as Phases 2, 3, 5 and 6 produce data.
 - **Deliverables:**
@@ -384,8 +408,8 @@ Grading weights (§8.3): UC1 15, UC2 15, UC3 15, UC4 10, Kappa 15, Robustness 20
     partition column (it would shadow or duplicate the `run_id` data column) and settle the layout.
   - File-sink commit log on shared contract table roots: one sink directory per live query (or an idempotent writer with
     deterministic file names per batch) and the resume cleanup (`reconcile_sink`) must carry over to the contract roots.
-  - `reconcile_sink` deletes files; before it runs on any contract table it needs unit tests (committed file never deleted,
-    orphan deleted, unreadable log -> refuse) and a list-only dry-run mode.
+  - Closed in 4a: `reconcile_sink` has unit tests (committed file never deleted, orphan deleted only on request,
+    unreadable log refused) and lists only by default.
   - `experiment_runs`: consolidate multiple segment rows per `run_id`.
   - Closed for the UC1 tables by the Phase 2 writer (the other use cases should reuse it): the layout is the DDL
     partitions with `run_id` as a data column, there is no file-sink commit log in a table directory, and
@@ -516,6 +540,10 @@ Grading weights (§8.3): UC1 15, UC2 15, UC3 15, UC4 10, Kappa 15, Robustness 20
     and Hive screenshots; a short discussion of the hardest data problems and what another track would have done differently;
     the honesty note on limits; data citations (SCEDC doi:10.7909/C3WD3xH1; network CI doi:10.7914/SN/CI).
   - Presentation with the live demo.
+- **Optional item from Phase 4:** copy-only compaction to `/seismic_compact`: one file per table, partition and run,
+  written beside the originals, which are never deleted. The copy keeps the table folder names, so an export holds either
+  `/seismic` or `/seismic_compact`, never both (the scorer reads every folder named like a table). Not needed for the
+  Phase 4 exit criterion (at most 60 files in a folder today).
 - **Report item from Phase 3:** the scorer keeps the highest `(state rank, catalog_version)` row of a candidate
   (`scorer.py` lines 129-138), not the latest one. On the Dev day (offline reference of 3a, confirmed by run `p3-live-dev-a`)
   4 candidates show a replaced match: each replacing event has a single version, published 28 hours to 3 days late, which
@@ -560,3 +588,5 @@ Grading weights (§8.3): UC1 15, UC2 15, UC3 15, UC4 10, Kappa 15, Robustness 20
 | 2026-12-10 | 3 | 3c done: UC2 Spark job, live and bounded equal on the Dev hour; history in `side/candidate_transitions_avro` | The candidate contract has no event time for a step |
 | 2026-12-10 | 3 | 3d done: UC2 and UC1 interrupted and resumed, UC2 rows exactly once | Required before the contract tables are written |
 | 2026-12-11 | 3 | Phase 3 done: full Dev day in the contract tables, scored (UC2 matched rate 0.898, 72 false candidates a day) | Phase 3 results under Phase 3; three Phase 4 open items added |
+| 2026-12-11 | 4 | Phase 4 split into 4a-4d, 4f and 4g; compaction moved to Phase 9 as optional | The largest folder holds 60 files |
+| 2026-12-11 | 4 | 4a done: the sink cleanup lists uncommitted files and deletes them only on request, never below `/seismic` | It deletes files and once removed a committed one |

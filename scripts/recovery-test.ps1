@@ -13,7 +13,7 @@ param(
     [int]$ActAfterBatches = 3,
     [int]$KillDelayMs = 1200,
     [int]$ExpectedMessages = 61200,
-    [switch]$NoReconcile   # negative control: resume without removing uncommitted files (expects duplicates)
+    [switch]$NoReconcile   # negative control: resume without deleting uncommitted files (expects duplicates)
 )
 $ErrorActionPreference = 'Continue'
 $root = Split-Path -Parent $PSScriptRoot
@@ -48,7 +48,7 @@ function Start-Job-Segment([int]$n) {
     $env:SPARK_RUN_NAME = $container
     $a = @('-NoProfile', '-File', 'scripts\spark-submit.ps1', 'phase1_chunk_index', '--mode', 'live', '--topic', $topic,
            '--run-id', $runId, '--replay-log', "/out/replay/live_$Name`_log.jsonl", '--announce-trigger')
-    if ($NoReconcile -and $n -ge 2) { $a += '--no-reconcile' }
+    if (-not $NoReconcile -and $n -ge 2) { $a += '--reconcile-delete' }   # the job only lists them without it
     $p = Start-Process powershell -ArgumentList $a -PassThru -WindowStyle Hidden `
         -RedirectStandardOutput "$log`_seg$n`_out.txt" -RedirectStandardError "$log`_seg$n`_err.txt"
     $null = $p.Handle

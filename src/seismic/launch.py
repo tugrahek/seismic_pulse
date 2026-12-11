@@ -4,7 +4,8 @@ start and then stops. A job only builds a streaming DataFrame and a writer; the 
 
 Recovery (Phase 1b): a run is resumed by passing the same --run-id. Spark replays a planned but uncommitted batch from the
 checkpoint; the file sink makes that idempotent for readers that follow its commit log, but Hive and the course scorer
-read the files directly, so files of an aborted batch must not be left behind. reconcile_sink() deletes them on resume."""
+read the files directly, so files of an aborted batch must not be left behind. On resume sink_cleanup.reconcile_sink()
+lists them; with --reconcile-delete it deletes them."""
 import argparse
 import json
 import os
@@ -16,6 +17,7 @@ from pyspark.sql.streaming import StreamingQueryListener
 from . import config as cfgmod
 from . import runs
 from . import sinks
+from .sink_cleanup import reconcile_sink
 from .session import build_spark
 
 
@@ -31,8 +33,9 @@ def parse_args(description: str, extra=None):
                     help="graceful stop after this many non-empty micro-batches of this process (0 = never)")
     ap.add_argument("--announce-trigger", action="store_true",
                     help="print a TRIGGER_ACTIVE line each time a micro-batch starts (lets a test kill the process mid-batch)")
-    ap.add_argument("--no-reconcile", action="store_true",
-                    help="TEST ONLY (negative control): skip the removal of uncommitted sink files on resume")
+    ap.add_argument("--reconcile-delete", action="store_true",
+                    help="on resume, delete the sink files that the commit log does not list (default: only list them; "
+                         "refused below /seismic)")
     ap.add_argument("--max-offsets-per-trigger", type=int, help="override kafka.max_offsets_per_trigger of the config file")
     if extra:
         extra(ap)
@@ -64,59 +67,6 @@ class _ProgressPrinter(StreamingQueryListener):
 
     def onQueryTerminated(self, event):
         print(f"QUERY_TERMINATED id={event.id} exception={event.exception}", flush=True)
-
-
-def reconcile_sink(spark, path: str, checkpoint: str) -> dict:
-    """On resume, delete data files in the sink directory that the sink's commit log (_spark_metadata) does not list.
-
-    They were written by a micro-batch that was planned but not committed when the process died. Spark will write that
-    batch again (new file names), so leaving them would duplicate its rows for every reader that lists the directory
-    (Hive, the course scorer). Only runs when the checkpoint exists, i.e. when this is a resume."""
-    jvm, hconf = spark._jvm, spark._jsc.hadoopConfiguration()
-    ckpt = jvm.org.apache.hadoop.fs.Path(checkpoint)
-    root = jvm.org.apache.hadoop.fs.Path(path)
-    fs = root.getFileSystem(hconf)
-    result = {"resumed": False, "committed_files": 0, "orphans_deleted": 0, "orphan_bytes": 0}
-    if not fs.exists(ckpt):
-        return result
-    result["resumed"] = True
-    if not fs.exists(root):
-        return result
-    committed = set()
-    meta = jvm.org.apache.hadoop.fs.Path(path + "/_spark_metadata")
-    if fs.exists(meta):
-        # Read the commit log with the Hadoop API: Spark's own readers treat a path below '_spark_metadata' as hidden
-        # and return nothing, which would make every committed file look like an orphan.
-        batch_files = [st.getPath() for st in fs.listStatus(meta) if not st.getPath().getName().startswith(".")]
-        for bf in batch_files:
-            text = jvm.org.apache.commons.io.IOUtils.toString(fs.open(bf), "UTF-8")
-            for line in text.splitlines():
-                if line.startswith("{"):
-                    rec = json.loads(line)
-                    if rec.get("action", "add") == "add":
-                        committed.add(jvm.org.apache.hadoop.fs.Path(rec["path"]).toUri().getPath())
-        # a batch without output rows leaves an entry that holds only the version line ("v1"); content beyond that
-        # which yields no file would mean the log was not understood, and then nothing may be deleted
-        has_content = any(st.getLen() > 4 for st in fs.listStatus(meta) if not st.getPath().getName().startswith("."))
-        if has_content and not committed:
-            raise RuntimeError(f"{meta} has entries but none could be read as a file list; refusing to delete anything")
-    result["committed_files"] = len(committed)
-    it = fs.listFiles(root, True)
-    orphans = []
-    while it.hasNext():
-        st = it.next()
-        p = st.getPath()
-        parts = p.toUri().getPath()
-        if "/_spark_metadata/" in parts or p.getName().startswith(("_", ".")):
-            continue
-        if parts not in committed:
-            orphans.append((p, st.getLen()))
-    for p, size in orphans:
-        print(f"RECONCILE deleting uncommitted file {p.toUri().getPath()} ({size} bytes)", flush=True)
-        fs.delete(p, False)
-        result["orphans_deleted"] += 1
-        result["orphan_bytes"] += size
-    return result
 
 
 def _announce_triggers(query):
@@ -180,9 +130,7 @@ def run_streaming_job(job: str, args, build_df, sink_format_for_mode, table_dir:
     checkpoint = f"{cfg.checkpoint_root}/{job}/{run_id}"
     if os.path.exists(args.stop_file):
         os.remove(args.stop_file)  # a leftover from an earlier stop must not stop this process at once
-    rec = ({"resumed": spark._jvm.org.apache.hadoop.fs.Path(checkpoint).getFileSystem(spark._jsc.hadoopConfiguration())
-            .exists(spark._jvm.org.apache.hadoop.fs.Path(checkpoint)), "skipped": True}
-           if args.no_reconcile else reconcile_sink(spark, path, checkpoint))
+    rec = reconcile_sink(spark, path, checkpoint, delete=args.reconcile_delete)
     print(f"[{job}] reconcile: {json.dumps(rec)}", flush=True)
     df = build_df(spark, cfg, run_id)
     fmt = sink_format_for_mode(args.mode)

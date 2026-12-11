@@ -4,7 +4,8 @@ A Kappa pipeline for earthquake detection, forecasting and early magnitude estim
 High Performance Data Processing term project. Two weeks of 2019 Ridgecrest seismometer data are replayed through
 Kafka; results are written to HDFS and queried through Hive.
 
-Status: repository bootstrap and cluster configuration (Phase 0). Processing code is added in later phases.
+Status: Phases 0-3 are done (cluster, replay and Spark runtime, UC1 station triggers and UC2 event candidates on the
+Dev tier); Phase 4, the batch and serving layer in Hive, is in progress. Results and what is left are in `docs/ROADMAP.md`.
 
 ## Prerequisites
 
@@ -117,11 +118,13 @@ each phase are in `docs/ROADMAP.md`.
 7. Live mode, recovery and the timer probe (Phase 1b). `.\scripts\recovery-test.ps1 -Name x -Speed 20 -Action graceful|kill|none`
    replays into its own scratch topic, runs the live chunk index, interrupts it (stop file between micro-batches, or
    `docker kill`), resumes it with the same `--run-id`, and compares the Hive result with the producer dry run. On resume the
-   launcher deletes data files the sink's commit log does not list (written by a batch that was killed before its commit),
-   because Hive reads the directory, not the log. `.\scripts\spark-submit.ps1 phase1_timer_probe --mode bounded|live` runs the
-   stateful event-time timer probe (`transformWithStateInPandas`). Peak memory: `scripts/sample-stats.ps1` and
-   `python scripts/summarize-stats.py <csv>`. Register partitions with `SET hive.msck.path.validation=skip;` before
-   `MSCK REPAIR TABLE` when an empty run folder exists.
+   launcher lists data files the sink's commit log does not name (written by a batch that was killed before its commit);
+   Hive reads the directory, not the log, so those rows appear twice until the files are gone. `--reconcile-delete`, which
+   this test passes, deletes them; it is refused below `/seismic`, and when the log cannot be fully read.
+   `.\scripts\spark-submit.ps1 phase1_timer_probe --mode bounded|live` runs the stateful event-time timer probe
+   (`transformWithStateInPandas`). Peak memory: `scripts/sample-stats.ps1` and `python scripts/summarize-stats.py <csv>`.
+   Register partitions with `SET hive.msck.path.validation=skip;` before `MSCK REPAIR TABLE` when an empty run folder
+   exists.
 
 Settings live in `conf/rules.v1.json` (tagged `rule_version=v1`). Every run appends one row to `experiment_runs`.
 
