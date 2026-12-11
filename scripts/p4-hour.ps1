@@ -97,7 +97,7 @@ function Spark([string]$name, [string[]]$arguments) {
     Say "$name exit $rc"
     return $rc
 }
-function List([string]$path, [string]$file) { & docker exec seismic-namenode-1 bash /tmp/list-hdfs.sh $path | Set-Content $file -Encoding ascii }
+function List([string]$path, [string]$file) { & (Join-Path $PSScriptRoot 'hdfs-client.ps1') -Script list-hdfs.sh -Path $path -Out $file }
 function Foreign([string]$tag) {
     # containers that are not part of this project (other sessions); only read, never stopped
     $names = @(& docker ps --format '{{.Names}}' | Where-Object { $_ -notmatch '^seismic-' })
@@ -123,7 +123,6 @@ $existing = Topics
 foreach ($name in $wave, $liveTriggers, $boundedTriggers) { if ($existing -contains $name) { Write-Host "$name exists: use a new -Tag"; exit 2 } }
 & docker exec seismic-namenode-1 hdfs dfs -test -e $out
 if ($LASTEXITCODE -eq 0) { Write-Host "$out exists: use a new -Tag"; exit 2 }
-& docker cp 'scripts\list-hdfs.sh' 'seismic-namenode-1:/tmp/list-hdfs.sh'
 List '/seismic' "$log`_seismic_before.txt"
 List '/spike/phase1' "$log`_phase1_before.txt"
 $seis = @($existing | Where-Object { $_ -like 'seis.*' })

@@ -1,0 +1,45 @@
+{
+  "rule_version": "v2",
+  "track": "A-spark",
+  "assets_version": "course-assets-v1",
+  "output_root": "/spike/phase1",
+  "checkpoint_root": "/spike/phase1/checkpoints",
+  "kafka": {
+    "bootstrap": "kafka:19092",
+    "max_offsets_per_trigger": 100000
+  },
+  "sink": {
+    "live_trigger_seconds": 10,
+    "max_records_per_file": 500000
+  },
+  "uc1": {
+    "sta_seconds": 1.0,
+    "lta_seconds": 30.0,
+    "bandpass_hz": [1.0, 20.0],
+    "on_threshold": 3.5,
+    "off_threshold": 1.5,
+    "gap_reset_ms": 1000,
+    "lateness_ms": 1000,
+    "duplicate_horizon_ms": 120000,
+    "max_offsets_per_trigger": 50000,
+    "shuffle_partitions": 12,
+    "output_root": "/spike/phase2/out",
+    "staging_root": "/spike/phase2/staging",
+    "checkpoint_root": "/spike/phase2/checkpoints"
+  },
+  "uc2": {
+    "window_ms": 15000,
+    "radius_km": 150,
+    "preliminary_stations": 3,
+    "confirmed_stations": 4,
+    "match_window_ms": 30000,
+    "match_radius_km": 150,
+    "unmatched_after_ms": 86400000,
+    "candidate_retention_ms": 691200000,
+    "dedupe_horizon_ms": 3600000,
+    "max_offsets_per_trigger": 20000,
+    "output_root": "/spike/phase3/uc2",
+    "staging_root": "/spike/phase3/staging",
+    "checkpoint_root": "/spike/phase3/checkpoints"
+  }
+}

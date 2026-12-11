@@ -37,7 +37,7 @@ the course scorer against the official catalog and phase picks.
 | 1 | Replay into Kafka, Spark runtime, speed-layer skeleton (includes the technology spike, §6) | Done (real topics not yet filled, owner decides) |
 | 2 | UC1 station triggers | Done |
 | 3 | UC2 candidates and catalog matching | Done |
-| 4 | Batch and serving layer in Hive | In progress (4a-4d done) |
+| 4 | Batch and serving layer in Hive | In progress (4a-4d and 4f done) |
 | 5 | UC3 7-day forecasts (`forecast_m3_7d`) | Not started |
 | 6 | UC4 early magnitude (`eew_magnitude`) | Not started |
 | 7 | Scorer integration and evaluation | Not started |
@@ -360,7 +360,7 @@ Grading weights (§8.3): UC1 15, UC2 15, UC3 15, UC4 10, Kappa 15, Robustness 20
 
 ### Phase 4: Batch and serving layer in Hive
 
-- **Status:** In progress. Plan approved 2026-12-11; 4a-4d done.
+- **Status:** In progress. Plan approved 2026-12-11; 4a-4d and 4f done.
 - **Steps:**
   - 4a: README status; `reconcile_sink` made safe.
   - 4b: reconciliation tool for live against bounded (triggers, health, final candidate states, matches; slot features and
@@ -386,6 +386,39 @@ Grading weights (§8.3): UC1 15, UC2 15, UC3 15, UC4 10, Kappa 15, Robustness 20
 - **4a results:** the cleanup is in `src/seismic/sink_cleanup.py`; by default it only lists, it refuses to delete below
   `/seismic`, and it refuses altogether when the commit log is missing, not fully readable or names files that are not
   there. Unit tests run it against a stand-in file system; it has not run on the cluster since the change.
+- **4f results** (evidence `out/logs/p4f_a_*`, `p4f_a_hive_*`; run `p4f-v2-live-a`, output `/spike/phase4/hour-f-a`):
+  - `conf/rules.v2.json` is `rules.v1.json` with `rule_version` "v2" and `uc1.on_threshold` 3.5 (v1: 4.0); nothing else
+    differs. `rules.v1.json` has the same SHA-256 before and after (83a631c1...86eb3).
+  - UC1 with the v2 rules read the Dev hour 03:00-04:00 from the earliest offset of `p3.p4d.a.waveform.chunks` (61,200
+    messages), live, new run id and checkpoint, no trigger topic, 36 s. v1 against v2 (v1 = live run `p4d-live-a`):
+    triggers 476 (239 ON, 237 OFF) against 526 (264 ON, 262 OFF); station health 295 against 295 (independent of the
+    threshold); 5 stations in both; lowest ON ratio 4.003 against 3.500. 173 of the 476 v1 triggers have no v2 trigger at the
+    same station, kind and time and 223 v2 triggers have no v1 counterpart: a lower threshold moves the ON and OFF instants,
+    so the counts do not say which rule is better (Phase 7).
+  - `spike.triggers_current` (view): v1 476 rows, switched to v2 526 rows, switched back 476 rows (ON/OFF counts as above at
+    each step). `ALTER VIEW ... AS` does it in one statement.
+  - Schema evolution (`spike.predictions_evo`, synthetic rows from `scripts/p4_evo.py`, no real predictions): 3 partitions;
+    old files have the contract schema (20 + 5 rows), new files the same record plus `calibration` `["string","null"]`,
+    default "uncalibrated" (10 + 5 rows, one of them null), one folder holding an old and a new file. With plain DDL
+    (`ALTER TABLE ... ADD COLUMNS (calibration STRING)`) all 40 rows come back and the 25 old rows have `calibration` NULL:
+    columns alone give no default. After `ALTER TABLE ... SET TBLPROPERTIES ('avro.schema.literal'=<new schema>)` all 40 rows
+    come back and the 25 old rows read "uncalibrated" while the new null stays null. So a new field needs a default in the
+    schema literal, and the contract tables would need that literal too.
+  - Unchanged: the 456 files of `/spike/phase4` (size, time and checksum); `/seismic` 312 files and checksums; no topic `seis.*`.
+  - NameNode (investigated before any Spark job): idle after a restart 423 MiB (docker stats), JVM heap 85 of 512 MiB used,
+    16,479 files, 14,212 blocks; earlier runs idle 372-490 MiB with bursts to 570-642 MiB. The 708 MiB of 4d was not heap: a
+    listing of `/seismic` run inside the container (`docker exec seismic-namenode-1 hdfs dfs ...`, `list-hdfs.sh`) started
+    client JVMs in the NameNode's cgroup, which went from 425 to 680 MiB (docker stats formula; the raw usage reached the
+    768 MiB limit and page cache was reclaimed, 470 `max` events, no OOM kill) while the NameNode's own heap stayed at 87 MiB
+    with one more young collection; the peak lined up with the listings at the end of 4d. The same listing from a throwaway
+    client container (`scripts/hdfs-client.ps1`, 384 MiB, `-Xmx128m`) keeps the NameNode at 468-475 MiB. In the 4f runs the
+    NameNode stayed at 477-491 MiB except for one second at 634 MiB, which was a single `hdfs dfs -test` inside it (now also
+    run in the client container). Limit unchanged; before 4g every HDFS command goes through the client container.
+  - Memory: Spark stage 2.61 GiB (UC1 1,297 MiB); Hive stage 3.33 GiB, HiveServer2 1,219 MiB, metastore 553 MiB; no OOM
+    kill (`memory.events`), no foreign containers. Under-replicated blocks: 3 old ones, not from 4f (the client's put of the
+    synthetic files used replication 3 and was set to 1; the script now passes `dfs.replication=1`).
+  - The harness scripts were changed after their run to move the three `hdfs dfs -test` calls out of the NameNode and to set
+    the replication; they were parsed and the helper was run alone, but not repeated end to end.
 - **4d results** (Dev hour 2019-07-06 03:00-04:00 under `/spike/phase4/hour-a`, runs `p4d-live-a` and `p4d-bounded-a`, scratch
   topics `p3.p4d.*`, code `e793eb0-dirty`; evidence `out/logs/p4d_a_*`, verdict `p4d_a_verdict.json`):
   - Both modes hold 476 triggers, 295 health rows and 182 candidate rows of 41 candidates, equal to the offline core;
@@ -404,7 +437,7 @@ Grading weights (§8.3): UC1 15, UC2 15, UC3 15, UC4 10, Kappa 15, Robustness 20
   - serving.sql now declares the `*_ts` columns of the three Parquet tables (NULL in older files) and the views fill them in;
     all 29 serving checks of 4c pass again on `/seismic` (HiveServer2 1,330 MiB).
   - Memory: Spark stage 4.02 GiB for the containers of this project (4.12 GiB with another session's); UC1 1,428 MiB, UC2
-    1,315 MiB, bounded job 1,363 MiB, NameNode 708 of 768 MiB; Hive stage HiveServer2 1,251 MiB, 3.44 GiB (3.95 GiB with
+    1,315 MiB, bounded job 1,363 MiB, NameNode 708 of 768 MiB (the listings that ran inside its container, see 4f); Hive stage HiveServer2 1,251 MiB, 3.44 GiB (3.95 GiB with
     others); no OOM kill.
 - **4c results** (the export of `/seismic` after Phase 3e; evidence `out/logs/p4c2_*`, verdict `p4c2_verdict.json`):
   - `sql/serving.sql` and `scripts/hive-register.ps1`: tables `triggers_pq`, `candidates_pq` and `station_health_pq` over the
@@ -647,3 +680,4 @@ Grading weights (§8.3): UC1 15, UC2 15, UC3 15, UC4 10, Kappa 15, Robustness 20
 | 2026-12-11 | 4 | 4b done: reconciliation tool; Dev-day live and bounded runs show no difference; the run id check moved from 4c to 4b | It needs no cluster |
 | 2026-12-11 | 4 | 4c done: serving tables and views over the bounded Parquet copies; HiveServer2 1,536 MiB with queries from a client container; UTC sessions | A client inside HiveServer2's container took it to 1,525 MiB |
 | 2026-12-11 | 4 | 4d done: `*_ts` columns in bounded Parquet; one `experiment_runs` row per run (segments + `finalize_run`); `--live-trigger-seconds`; the Dev hour live and bounded under `/spike/phase4` equal and reconciled | Course section 7 asks for TIMESTAMP in Parquet; one row per run |
+| 2026-12-11 | 4 | 4f done: `rules.v2.json` (ON 3.5) run on the Dev hour (526 triggers against 476), a view switched to v2 and back, old Avro files read with a new field only through `avro.schema.literal`; NameNode 708 MiB traced to HDFS clients inside its container | Minimal v2 and schema-evolution evidence; the real experiment is Phase 7 |

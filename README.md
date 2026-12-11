@@ -256,6 +256,19 @@ a UTC session, and
 Neither writes under `/seismic` or to the topics `seis.*`. Keep other programs from holding `out/logs/p4d_<Tag>_events.txt`
 open while the first one runs: it cannot append to a file that is open elsewhere.
 
+## Phase 4f: v2 rules and schema evolution
+
+`conf/rules.v2.json` is `rules.v1.json` with `rule_version` "v2" and the trigger-on threshold 3.5 instead of 4.0.
+`.\scripts\p4-v2.ps1 -Tag a` runs UC1 with it (`--config /work/conf/rules.v2.json`) on the Dev hour from the earliest offset of
+the Phase 4d source topic into `/spike/phase4/hour-f-<Tag>` and samples the NameNode meanwhile (needs kafka, namenode and
+datanode only). `.\scripts\p4-v2-hive.ps1 -Tag a` then compares v1 and v2 in scratch tables, switches the view
+`spike.triggers_current` from v1 to v2 and back, and reads synthetic Avro files of two schemas (`scripts/p4_evo.py`) through
+`spike.predictions_evo`. Neither writes under `/seismic` or to the topics `seis.*`.
+
+HDFS commands run in a throwaway client container, not in the NameNode's: `.\scripts\hdfs-client.ps1 -Script list-hdfs.sh
+-Path /spike/phase4 -Out out\logs\x.txt` (also `list-seismic.sh`, `hdfs-exists.sh`). A `docker exec seismic-namenode-1 hdfs ...`
+starts a client JVM inside the NameNode's 768 MiB cgroup and can take it close to its limit.
+
 ## Live against bounded
 
 `src/replay/reconcile.py` (host, on an export of `/seismic`) compares the final logical state of a live and a bounded run by
