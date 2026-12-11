@@ -9,7 +9,7 @@ twin), the run's provenance: the two rows of the jobs in experiment_runs (runs b
 two segment rows of the jobs in side/experiment_run_segments, each with the commit. UC1 rows of both runs equal those of the reference run. The listings (ls and checksums of /seismic before and
 after) show that nothing which existed before was changed or removed. A listing is the output of
 'hdfs dfs -ls -R /seismic' (columns permissions, size, date, time, path) under a line '== listing', followed by
-'hdfs dfs -checksum' of every file under '== checksums'; scripts/list-seismic.sh writes it inside the namenode."""
+'hdfs dfs -checksum' of every file under '== checksums'; scripts/list-seismic.sh writes it (run by scripts/hdfs-client.ps1)."""
 import argparse
 import glob
 import json

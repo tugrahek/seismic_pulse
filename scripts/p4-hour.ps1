@@ -121,7 +121,7 @@ Foreign 'start'
 
 $existing = Topics
 foreach ($name in $wave, $liveTriggers, $boundedTriggers) { if ($existing -contains $name) { Write-Host "$name exists: use a new -Tag"; exit 2 } }
-& docker exec seismic-namenode-1 hdfs dfs -test -e $out
+& "$PSScriptRoot\hdfs-client.ps1" -Script hdfs-exists.sh -Path $out | Out-Null
 if ($LASTEXITCODE -eq 0) { Write-Host "$out exists: use a new -Tag"; exit 2 }
 List '/seismic' "$log`_seismic_before.txt"
 List '/spike/phase1' "$log`_phase1_before.txt"

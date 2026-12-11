@@ -373,7 +373,10 @@ Grading weights (§8.3): UC1 15, UC2 15, UC3 15, UC4 10, Kappa 15, Robustness 20
   - 4f: v2 and schema evolution, kept minimal: v1 against v2 counts, a view switch and roll-back, a scratch table with old
     and new schema files, all under `/spike`. The v2 rule's ON threshold is 3.5 (v1: 4.0); `conf/rules.v1.json` stays
     byte-identical. Anything more belongs to Phase 7.
-  - 4g: Dev-day acceptance run into `/seismic` (run ids `p4-*`), after 4c, 4d and 4f are committed.
+  - 4g: Dev-day acceptance run into `/seismic` (run ids `p4-*`), after 4c, 4d and 4f are committed. Prepared first (4g prep):
+    every HDFS command of the harnesses moved out of the NameNode's container into `scripts/hdfs-client.ps1` (also the export),
+    `scripts/p4-day.ps1` and `scripts/check_p4g.py` written; checked on `/seismic` without writing (listing and export equal to
+    those of Phase 3e and 4c, NameNode at most 370 MiB).
   - There is no 4e: compaction moved to Phase 9 as an optional item.
 - **Decisions:**
   - HiveServer2 memory limit 1,280 -> 1,536 MiB (4c), with the queries run from a separate client container.

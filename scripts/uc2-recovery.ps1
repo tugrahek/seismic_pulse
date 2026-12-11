@@ -56,7 +56,7 @@ function Wait-Until([scriptblock]$cond, [int]$timeoutSec, [string]$what, [int]$p
     }
     Stop-All "TIMEOUT waiting for $what"
 }
-function Hdfs([string]$cmd) { & docker exec seismic-namenode-1 sh -c $cmd 2>$null }
+function Hdfs([string]$cmd) { & "$PSScriptRoot\hdfs-client.ps1" -Command $cmd }   # client container, not the NameNode's
 function End-Offsets([string]$name) {
     $sum = 0
     foreach ($line in (& docker exec seismic-kafka-1 /opt/kafka/bin/kafka-get-offsets.sh --bootstrap-server kafka:19092 --topic $name)) {

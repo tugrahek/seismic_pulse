@@ -267,7 +267,19 @@ datanode only). `.\scripts\p4-v2-hive.ps1 -Tag a` then compares v1 and v2 in scr
 
 HDFS commands run in a throwaway client container, not in the NameNode's: `.\scripts\hdfs-client.ps1 -Script list-hdfs.sh
 -Path /spike/phase4 -Out out\logs\x.txt` (also `list-seismic.sh`, `hdfs-exists.sh`). A `docker exec seismic-namenode-1 hdfs ...`
-starts a client JVM inside the NameNode's 768 MiB cgroup and can take it close to its limit.
+starts a client JVM inside the NameNode's 768 MiB cgroup and can take it close to its limit. Every harness now uses the client
+container: `-Command '<command line>'` runs a line such as `hdfs dfs -ls -R x | grep y` (output with errors), and
+`.\scripts\export-hdfs.ps1` copies a folder to `out\export\<Name>` through a bind mount.
+
+## Phase 4g: the Dev day through the Phase 4 code
+
+`.\scripts\p4-day.ps1 -Tag a` writes the full Dev day into `/seismic` as `p4-live-dev-<Tag>` and `p4-bounded-dev-<Tag>` (UC1
+publishing its triggers and UC2 live, then the bounded twin, then `finalize_run` for each), with checkpoints in `/spike/phase4`
+and the derived topics `p3.dev.p4live-<Tag>.triggers` and `p3.dev.p4bounded-<Tag>.triggers`. It refuses a tag whose run ids,
+topics or checkpoints exist, stops if the tree is not clean (every run records its commit), keeps Windows awake, lists and
+exports `/seismic`, starts the Hive services after the Spark jobs, registers and queries the serving layer in a UTC session, runs
+the host checks (`check_uc2_day.py`, `reconcile.py`, `check_timestamps.py`, `score_uc2.py` for both runs) and ends with
+`scripts/check_p4g.py`, the verdict. A failed run leaves its rows (the tables are append only); the next attempt needs a new tag.
 
 ## Live against bounded
 

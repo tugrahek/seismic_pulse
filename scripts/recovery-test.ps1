@@ -56,7 +56,7 @@ function Start-Job-Segment([int]$n) {
     return $p
 }
 function Container-Gone { -not (@(& docker ps -a --filter "name=^$container$" --format '{{.Names}}')) }
-function Hdfs([string]$cmd) { & docker exec seismic-namenode-1 sh -c "hdfs dfs $cmd" 2>&1 }
+function Hdfs([string]$cmd) { & "$PSScriptRoot\hdfs-client.ps1" -Command "hdfs dfs $cmd" }   # client container, not the NameNode's
 
 $t0 = (Get-Date).ToUniversalTime()
 $stopMarker = "$log`_stats.stop"

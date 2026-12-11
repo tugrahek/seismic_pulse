@@ -40,7 +40,7 @@ function Wait-Until([scriptblock]$cond, [int]$timeoutSec, [string]$what) {
     while ((Get-Date) -lt $end) { if (& $cond) { return $true }; Start-Sleep -Milliseconds 100 }
     Say "TIMEOUT waiting for $what"; return $false
 }
-function Hdfs([string]$cmd) { & docker exec seismic-namenode-1 sh -c $cmd 2>$null }
+function Hdfs([string]$cmd) { & "$PSScriptRoot\hdfs-client.ps1" -Command $cmd }   # client container, not the NameNode's
 function Stop-All([string]$why) {
     Say $why
     & docker kill $container 2>$null | Out-Null

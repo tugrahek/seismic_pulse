@@ -46,7 +46,7 @@ Job "p2b_$live.txt" 'live' $live @('--max-offsets-per-trigger', '20000', '--stop
 Job "p2b_$crash`_seg1.txt" 'bounded' $crash @('--max-offsets-per-trigger', '20000', '--fail-after-publishes', "$FailAfterPublishes")
 if ($script:rc -eq 0) { Say 'the injected failure did not happen'; exit 1 }
 $listing = "out\logs\p2b_$crash`_tables_after_failure.txt"
-& docker exec seismic-namenode-1 sh -c "hdfs dfs -ls -R /spike/phase2/hour/bounded | grep $crash; echo ---staging; hdfs dfs -ls -R /spike/phase2/staging | grep $crash" |
+& "$PSScriptRoot\hdfs-client.ps1" -Command "hdfs dfs -ls -R /spike/phase2/hour/bounded | grep $crash; echo ---staging; hdfs dfs -ls -R /spike/phase2/staging | grep $crash" |
     Set-Content $listing -Encoding utf8
 Job "p2b_$crash`_seg2.txt" 'bounded' $crash @('--max-offsets-per-trigger', '20000'); Must "$crash resume"
 
