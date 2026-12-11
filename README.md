@@ -10,7 +10,7 @@ Dev tier); Phase 4, the batch and serving layer in Hive, is in progress. Results
 ## Prerequisites
 
 - Windows 11 with Docker Desktop (WSL2 backend), Git, Git Bash, Python 3.12 (`py -3.12`)
-- 16 GB RAM recommended. The cluster limits add up to 4992 MB; cap the WSL VM in `%USERPROFILE%\.wslconfig`
+- 16 GB RAM recommended. The cluster limits add up to 5248 MB; cap the WSL VM in `%USERPROFILE%\.wslconfig`
   (for example `memory=8GB`) and restart WSL and Docker Desktop after changing it.
 - Free disk space on the drive that holds Docker's data and this folder.
 
@@ -65,6 +65,24 @@ Apply the course contract to Hive once, after the first start (the DDL is not id
 ```powershell
 docker exec seismic-hiveserver2-1 beeline -u jdbc:hive2://localhost:10000 -n hive -f /contract/contract.hql
 ```
+
+Then create the tables beside the contract and register the partitions. Repeat it whenever a job has written a new day or
+rule version; it only adds what is missing:
+
+```powershell
+.\scripts\hive-register.ps1
+```
+
+It creates the history side table (`sql/uc2_transitions.sql`) and the serving layer (`sql/serving.sql`): the bounded
+Parquet copies as `triggers_pq`, `candidates_pq` and `station_health_pq` (same columns as the Avro tables), the views
+`*_pq_v` with UTC `TIMESTAMP` columns beside the epoch milliseconds, and `experiment_runs_by_run`, one row per `run_id`.
+`.\scripts\check-serving.ps1 -Name <name>` queries all of it several times while recording the memory of HiveServer2 and
+the metastore, and `scripts/check_serving.py` compares the results with an export and with `/seismic` listings taken
+before and after.
+
+Every Hive query of these scripts (`scripts/hive.ps1`) runs in a throwaway client container (the Hive image on the compose
+network, 512 MiB, `-Xmx256m`, removed afterwards) in a session with `hive.local.time.zone=UTC`. HiveServer2 has 1,536 MiB
+for itself: its JVM alone takes about 1.3 GiB, so a client inside its container does not fit.
 
 Never use `down -v`, `docker volume rm` or `prune` on these volumes unless you want to lose all cluster data.
 `down` removes the containers but keeps the volumes, and the wrapper refuses it without `-Force`.
@@ -123,8 +141,8 @@ each phase are in `docs/ROADMAP.md`.
    this test passes, deletes them; it is refused below `/seismic`, and when the log cannot be fully read.
    `.\scripts\spark-submit.ps1 phase1_timer_probe --mode bounded|live` runs the stateful event-time timer probe
    (`transformWithStateInPandas`). Peak memory: `scripts/sample-stats.ps1` and `python scripts/summarize-stats.py <csv>`.
-   Register partitions with `SET hive.msck.path.validation=skip;` before `MSCK REPAIR TABLE` when an empty run folder
-   exists.
+   Scratch tables with an empty run folder need `SET hive.msck.path.validation=skip;` before `MSCK REPAIR TABLE`
+   (`hive-register.ps1 -Tables spike.<table>` does that).
 
 Settings live in `conf/rules.v1.json` (tagged `rule_version=v1`). Every run appends one row to `experiment_runs`.
 
@@ -241,7 +259,7 @@ four scorer runs take about a quarter of an hour on a full day).
 | `src/replay/` | wrapper for the reference producers, topic verifier, dry-run comparison, UC1 and UC2 offline references, live against bounded reconciliation |
 | `tests/` | unit tests |
 | `conf/` | rule/config files, one per `rule_version` |
-| `sql/` | Hive DDL for scratch tables |
+| `sql/` | Hive DDL beside the course contract: scratch tables, history side table, serving layer |
 | `docs/ROADMAP.md` | phases, status, deviations, change log |
 | `docs/results/` | scorer output per run id, reconciliation reports |
 | `requirements.txt`, `requirements-replay.txt` | pinned Python packages (host; replay image) |

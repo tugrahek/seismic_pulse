@@ -37,7 +37,7 @@ the course scorer against the official catalog and phase picks.
 | 1 | Replay into Kafka, Spark runtime, speed-layer skeleton (includes the technology spike, §6) | Done (real topics not yet filled, owner decides) |
 | 2 | UC1 station triggers | Done |
 | 3 | UC2 candidates and catalog matching | Done |
-| 4 | Batch and serving layer in Hive | In progress (4a, 4b done) |
+| 4 | Batch and serving layer in Hive | In progress (4a, 4b, 4c done) |
 | 5 | UC3 7-day forecasts (`forecast_m3_7d`) | Not started |
 | 6 | UC4 early magnitude (`eew_magnitude`) | Not started |
 | 7 | Scorer integration and evaluation | Not started |
@@ -358,13 +358,14 @@ Grading weights (§8.3): UC1 15, UC2 15, UC3 15, UC4 10, Kappa 15, Robustness 20
 
 ### Phase 4: Batch and serving layer in Hive
 
-- **Status:** In progress. Plan approved 2026-12-11; 4a and 4b done.
+- **Status:** In progress. Plan approved 2026-12-11; 4a, 4b and 4c done.
 - **Steps:**
   - 4a: README status; `reconcile_sink` made safe.
   - 4b: reconciliation tool for live against bounded (triggers, health, final candidate states, matches; slot features and
     forecasts are added by Phases 5 and 6), and proof that reconciliation and scoring select by `run_id`, so that runs
     under `/seismic` never mix.
-  - 4c: Hive serving layer: HiveServer2 limit, tables over the bounded Parquet copies, views, one registration script.
+  - 4c: Hive serving layer: HiveServer2 limit, tables over the bounded Parquet copies, views, one registration script,
+    every Hive query in a throwaway client container and in a UTC session.
   - 4d: writer changes: `*_ts` columns, one `experiment_runs` row per run, a live trigger interval option.
   - 4f: v2 and schema evolution, kept minimal: v1 against v2 counts, a view switch and roll-back, a scratch table with old
     and new schema files, all under `/spike`. The v2 rule's ON threshold is 3.5 (v1: 4.0); `conf/rules.v1.json` stays
@@ -372,7 +373,7 @@ Grading weights (§8.3): UC1 15, UC2 15, UC3 15, UC4 10, Kappa 15, Robustness 20
   - 4g: Dev-day acceptance run into `/seismic` (run ids `p4-*`), after 4c, 4d and 4f are committed.
   - There is no 4e: compaction moved to Phase 9 as an optional item.
 - **Decisions:**
-  - HiveServer2 memory limit 1,280 -> 1,536 MiB (4c).
+  - HiveServer2 memory limit 1,280 -> 1,536 MiB (4c), with the queries run from a separate client container.
   - `_ms` columns stay BIGINT, which the scorer needs; new bounded Parquet also gets `*_ts` TIMESTAMP columns, and Hive
     views derive them for older files.
   - `reconcile_sink` only lists uncommitted files unless `--reconcile-delete` is given.
@@ -382,6 +383,24 @@ Grading weights (§8.3): UC1 15, UC2 15, UC3 15, UC4 10, Kappa 15, Robustness 20
 - **4a results:** the cleanup is in `src/seismic/sink_cleanup.py`; by default it only lists, it refuses to delete below
   `/seismic`, and it refuses altogether when the commit log is missing, not fully readable or names files that are not
   there. Unit tests run it against a stand-in file system; it has not run on the cluster since the change.
+- **4c results** (the export of `/seismic` after Phase 3e; evidence `out/logs/p4c2_*`, verdict `p4c2_verdict.json`):
+  - `sql/serving.sql` and `scripts/hive-register.ps1`: tables `triggers_pq`, `candidates_pq` and `station_health_pq` over the
+    existing bounded folders (`_ms` stay BIGINT; the Phase 2 and 3 files were not touched), views `*_pq_v` with UTC
+    `TIMESTAMP` columns, and `experiment_runs_by_run`. The views are dropped and created again on every apply.
+    `contract.hql` was not repeated. Hive counts per bounded run: 11,454 triggers, 7,195 health rows, 4,324 candidate rows;
+    `experiment_runs` 6 rows, the view 4; `predictions_avro` and `region_profiles_pq` 0. `SHOW PARTITIONS` equals the HDFS
+    leaf folders of all 9 partitioned tables with Hive's default validation (a scratch table with an empty run folder
+    still fails, as it should); `/seismic` kept its 312 files and checksums.
+  - Times: `unix_timestamp()` of every `*_ts` equals `_ms DIV 1000`, and the `*_ts` equal the files to the millisecond, in
+    all rows. Every session is UTC (`hive.local.time.zone` in the connection of `scripts/hive.ps1`); a session set to
+    another zone fails the same check for every row. Hive 4.0.1 reads Spark's INT64 microsecond timestamps
+    (`experiment_runs`) exactly; for 4d: write `*_ts` as ordinary Spark timestamps and keep sessions in UTC.
+  - Memory: a first run with beeline inside the HiveServer2 container peaked at 1,525 MiB (the server JVM alone holds about
+    1.3 GiB, the client 230 MiB more) and was reverted. With the client in its own container (512 MiB, `-Xmx256m`,
+    removed after each query; no container or volume is left, 4 volumes) the peak is 1,423 MiB of 1,536 (margin 27 MiB;
+    `memory.current` reached the limit 50 times by reclaiming file cache, no OOM kill); metastore 622 MiB; the
+    containers of this project 3.02 GiB at most. The server: heap 862 MiB committed (450 used), non-heap 240 MiB,
+    about 230 MiB native, 73 threads.
 - **4b results** (`src/replay/reconcile.py` on the export of `/seismic` after Phase 3e; report in
   `docs/results/reconcile-p3-dev-a.json`):
   - `p3-live-dev-a` against `p3-bounded-dev-a`: 11,454 triggers, 7,195 health rows, 986 candidates and 637 matches, no
@@ -602,3 +621,4 @@ Grading weights (§8.3): UC1 15, UC2 15, UC3 15, UC4 10, Kappa 15, Robustness 20
 | 2026-12-11 | 4 | Phase 4 split into 4a-4d, 4f and 4g; compaction moved to Phase 9 as optional | The largest folder holds 60 files |
 | 2026-12-11 | 4 | 4a done: the sink cleanup lists uncommitted files and deletes them only on request, never below `/seismic` | It deletes files and once removed a committed one |
 | 2026-12-11 | 4 | 4b done: reconciliation tool; Dev-day live and bounded runs show no difference; the run id check moved from 4c to 4b | It needs no cluster |
+| 2026-12-11 | 4 | 4c done: serving tables and views over the bounded Parquet copies; HiveServer2 1,536 MiB with queries from a client container; UTC sessions | A client inside HiveServer2's container took it to 1,525 MiB |
