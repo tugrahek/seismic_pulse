@@ -13,7 +13,7 @@ import json
 from pyspark.sql import functions as F
 
 from seismic import config as cfgmod
-from seismic import launch, uc2
+from seismic import launch, timecols, uc2
 from seismic.uc2_stateful import OUTPUT, STATE_SIZE, Uc2Processor
 
 JOB = "uc2"
@@ -46,7 +46,8 @@ def day(column: str):
 
 
 def split(batch_df, cfg, run_id: str, fmt: str) -> list:
-    """The union output of the operator as table rows. A candidate stays in the partition of its first trigger."""
+    """The union output of the operator as table rows. A candidate stays in the partition of its first trigger. The
+    Parquet candidates (bounded runs) also carry the TIMESTAMP twin of first_trigger_event_ms; the side tables are Avro."""
     rule_version = F.lit(cfg.rule_version).alias("rule_version")
     run = F.lit(run_id).alias("run_id")
     rows = batch_df.where(F.col("record_type") == uc2.CANDIDATE)
@@ -60,7 +61,7 @@ def split(batch_df, cfg, run_id: str, fmt: str) -> list:
     if fmt == "avro":
         with open(f"{AVRO_DIR}/{CANDIDATES}.avsc", encoding="utf-8") as f:
             schema = f.read()
-    return [(CANDIDATES, candidates, ["rule_version", "dt"], schema),
+    return [(CANDIDATES, timecols.add_twins(CANDIDATES, candidates, fmt), ["rule_version", "dt"], schema),
             (TRANSITIONS, transitions, ["rule_version", "dt"], None),
             (LATE, late, ["rule_version", "dt"], None)]
 

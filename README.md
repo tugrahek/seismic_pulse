@@ -75,7 +75,8 @@ rule version; it only adds what is missing:
 
 It creates the history side table (`sql/uc2_transitions.sql`) and the serving layer (`sql/serving.sql`): the bounded
 Parquet copies as `triggers_pq`, `candidates_pq` and `station_health_pq` (same columns as the Avro tables), the views
-`*_pq_v` with UTC `TIMESTAMP` columns beside the epoch milliseconds, and `experiment_runs_by_run`, one row per `run_id`.
+`*_pq_v` whose `*_ts` columns are UTC `TIMESTAMP`s beside the epoch milliseconds (the files of bounded runs since Phase 4d
+hold them; for older files the views derive them), and `experiment_runs_by_run`, one row per `run_id`.
 `.\scripts\check-serving.ps1 -Name <name>` queries all of it several times while recording the memory of HiveServer2 and
 the metastore, and `scripts/check_serving.py` compares the results with an export and with `/seismic` listings taken
 before and after.
@@ -144,7 +145,16 @@ each phase are in `docs/ROADMAP.md`.
    Scratch tables with an empty run folder need `SET hive.msck.path.validation=skip;` before `MSCK REPAIR TABLE`
    (`hive-register.ps1 -Tables spike.<table>` does that).
 
-Settings live in `conf/rules.v1.json` (tagged `rule_version=v1`). Every run appends one row to `experiment_runs`.
+Settings live in `conf/rules.v1.json` (tagged `rule_version=v1`). Every job of a run leaves a row of its own in
+`<output_root>/side/experiment_run_segments` when it ends. After the last job, `finalize_run` writes the run's single
+`experiment_runs` row (`part-<run_id>.parquet`) from them:
+
+```powershell
+.\scripts\spark-submit.ps1 finalize_run --run-id <run id> --output-root /seismic --work-root /spike/phase4
+```
+
+It fails if the jobs disagree on a value (code commit, replay offset, ...), and a second call changes nothing. Runs before
+Phase 4d have one `experiment_runs` row per job; the Hive view `experiment_runs_by_run` shows both kinds as one row per run.
 
 ## UC1 station triggers
 
@@ -163,6 +173,10 @@ Running the job (cluster up; scratch topics `p2.*` only):
 - `.\scripts\spark-submit.ps1 uc1_triggers --mode bounded --topic p2.hour.waveform.chunks` (`--mode live` for the
   continuous query). Live output is Avro under `<output_root>/live/`, bounded output Parquet under
   `<output_root>/bounded/`; `uc1.output_root` is a scratch path unless `--output-root` is given.
+- Bounded Parquet files hold a `*_ts` TIMESTAMP column (UTC, microseconds) beside every `_ms` point in time, written with
+  the table (`src/seismic/timecols.py`); the `_ms` columns stay BIGINT, which the scorer reads, and the Avro tables are
+  unchanged. A live run's `--live-trigger-seconds N` (default 10, `sink.live_trigger_seconds`) sets the time between two
+  micro-batches, and so how often files are rolled: one file per table with rows per micro-batch.
 - The tables are not written by Spark's file sink: each micro-batch is staged outside the table directories and every
   file is renamed to `part-<run_id>-b<batch>`. A batch processed again after a crash keeps the existing files (after
   comparing their rows), so nothing in a table is deleted or overwritten.
@@ -230,6 +244,17 @@ Offline reference on a UC1 run (host; `catalog_producer.py --out` writes the cat
 ```
 
 It fails unless the latest row of every candidate agrees with the course scorer's matching over the final catalog.
+
+## Phase 4d: the Dev hour into scratch tables
+
+`.\scripts\p4-hour.ps1 -Tag a` runs the Dev hour 03:00-04:00 live (replay at 20x, UC1 with `--live-trigger-seconds 15`
+publishing its triggers, and UC2) and bounded into `/spike/phase4/hour-<Tag>` with scratch topics `p3.p4d.*`, finalizes both
+runs twice, reports list-only (`jobs/sink_report.py`) on the sink folders of Phase 1, exports the folder and runs the host
+checks (offline core, `reconcile.py`, `check_timestamps.py`). `.\scripts\p4-hive.ps1 -Tag a` reads the result through Hive in
+a UTC session, and
+`python -B scripts\check_p4d.py --tag a --export out\export\p4d-hour-a --out out\logs\p4d_a_verdict.json` gives the verdict.
+Neither writes under `/seismic` or to the topics `seis.*`. Keep other programs from holding `out/logs/p4d_<Tag>_events.txt`
+open while the first one runs: it cannot append to a file that is open elsewhere.
 
 ## Live against bounded
 

@@ -10,6 +10,13 @@ param([string[]]$Tables = @('triggers_avro', 'candidates_avro', 'station_health_
         'candidate_transitions_avro', 'triggers_pq', 'candidates_pq', 'station_health_pq'))
 $ErrorActionPreference = 'Continue'
 $hive = Join-Path $PSScriptRoot 'hive.ps1'
+# serving.sql drops and creates these tables again: only ever an external table, whose files stay
+foreach ($table in 'triggers_pq', 'candidates_pq', 'station_health_pq') {
+    $description = & $hive -Query "DESCRIBE FORMATTED $table"
+    if ($LASTEXITCODE -eq 0 -and -not ($description -match 'EXTERNAL_TABLE')) {
+        [Console]::Error.WriteLine("hive-register: $table exists and is not an external table: refusing to drop it"); exit 1
+    }
+}
 foreach ($file in 'sql\uc2_transitions.sql', 'sql\serving.sql') {
     & $hive -File $file | Out-Null
     if ($LASTEXITCODE -ne 0) { [Console]::Error.WriteLine("hive-register: $file failed (is contract.hql applied?)"); exit 1 }

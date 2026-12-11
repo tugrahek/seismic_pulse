@@ -5,7 +5,7 @@ Runs on the host.
 
 The file holds the scorer's output unchanged, plus 'derived' (F1; candidate counts; time to the first match; retracted
 matches; the candidates whose scorer-visible row names another event than their latest one) and 'runs' (the
-experiment_runs rows of the run, one per job).
+experiment_runs rows of the run: one per job for runs before Phase 4d, since then the one finalized row).
 
 The scorer keeps the row of a candidate with the highest (state rank, catalog_version), so its time_to_match_s uses the
 version of that row; time_to_first_match_s uses the version the candidate was first matched to."""
@@ -87,12 +87,16 @@ def main():
     result["derived"] = {"f1": 2 * u["matched"] / (u["triggers"] + u["picks"]),
                          **derived(a.export, a.run_id, scorer.ms(a.start), scorer.ms(a.end))}
     result["runs"] = []
-    for r in sorted((r for r in load(a.export, "experiment_runs") if r["run_id"] == a.run_id),
-                    key=lambda r: r["start_time"]):
-        job = "uc1" if ".waveform.chunks" in r["source_offsets"] else "uc2"
-        result["runs"].append({"job": job, **{k: str(r[k]) if k.endswith("_time") else r[k] for k in KEPT}})
-    if sorted(r["job"] for r in result["runs"]) != ["uc1", "uc2"]:
-        raise SystemExit(f"{a.run_id}: expected one experiment_runs row of uc1 and one of uc2")
+    rows = sorted((r for r in load(a.export, "experiment_runs") if r["run_id"] == a.run_id), key=lambda r: r["start_time"])
+    shown = lambda r: {k: str(r[k]) if k.endswith("_time") else r[k] for k in KEPT}
+    if len(rows) == 1:  # finalized run: one row for all jobs
+        result["runs"].append({"job": "uc1+uc2", **shown(rows[0])})
+    else:
+        for r in rows:
+            job = "uc1" if ".waveform.chunks" in r["source_offsets"] else "uc2"
+            result["runs"].append({"job": job, **shown(r)})
+        if sorted(r["job"] for r in result["runs"]) != ["uc1", "uc2"]:
+            raise SystemExit(f"{a.run_id}: expected one finalized experiment_runs row, or one row of uc1 and one of uc2")
     os.makedirs(a.out_dir, exist_ok=True)
     with open(path, "w", encoding="utf-8", newline="\n") as f:
         json.dump(result, f, indent=1)

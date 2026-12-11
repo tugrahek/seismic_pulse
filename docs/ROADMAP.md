@@ -37,7 +37,7 @@ the course scorer against the official catalog and phase picks.
 | 1 | Replay into Kafka, Spark runtime, speed-layer skeleton (includes the technology spike, §6) | Done (real topics not yet filled, owner decides) |
 | 2 | UC1 station triggers | Done |
 | 3 | UC2 candidates and catalog matching | Done |
-| 4 | Batch and serving layer in Hive | In progress (4a, 4b, 4c done) |
+| 4 | Batch and serving layer in Hive | In progress (4a-4d done) |
 | 5 | UC3 7-day forecasts (`forecast_m3_7d`) | Not started |
 | 6 | UC4 early magnitude (`eew_magnitude`) | Not started |
 | 7 | Scorer integration and evaluation | Not started |
@@ -172,7 +172,8 @@ Grading weights (§8.3): UC1 15, UC2 15, UC3 15, UC4 10, Kappa 15, Robustness 20
     found no committed files and deleted one committed output file of a scratch run; it now reads the log with the Hadoop API
     and refuses to delete when it cannot read it.
   - One `experiment_runs` row is written per process segment, so a resumed run has several rows with the same `run_id`
-    (none for a killed segment); Phase 4 decides how provenance rows are consolidated.
+    (none for a killed segment); since Phase 4d the segments go to `side/experiment_run_segments` and `finalize_run`
+    writes the run's single row.
   - Known scratch rows and leftovers (kept): the `experiment_runs` row of the run that wrote nothing (`...T182409`,
     `input_rows` 0) and rows of the 1b test runs; HDFS scratch under `/spike/**` (run folders, checkpoints, the files of the
     dropped table `chunk_index_pq`, an empty run folder `p1-live-a` and the probe output of `p1-probe-restart` whose one file
@@ -268,7 +269,8 @@ Grading weights (§8.3): UC1 15, UC2 15, UC3 15, UC4 10, Kappa 15, Robustness 20
     final L + 2 s of a replay are therefore not processed and the last health minute stays open.
   - The Dev day has no late chunks, so the `late_chunks` side output holds no rows and no table was registered for it.
   - Each micro-batch writes one file per table that has rows (30 per table for the day at 50,000 messages a batch). A
-    live run at `--speed 1` would write up to one per table every 10 s; compaction is an open item of Phase 4.
+    live run at `--speed 1` would write up to one per table every 10 s; since Phase 4d `--live-trigger-seconds` sets that
+    interval, and compaction is an optional item of Phase 9.
 
 ### Phase 3: UC2 candidates and catalog matching
 
@@ -358,7 +360,7 @@ Grading weights (§8.3): UC1 15, UC2 15, UC3 15, UC4 10, Kappa 15, Robustness 20
 
 ### Phase 4: Batch and serving layer in Hive
 
-- **Status:** In progress. Plan approved 2026-12-11; 4a, 4b and 4c done.
+- **Status:** In progress. Plan approved 2026-12-11; 4a-4d done.
 - **Steps:**
   - 4a: README status; `reconcile_sink` made safe.
   - 4b: reconciliation tool for live against bounded (triggers, health, final candidate states, matches; slot features and
@@ -366,7 +368,8 @@ Grading weights (§8.3): UC1 15, UC2 15, UC3 15, UC4 10, Kappa 15, Robustness 20
     under `/seismic` never mix.
   - 4c: Hive serving layer: HiveServer2 limit, tables over the bounded Parquet copies, views, one registration script,
     every Hive query in a throwaway client container and in a UTC session.
-  - 4d: writer changes: `*_ts` columns, one `experiment_runs` row per run, a live trigger interval option.
+  - 4d: writer changes: `*_ts` columns, one `experiment_runs` row per run, a live trigger interval option; the Dev hour
+    through them under `/spike/phase4`.
   - 4f: v2 and schema evolution, kept minimal: v1 against v2 counts, a view switch and roll-back, a scratch table with old
     and new schema files, all under `/spike`. The v2 rule's ON threshold is 3.5 (v1: 4.0); `conf/rules.v1.json` stays
     byte-identical. Anything more belongs to Phase 7.
@@ -383,6 +386,26 @@ Grading weights (§8.3): UC1 15, UC2 15, UC3 15, UC4 10, Kappa 15, Robustness 20
 - **4a results:** the cleanup is in `src/seismic/sink_cleanup.py`; by default it only lists, it refuses to delete below
   `/seismic`, and it refuses altogether when the commit log is missing, not fully readable or names files that are not
   there. Unit tests run it against a stand-in file system; it has not run on the cluster since the change.
+- **4d results** (Dev hour 2019-07-06 03:00-04:00 under `/spike/phase4/hour-a`, runs `p4d-live-a` and `p4d-bounded-a`, scratch
+  topics `p3.p4d.*`, code `e793eb0-dirty`; evidence `out/logs/p4d_a_*`, verdict `p4d_a_verdict.json`):
+  - Both modes hold 476 triggers, 295 health rows and 182 candidate rows of 41 candidates, equal to the offline core;
+    `reconcile.py` live against bounded: no difference (28 matches).
+  - Bounded Parquet files hold `*_ts` (timestamp in microseconds, UTC) beside every point in time, equal to `_ms` in every row
+    (`src/seismic/timecols.py`; a duration, `mean_delay_ms`, has none); the `_ms` stay int64; the live Avro files have exactly
+    the contract's schema. Through Hive in a UTC session `unix_timestamp(*_ts)` equals `_ms DIV 1000` and the milliseconds
+    match in every row; a session set to another zone fails that check for every row.
+  - Provenance: each job wrote a row to `side/experiment_run_segments`; `finalize_run` merged them into one
+    `experiment_runs` row per run (`part-<run_id>.parquet`). A second call kept the file (folder listing and checksums
+    identical). Conflicting segment values make the merge fail (unit tests). Hive: 2 rows, 4 segment rows.
+  - `--live-trigger-seconds 15` put the batches of live UC1 on a 15 s grid (live UC2 stayed on 10 s); a batch that overruns the
+    interval is followed at once by the next ones, so only the first gaps are shorter.
+  - Phase 1 sink folders, list-only (`jobs/sink_report.py`): 7 folders, 0 orphans, 0 refusals, nothing changed (listing and
+    checksums of `/spike/phase1` identical). `/seismic` (312 files) unchanged, no topic `seis.*`.
+  - serving.sql now declares the `*_ts` columns of the three Parquet tables (NULL in older files) and the views fill them in;
+    all 29 serving checks of 4c pass again on `/seismic` (HiveServer2 1,330 MiB).
+  - Memory: Spark stage 4.02 GiB for the containers of this project (4.12 GiB with another session's); UC1 1,428 MiB, UC2
+    1,315 MiB, bounded job 1,363 MiB, NameNode 708 of 768 MiB; Hive stage HiveServer2 1,251 MiB, 3.44 GiB (3.95 GiB with
+    others); no OOM kill.
 - **4c results** (the export of `/seismic` after Phase 3e; evidence `out/logs/p4c2_*`, verdict `p4c2_verdict.json`):
   - `sql/serving.sql` and `scripts/hive-register.ps1`: tables `triggers_pq`, `candidates_pq` and `station_health_pq` over the
     existing bounded folders (`_ms` stay BIGINT; the Phase 2 and 3 files were not touched), views `*_pq_v` with UTC
@@ -440,21 +463,22 @@ Grading weights (§8.3): UC1 15, UC2 15, UC3 15, UC4 10, Kappa 15, Robustness 20
     deterministic file names per batch) and the resume cleanup (`reconcile_sink`) must carry over to the contract roots.
   - Closed in 4a: `reconcile_sink` has unit tests (committed file never deleted, orphan deleted only on request,
     unreadable log refused) and lists only by default.
-  - `experiment_runs`: consolidate multiple segment rows per `run_id`.
+  - Closed in 4d: `experiment_runs` has one row per new run (`finalize_run`), the jobs' rows go to
+    `side/experiment_run_segments`.
   - Closed for the UC1 tables by the Phase 2 writer (the other use cases should reuse it): the layout is the DDL
     partitions with `run_id` as a data column, there is no file-sink commit log in a table directory, and
     `reconcile_sink` is not used on contract tables.
 - **Open items from Phase 2:**
   - HiveServer2 peaked at 1,275 of its 1,280 MiB in the 2d run: review its memory limit before heavier queries.
   - Small files: a live run at real speed writes up to one file per table every 10 s (only for batches with rows; health
-    about one a minute): add compaction.
-  - The bounded Parquet copies of `triggers_avro` and `station_health_avro` under `/seismic/bounded/` have no Hive table
-    yet; create them with the other bounded Parquet tables. Their `_ms` columns are BIGINT (the scorer compares them as
-    numbers), while the deliverable above says TIMESTAMP in Parquet: settle this then.
+    about one a minute). Decided: no compaction in Phase 4 (optional item in Phase 9); `--live-trigger-seconds` (4d) sets
+    how often a live run rolls its files.
+  - Closed in 4c and 4d: the bounded Parquet copies have Hive tables, and their times are BIGINT `_ms` (the scorer reads
+    them) with `*_ts` TIMESTAMP columns beside them.
 - **Open items from Phase 3:**
   - HiveServer2 reached 1,275 of its 1,280 MiB again with `GROUP BY` counts over a few thousand rows.
-  - The bounded Parquet copy of `candidates_avro` has no Hive table yet; the side tables are Avro in both modes.
-  - A run id of a UC1 + UC2 pipeline has two `experiment_runs` rows, one per job.
+  - Closed in 4c: `candidates_pq` over the bounded copy; the side tables stay Avro in both modes.
+  - Closed in 4d: a run id of a UC1 + UC2 pipeline has one `experiment_runs` row (its jobs' rows are the segments).
 - **Deviations:** the course asks for Parquet from the bounded run; which Avro-named contract tables also get a Parquet twin is
   a design choice (extra tables are allowed, §0) and is decided here. Also decided here: how several runs write into the same
   contract table location without sharing a Spark file-sink commit log (see the Phase 1 deviations).
@@ -622,3 +646,4 @@ Grading weights (§8.3): UC1 15, UC2 15, UC3 15, UC4 10, Kappa 15, Robustness 20
 | 2026-12-11 | 4 | 4a done: the sink cleanup lists uncommitted files and deletes them only on request, never below `/seismic` | It deletes files and once removed a committed one |
 | 2026-12-11 | 4 | 4b done: reconciliation tool; Dev-day live and bounded runs show no difference; the run id check moved from 4c to 4b | It needs no cluster |
 | 2026-12-11 | 4 | 4c done: serving tables and views over the bounded Parquet copies; HiveServer2 1,536 MiB with queries from a client container; UTC sessions | A client inside HiveServer2's container took it to 1,525 MiB |
+| 2026-12-11 | 4 | 4d done: `*_ts` columns in bounded Parquet; one `experiment_runs` row per run (segments + `finalize_run`); `--live-trigger-seconds`; the Dev hour live and bounded under `/spike/phase4` equal and reconciled | Course section 7 asks for TIMESTAMP in Parquet; one row per run |

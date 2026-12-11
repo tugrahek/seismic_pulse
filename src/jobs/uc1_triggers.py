@@ -11,7 +11,7 @@ from pyspark.sql import functions as F
 from pyspark.sql import types as T
 
 from seismic import config as cfgmod
-from seismic import launch, uc1
+from seismic import launch, timecols, uc1
 from seismic.uc1_stateful import OUTPUT, PROGRESS, Uc1Processor
 
 JOB = "uc1"
@@ -62,7 +62,8 @@ def day(column: str):
 
 
 def split(batch_df, cfg, run_id: str, fmt: str) -> list:
-    """The union output of the operator as the table rows of the output contract (plus the late side output)."""
+    """The union output of the operator as the table rows of the output contract (plus the late side output). Parquet
+    tables (bounded runs) also carry the TIMESTAMP twins of their _ms columns."""
     rule_version = F.lit(cfg.rule_version).alias("rule_version")
     run = F.lit(run_id).alias("run_id")
     triggers = batch_df.where(F.col("record_type") == uc1.TRIGGER).select(
@@ -81,9 +82,11 @@ def split(batch_df, cfg, run_id: str, fmt: str) -> list:
         with open(f"{AVRO_DIR}/{table}.avsc", encoding="utf-8") as f:
             return f.read()
 
-    return [("triggers_avro", triggers, ["rule_version", "dt"], schema("triggers_avro")),
-            ("station_health_avro", health, ["dt"], schema("station_health_avro")),
-            ("late_chunks", late, ["rule_version", "dt"], None)]
+    return [("triggers_avro", timecols.add_twins("triggers_avro", triggers, fmt), ["rule_version", "dt"],
+             schema("triggers_avro")),
+            ("station_health_avro", timecols.add_twins("station_health_avro", health, fmt), ["dt"],
+             schema("station_health_avro")),
+            ("late_chunks", timecols.add_twins("late_chunks", late, fmt), ["rule_version", "dt"], None)]
 
 
 def publisher(topic: str, bootstrap: str, lateness_ms: int):

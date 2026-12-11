@@ -37,15 +37,16 @@ def parse_args(description: str, extra=None):
                     help="on resume, delete the sink files that the commit log does not list (default: only list them; "
                          "refused below /seismic)")
     ap.add_argument("--max-offsets-per-trigger", type=int, help="override kafka.max_offsets_per_trigger of the config file")
+    ap.add_argument("--live-trigger-seconds", type=int,
+                    help="live runs: seconds between two micro-batches, i.e. how often files are rolled "
+                         "(default: sink.live_trigger_seconds of the config file, 10)")
     if extra:
         extra(ap)
     return ap.parse_args()
 
 
-def trigger_for(mode: str, cfg) -> dict:
-    if mode == "bounded":
-        return {"availableNow": True}
-    return {"processingTime": f"{int(cfg.sink['live_trigger_seconds'])} seconds"}
+def trigger_for(mode: str, cfg, live_seconds: int = None) -> dict:
+    return cfg.trigger(mode, live_seconds)
 
 
 class _ProgressPrinter(StreamingQueryListener):
@@ -140,7 +141,7 @@ def run_streaming_job(job: str, args, build_df, sink_format_for_mode, table_dir:
         .option("checkpointLocation", checkpoint)
         .option("maxRecordsPerFile", int(cfg.sink["max_records_per_file"]))
         .partitionBy("rule_version", "dt")
-        .trigger(**trigger_for(args.mode, cfg))
+        .trigger(**trigger_for(args.mode, cfg, args.live_trigger_seconds))
     )
     query = writer.start()
     print(f"[{job}] run_id={run_id} mode={args.mode} format={fmt} path={path}", flush=True)
@@ -171,7 +172,10 @@ def run_table_job(job: str, args, build_df, split, *, tables: list, checkpoint_r
     by passing the same --run-id.
 
     publish_extra(batch_df, batch_id), if given, runs after a batch's table files are in place and before the batch is
-    committed, so it is at-least-once."""
+    committed, so it is at-least-once.
+
+    A bounded run's Parquet tables carry the TIMESTAMP twins of their _ms columns (see timecols). The run's provenance goes
+    to side/experiment_run_segments; finalize_run.py writes the run's single experiment_runs row after all its jobs."""
     cfg = cfgmod.load(args.config)
     if args.max_offsets_per_trigger:
         cfg.raw["kafka"]["max_offsets_per_trigger"] = args.max_offsets_per_trigger
@@ -218,7 +222,8 @@ def run_table_job(job: str, args, build_df, split, *, tables: list, checkpoint_r
             batch_df.unpersist()
 
     query = (build_df(spark, cfg, run_id).writeStream.foreachBatch(handle).outputMode("append")
-             .option("checkpointLocation", checkpoint).trigger(**trigger_for(args.mode, cfg)).start())
+             .option("checkpointLocation", checkpoint)
+             .trigger(**trigger_for(args.mode, cfg, args.live_trigger_seconds)).start())
     print(f"[{job}] run_id={run_id} mode={args.mode} format={fmt} tables={base} resumed={resumed}", flush=True)
     if args.announce_trigger:
         threading.Thread(target=_announce_triggers, args=(query,), daemon=True).start()
@@ -231,10 +236,11 @@ def run_table_job(job: str, args, build_df, split, *, tables: list, checkpoint_r
             offsets=offsets, replay=runs.read_replay_info(args.replay_log), start_time=start, end_time=runs.utcnow(),
             reorder_lateness_ms=reorder_lateness_ms)
         writer.fail_after_publishes = 0
-        # one file per process segment of a run, always in Parquet (contract table experiment_runs)
-        writer.publish(row, f"{output_root.rstrip('/')}/bounded/experiment_runs", [], f"{run_id}-s{start:%Y%m%dT%H%M%S%f}",
-                       "parquet")
-        print(f"[{job}] experiment_runs row written for {run_id}; source_offsets={offsets}", flush=True)
+        # one file per process segment of a run, always in Parquet. The contract table experiment_runs gets one row per
+        # run from the finalize step (jobs/finalize_run.py), which merges the segments of all jobs of the run.
+        writer.publish(row, f"{output_root.rstrip('/')}/side/experiment_run_segments", [],
+                       f"{run_id}-s{start:%Y%m%dT%H%M%S%f}", "parquet")
+        print(f"[{job}] segment row written for {run_id}; source_offsets={offsets}", flush=True)
     if args.mode == "bounded" and json.loads(offsets)["input_rows"] == 0 and not resumed:
         raise SystemExit(f"[{job}] bounded run {run_id} processed 0 input rows: nothing was written")
     return run_id, spark

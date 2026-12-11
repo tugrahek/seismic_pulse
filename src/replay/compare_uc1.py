@@ -7,7 +7,8 @@
                     a run's triggers against the offline detectors of reference_uc1.py --events: exactly the helper times,
                     and the ObsPy times within --tolerance-ms, up to the end of the audio the replay releases
 
-Rows are compared as sorted lists (order of files and rows is irrelevant), leaving out run_id and emitted_wall_ms only.
+Rows are compared as sorted lists (order of files and rows is irrelevant), leaving out run_id, emitted_wall_ms and the
+*_ts columns that bounded Parquet files carry beside their _ms columns (derived from them).
 """
 import argparse
 import glob
@@ -42,7 +43,8 @@ def load(export: str, table: str) -> list:
 
 
 def canon(rows: list, drop=NOT_COMPARED) -> list:
-    return sorted(json.dumps({k: v for k, v in r.items() if k not in drop}, sort_keys=True) for r in rows)
+    return sorted(json.dumps({k: v for k, v in r.items() if k not in drop and not k.endswith("_ts")}, sort_keys=True)
+                  for r in rows)
 
 
 def repeated(rows: list, *keys) -> int:

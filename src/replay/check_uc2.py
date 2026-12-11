@@ -6,9 +6,9 @@
       --partitions 1 [--expected <case>/expected.json]
         the offline core gets the messages that were fed into the topics
 
-candidates_avro (the contract columns) and side/candidate_transitions_avro must hold the same rows as the core (compared
-as multisets, run_id apart), each candidate in the partition of its first trigger, and the late side output the same
-triggers. --other RUN also compares two Spark runs with each other. --expected gives the rows of each candidate."""
+candidates_avro (the contract columns; bounded Parquet files also hold the *_ts twins, which are not compared) and
+side/candidate_transitions_avro must hold the same rows as the core (compared as multisets, run_id apart), each candidate
+in the partition of its first trigger, and the late side output the same triggers. --other RUN also compares two Spark runs with each other. --expected gives the rows of each candidate."""
 import argparse
 import json
 import os
@@ -88,7 +88,8 @@ def main():
         "candidates": len({r["candidate_id"] for r in candidates}),
         "states": dict(sorted(Counter(r["state"] for r in transitions).items())),
         "rows_in_wrong_partition": wrong_partition,
-        "contract_columns": sorted(set().union(*(r.keys() for r in candidates)) - {"rule_version", "dt"}),
+        "contract_columns": sorted(c for c in set().union(*(r.keys() for r in candidates)) - {"rule_version", "dt"}
+                                   if not c.endswith("_ts")),
     }
     ok = bool(candidates) and not wrong_partition and all(
         not result[t]["only_here"] and not result[t]["only_other"]

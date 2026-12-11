@@ -8,7 +8,7 @@ deletions are the writer's own staging directories, and each one is logged."""
 import uuid
 
 # columns that legitimately differ when a batch is processed again
-WALL_CLOCK_COLUMNS = ("emitted_wall_ms",)
+WALL_CLOCK_COLUMNS = ("emitted_wall_ms", "emitted_wall_ts")
 
 
 def _under(path: str, root: str) -> bool:
