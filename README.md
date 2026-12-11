@@ -283,6 +283,16 @@ the host checks (`check_uc2_day.py`, `reconcile.py`, `check_timestamps.py`, `sco
 `scripts/check_p4g.py`, the verdict. A failed run leaves its rows (the tables are append only); the next attempt needs a new tag. `p4-live-dev-a` and `p4-bounded-dev-a`
 (code commit `d7c0957`) passed every check; their scores are `docs/results/p4-*-dev-a.json`, equal to those of Phase 3e.
 
+## Phase 5a: UC3 core
+
+`src/seismic/uc3.py` is the whole of UC3 without Spark: it reads the catalog feed (publications and 6-hourly slot ticks) and returns
+the features of the 140 cells at every slot, the forecasts of the models it is given, the labels decided 14 days later and the
+evaluation of both. `src/seismic/mlplatform.py` holds the model JSON format and the one `score()` function (also for UC4).
+`src/replay/catalog_history.py` writes the feed without heartbeats into a scratch topic `p5.*` (for 2000-01-01 to 2019-06-04); the
+reference producer, unchanged, takes over from 2019-06-04. `python -B scripts/check_uc3_core.py --out docs/results/p5a-uc3-core-check.json`
+runs the core over the real feed and compares features (200 random slots and the first live slot, all cells) with a stateless
+numpy recomputation and the labels of 2018 and 2019 with the course scorer's rule.
+
 ## Live against bounded
 
 `src/replay/reconcile.py` (host, on an export of `/seismic`) compares the final logical state of a live and a bounded run by

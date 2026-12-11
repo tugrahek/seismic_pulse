@@ -38,7 +38,7 @@ the course scorer against the official catalog and phase picks.
 | 2 | UC1 station triggers | Done |
 | 3 | UC2 candidates and catalog matching | Done |
 | 4 | Batch and serving layer in Hive | Done (`predictions_avro` and `region_profiles_pq` empty until Phases 5 and 6) |
-| 5 | UC3 7-day forecasts (`forecast_m3_7d`) | Not started |
+| 5 | UC3 7-day forecasts (`forecast_m3_7d`) | In progress (5a done) |
 | 6 | UC4 early magnitude (`eew_magnitude`) | Not started |
 | 7 | Scorer integration and evaluation | Not started |
 | 8 | Demo hardening | Not started |
@@ -538,7 +538,45 @@ Grading weights (§8.3): UC1 15, UC2 15, UC3 15, UC4 10, Kappa 15, Robustness 20
 
 ### Phase 5: UC3 7-day forecasts
 
-- **Status:** Not started.
+- **Status:** In progress. Plan approved 2026-12-11 (conditional go); 5a done.
+- **Steps:**
+  - 5a: the UC3 core (`src/seismic/uc3.py`), the shared model format (`src/seismic/mlplatform.py`), the history producer
+    (`src/replay/catalog_history.py`), offline checks on the real feed. No cluster.
+  - 5b: the Spark job over a scratch catalog topic `p5.*`, live and bounded under `/spike/phase5`; first a short window to time the
+    full backtest and the training-set run (stop and ask if either would take over 2 h).
+  - 5c: training (bounded): training rows 2001-2017 and validation 2018 from the same core, MLlib fit, model JSON, registry.
+  - 5d: acceptance runs into `/seismic`: `p5-live-a`, `p5-bounded-a` (14-day window) and `p5-backtest-a` (2018-2019), scorer
+    `--uc 3`, reconcile extended to slot features and forecasts, Hive checks. 5e: plots and docs.
+- **Decisions (plan, 2026-12-11):**
+  - The scorer counts only rows with `is_warmup = false` in 2018 and 2019 (`scorer.py` 207-238), so the 14 live days alone give no
+    2018 figure: a bounded backtest run over 2018-2019 is written beside the live run. The base rate is the `baseline` column of the
+    same row. `region_profiles_pq` is bounded Parquet only; live features travel in `predictions.features`.
+  - Long-term rates are expanding averages of the versions known at the slot (no fixed training constant, nothing to leak); the
+    training rows start on 2001-01-01 so that they have a year of history; the training set stays in `/spike` (rebuildable).
+  - Scratch topics for this phase are named `p5.*`. The catalog topic holds the whole feed: our history producer for 2000-01-01 to
+    2019-06-04 (no heartbeats: about 10.2 million of them are of no use to UC3) and the reference producer from 2019-06-04.
+  - Justified exception to "no separate batch pipeline for stateful logic": training is a bounded Spark MLlib job (course 4.5), but
+    its features come from the same function as the streaming job, `uc3.Uc3`, fed with the same topic; there is no second
+    implementation of a feature. Only the model fit and the join of training rows with labels are batch code.
+- **5a results** (evidence `docs/results/p5a-uc3-core-check.json`, an offline check with no run id; 20 + 12 + 10 new tests):
+  - Core: latest-version map (a higher version replaces the entry, also in another cell; an equal or lower version is ignored;
+    events below M 1.5 are not stored), features at every slot tick for all 140 cells, expanding weekly and daily rates with a
+    pseudo count of 0.5, base rate `1 - exp(-7 * daily M>=3 rate)`, labels decided at `t + 14 days` (never 0 before, again with
+    `label_version + 1` if a late revision changes one), delayed-label join into `evaluation` records. Events fold into per-cell
+    counters 30 days after their origin (the final version arrives within 7 days); the state at the end of the feed is 118 kB.
+  - Interpretations of the course text: `max_mag_7d` and all counts use events of M >= 1.5 (0.0 without one); the long-term averages
+    count from the first message of the feed (so every run must start from 2000-01-01); a pseudo count keeps a cell without events
+    from getting a zero rate.
+  - The course fixtures give the expected deltas (M2.9 -> M3.1 at 12:00 and 18:00, the event that moves between cells counts once,
+    the repeated publication counts once). A 130-day random feed with revisions and moves equals a stateless oracle in every cell
+    (a deliberately shortened fold window fails it), and the labels equal `scorer.labels` on its final catalog.
+  - Real feed (798 k messages, 29 k slots, 3.9 M cell-slots in 32 s): features and base rate of all 140 cells at the first live slot
+    and at 200 random slots between 2001 and 2019 equal a numpy recomputation from the raw rows with relative difference 0.0; the
+    labels of all 408,800 (cell, slot) pairs of 2018 and 2019 equal `scorer.labels` (0 mismatches, 6,530 positives).
+    n_30d at 2019-07-04T00:00Z: Ridgecrest cell 3, 33.5_-118.5 0, 34.0_-117.5 19.
+  - The history producer sends the same messages as `catalog_producer.py` minus its heartbeats, byte for byte (keys, Kafka
+    timestamps, order), on five real windows (history start, the 2010 aftershocks, the hand-over on 2019-06-04, the first live slots,
+    the M7.1 hour) and on the three course fixtures; the reference producer is unchanged.
 - **Goal:** every 6 hours, give each of the 140 region cells the probability of an M >= 3 earthquake in the next 7 days, and
   evaluate it (§4 UC3, §4.5).
 - **Prerequisites:** catalog feed topic and static files (Phase 1); Hive tables and bounded runs (Phase 4). Does not depend on
@@ -702,3 +740,4 @@ Grading weights (§8.3): UC1 15, UC2 15, UC3 15, UC4 10, Kappa 15, Robustness 20
 | 2026-12-11 | 4 | 4d done: `*_ts` columns in bounded Parquet; one `experiment_runs` row per run (segments + `finalize_run`); `--live-trigger-seconds`; the Dev hour live and bounded under `/spike/phase4` equal and reconciled | Course section 7 asks for TIMESTAMP in Parquet; one row per run |
 | 2026-12-11 | 4 | 4f done: `rules.v2.json` (ON 3.5) run on the Dev hour (526 triggers against 476), a view switched to v2 and back, old Avro files read with a new field only through `avro.schema.literal`; NameNode 708 MiB traced to HDFS clients inside its container | Minimal v2 and schema-evolution evidence; the real experiment is Phase 7 |
 | 2026-12-11 | 4 | 4g done, Phase 4 done: the Dev day through the Phase 4 code into `/seismic` (`p4-*-dev-a`), scores equal to Phase 3e, live and bounded reconciled, 312 old files unchanged | Acceptance of Phase 4; the HDFS clients of all harnesses moved out of the NameNode first |
+| 2026-12-11 | 5 | 5a done: UC3 core, shared model format, history producer; features and labels checked against the course scorer's rule on the real feed | Plan approved; no cluster needed |

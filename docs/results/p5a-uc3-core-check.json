@@ -1,0 +1,44 @@
+{
+ "ok": true,
+ "run_id": null,
+ "run": "offline check of the core on the course feed: no cluster, no run id",
+ "messages_fed": 797911,
+ "core_seconds": 26.2,
+ "late_ignored": 0,
+ "events_left_in_state": 634,
+ "state_bytes_at_the_end": 118355,
+ "feature_checks": {
+  "slots": 201,
+  "cells_each": 140,
+  "cell_slot_pairs": 28140,
+  "max_relative_difference": 0.0,
+  "first_live_slot": "2019-07-04T00:00:00Z",
+  "first_live_slot_features_of_three_cells": {
+   "Ridgecrest": {
+    "n_1d": 0.0,
+    "n_7d": 1.0,
+    "n_30d": 3.0,
+    "n_m3_30d": 0.0
+   },
+   "Los Angeles basin": {
+    "n_1d": 0.0,
+    "n_7d": 0.0,
+    "n_30d": 0.0,
+    "n_m3_30d": 0.0
+   },
+   "San Bernardino": {
+    "n_1d": 1.0,
+    "n_7d": 3.0,
+    "n_30d": 19.0,
+    "n_m3_30d": 0.0
+   }
+  }
+ },
+ "label_checks": {
+  "pairs_compared": 408800,
+  "decided_by_the_core": 408800,
+  "mismatches": 0,
+  "positive_labels": 6530,
+  "labels_decided_in_the_pass": 3885840
+ }
+}
