@@ -538,7 +538,7 @@ Grading weights (§8.3): UC1 15, UC2 15, UC3 15, UC4 10, Kappa 15, Robustness 20
 
 ### Phase 5: UC3 7-day forecasts
 
-- **Status:** In progress. Plan approved 2026-12-11 (conditional go); 5a and 5b done.
+- **Status:** In progress. Plan approved 2026-12-11 (conditional go); 5a and 5b done and pushed; 5c run, not yet committed.
 - **Steps:**
   - 5a: the UC3 core (`src/seismic/uc3.py`), the shared model format (`src/seismic/mlplatform.py`), the history producer
     (`src/replay/catalog_history.py`), offline checks on the real feed. No cluster.
@@ -598,6 +598,37 @@ Grading weights (§8.3): UC1 15, UC2 15, UC3 15, UC4 10, Kappa 15, Robustness 20
     HiveServer2 1,238 MiB (cgroup peak 1,375 of 1,536 MiB), NameNode 503 MiB at most (five samples a second), no OOM kill, no other container
     on the daemon. UC1 + UC2 + UC3 at once would be about 6.0 GiB: UC3 runs in its own window in Phase 8.
   - `/seismic` unchanged (504 files, checksums); no topic `seis.*`.
+- **5c results** (tag `c1`; run ids `p5c-time-c1`, `p5c-feat-lit-c1`, `p5c-feat-5a-c1`, `p5c-fit-lit-c1`, `p5c-fit-5a-c1`, `p5c-live-c1`; topics
+  `p5.rt-c1.catalog`, `p5.catalog-c1.feed` (797,911 messages, equal to the dry run of the history producer); output under `/spike/phase5c`;
+  evidence `docs/results/p5c-*-c1*.json`, `out/logs/p5c_c1_*`):
+  - Jobs: `uc3_training_set.py` (the core in the same one-key `transformWithStateInPandas` query as the forecast job, window `trainset`
+    2001-01-01..2020-01-01, 20,000 messages per micro-batch, tables `uc3_train_features` and `uc3_train_labels` in month partitions) and
+    `uc3_train.py` (MLlib, batch). The choice of the regularization, the metrics and the model file are host code over the exported rows, scoring
+    with `mlplatform.score` itself. Features of the model: log1p for the counts, `hours_since_m3` and `rate_ratio_7d`, identity for `max_mag_7d` and
+    `fault_km`, then scaling by the training mean and standard deviation (fixed before any fit); MLlib runs with standardization off, so its
+    coefficients are the model's. The feature code is the one of the live job (`uc3.Uc3`): nothing is implemented twice.
+  - Timing first (`p5c-time-c1`, the half year 2001-H1, 36 s): extrapolated 7 min per full run (pooled), 13.4 min at an upper bound that charges every
+    message and day at the slowest rate seen; two runs 14 to 27 min, far below the 2 h limit. Measured: 261 s (course-literal) and 219 s (5a values).
+  - Rows: 3,885,840 (cell, slot) pairs per set, 2001-01-01..2019-12-31 18:00 (train 3,477,040 with 54,405 positives; validation 2018 204,400 with
+    2,365; test 2019 204,400 with 4,165). No label is missing and none was revised (0 rows with `label_version` > 1 in this feed).
+  - Checks (both sets, `p5c_evaluate.py`): 50 random slots x 140 cells equal the stateless oracle (relative difference <= 1e-12), labels 0 mismatches
+    against `scorer.labels` over all 3,885,840 pairs, row counts equal what the fit job saw, and Spark's probabilities for ~400 validation rows equal
+    `mlplatform.score` of the model file to 1e-9. The 5b live job (unchanged) loaded `forecast_m3_7d.v1` and forecast the 56 non-warm-up slots x 140
+    cells; every prediction equals `mlplatform.score` of the model on the row's own features and equals the core's output (<= 1e-12).
+  - Regularization (2018 only, log loss): the five L2 strengths differ by 3e-5 in log loss, the largest (0.001) is the lowest and sits on the edge of
+    the grid; the grid was fixed beforehand and not extended. Models: `forecast_m3_7d.v1` (course-literal, hash `acafe1dc35038129`) and
+    `forecast_m3_7d.v1-5a` (5a values, `c89860b5b6769de4`, needs `max_mag_min_magnitude` 1.5 and `pseudo_count` 0.5 in the config).
+  - Metrics (`forecast_m3_7d.v1`, base rate = the `baseline` column as in the scorer): 2018 Brier 0.01113 against 0.01563 for the base rate (skill
+    0.288), log loss 0.0541 against 0.0649, AUC 0.793 against 0.839; 2019 Brier 0.01477 against 0.02000 (skill 0.262), log loss 0.0646 against
+    0.0763, AUC 0.880 against 0.902. 5a values: 2018 skill 0.289, 2019 0.263, AUC 0.789 and 0.879. The model beats the base rate in Brier and log
+    loss but ranks cells worse than the base rate does (AUC): the course features carry the long-term cell rate only through `rate_ratio_7d`.
+    2019 is close to calibrated up to 0.2, over-forecasts a little in 0.2-0.3 and under-forecasts above (observed 0.56 to 0.96 in the bins that forecast 0.35
+    to 0.95; the Ridgecrest year); 2018 over-forecasts above 0.2 (observed 0.09 to 0.21 where 0.24 to 0.45 was forecast). The base rate is 0 in 36 of 140 cells (25.7 % of the cell-slots) in both years with the course-literal values (log loss of the base rate
+    is clipped at 1e-15), and in none with the 5a values.
+  - Run time and memory (`docs/results/p5c-runs-p5c-c1.json`): features 261 s / 219 s, fit 137 s / 130 s (prepare 54-68 s, five fits 8-13 s each), live
+    99 s. Peak of the whole stack 3.57 GiB (gate 5.5), no OOM event, no foreign container, `/seismic` listing and topics `seis.*` unchanged after every
+    stage. The Spark container reached its 2 GiB limit during both fits (about 40 s at 2.0 GiB, no kill): MLlib over 3.5 M cached rows has no headroom
+    there (driver 1280 MiB).
 - **5a results** (evidence `docs/results/p5a-uc3-core-check.json`, an offline check with no run id; 20 + 12 + 10 new tests):
   - Core: latest-version map (a higher version replaces the entry, also in another cell; an equal or lower version is ignored;
     events below M 1.5 are not stored), features at every slot tick for all 140 cells, expanding weekly and daily rates with a

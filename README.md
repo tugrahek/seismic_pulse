@@ -304,6 +304,17 @@ times a probe, builds the topic (history producer, then the reference producer),
 times. The parameters of the features are in `conf/uc3.v1.json`: `max_mag_7d` over every event and no smoothing of the long-term rates, as the
 course text says; the values of Phase 5a are an override.
 
+## Phase 5c: training the UC3 model
+
+`src/jobs/uc3_training_set.py` runs the same core and the same Spark query as the forecast job over the whole feed and writes the training
+rows (`uc3_train_features`, `uc3_train_labels`, Parquet, one partition per month, resumable with the same run id); `--override` runs it with
+the Phase 5a parameter values. `src/jobs/uc3_train.py` fits Spark MLlib `LogisticRegression` on 2001-2017 (log1p of the counts, times and
+ratios, then a scaling by mean and standard deviation, five L2 strengths). `scripts/p5c_evaluate.py` does everything that needs a choice on the
+host from those rows: it checks the training rows (50 random slots against a stateless recomputation, every label against `scorer.labels`),
+chooses the regularization on 2018 only and writes `conf/models/forecast_m3_7d.<version>.json` and the metrics JSON of 2018 and 2019. Order:
+`.\scripts\p5c.ps1 -Tag c1 -Stage time|topic|features|train|export|live` (`-Set lit|5a`), `scripts/p5c_extrapolate.py` (run time from the timing
+run), `scripts/p5c_evaluate.py`, `scripts/p5c_check_live.py` (the live job loaded the model).
+
 ## Live against bounded
 
 `src/replay/reconcile.py` (host, on an export of `/seismic`) compares the final logical state of a live and a bounded run by

@@ -1,0 +1,115 @@
+{
+ "tag": "c1",
+ "run_ids": {
+  "time": "p5c-time-c1",
+  "features_lit": "p5c-feat-lit-c1",
+  "features_5a": "p5c-feat-5a-c1",
+  "train_lit": "p5c-fit-lit-c1",
+  "train_5a": "p5c-fit-5a-c1",
+  "live": "p5c-live-c1"
+ },
+ "topics": {
+  "time": "p5.rt-c1.catalog",
+  "full_feed": "p5.catalog-c1.feed"
+ },
+ "stages": {
+  "time": {
+   "job_exit": 0,
+   "job_seconds": 36,
+   "stack_peak_gib": 2.42,
+   "container_peak_mib": {
+    "exciting_jang": 51,
+    "reverent_jepsen": 25,
+    "seismic-datanode-1": 323,
+    "seismic-hdfsclient": 153,
+    "seismic-kafka-1": 688,
+    "seismic-namenode-1": 432,
+    "seismic-p5c-time-c1": 1120
+   },
+   "seismic_listing_unchanged": true,
+   "oom_events": 0,
+   "foreign_containers_at_start": 0
+  },
+  "features_lit": {
+   "job_exit": 0,
+   "job_seconds": 261,
+   "stack_peak_gib": 3.33,
+   "container_peak_mib": {
+    "seismic-datanode-1": 401,
+    "seismic-hdfsclient": 141,
+    "seismic-kafka-1": 704,
+    "seismic-namenode-1": 435,
+    "seismic-p5c-features-c1": 1886
+   },
+   "seismic_listing_unchanged": true,
+   "oom_events": 0,
+   "foreign_containers_at_start": 0
+  },
+  "features_5a": {
+   "job_exit": 0,
+   "job_seconds": 219,
+   "stack_peak_gib": 3.08,
+   "container_peak_mib": {
+    "seismic-datanode-1": 406,
+    "seismic-hdfsclient": 151,
+    "seismic-kafka-1": 708,
+    "seismic-namenode-1": 437,
+    "seismic-p5c-features-c1": 1616
+   },
+   "seismic_listing_unchanged": true,
+   "oom_events": 0,
+   "foreign_containers_at_start": 0
+  },
+  "train_lit": {
+   "job_exit": 0,
+   "job_seconds": 137,
+   "stack_peak_gib": 3.54,
+   "container_peak_mib": {
+    "seismic-datanode-1": 446,
+    "seismic-hdfsclient": 152,
+    "seismic-kafka-1": 790,
+    "seismic-namenode-1": 439,
+    "seismic-p5c-train-c1": 2048
+   },
+   "seismic_listing_unchanged": true,
+   "oom_events": 0,
+   "foreign_containers_at_start": 0
+  },
+  "train_5a": {
+   "job_exit": 0,
+   "job_seconds": 130,
+   "stack_peak_gib": 3.57,
+   "container_peak_mib": {
+    "seismic-datanode-1": 481,
+    "seismic-hdfsclient": 150,
+    "seismic-kafka-1": 743,
+    "seismic-namenode-1": 443,
+    "seismic-p5c-train-c1": 2048
+   },
+   "seismic_listing_unchanged": true,
+   "oom_events": 0,
+   "foreign_containers_at_start": 0
+  },
+  "live": {
+   "job_exit": 0,
+   "job_seconds": 99,
+   "stack_peak_gib": 2.99,
+   "container_peak_mib": {
+    "seismic-datanode-1": 470,
+    "seismic-hdfsclient": 153,
+    "seismic-kafka-1": 701,
+    "seismic-namenode-1": 440,
+    "seismic-p5c-live-c1": 1477
+   },
+   "seismic_listing_unchanged": true,
+   "oom_events": 0,
+   "foreign_containers_at_start": 0
+  }
+ },
+ "peak_stack_gib_over_all_stages": 3.57,
+ "gate_gib": 5.5,
+ "spark_container_reached_its_2GiB_limit_in": [
+  "train_lit",
+  "train_5a"
+ ]
+}

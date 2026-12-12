@@ -1,0 +1,159 @@
+{
+ "model_name": "forecast_m3_7d",
+ "model_version": "v1-5a",
+ "type": "logistic",
+ "feature_version": "f1",
+ "features": [
+  "n_1d",
+  "n_7d",
+  "n_30d",
+  "n_m3_30d",
+  "max_mag_7d",
+  "hours_since_m3",
+  "rate_ratio_7d",
+  "fault_km"
+ ],
+ "coefficients": [
+  0.03664339072549409,
+  -0.05644010193248428,
+  0.690576262851715,
+  -0.016476711659272184,
+  0.27139471639084495,
+  -0.2071041747154038,
+  -0.1143305237023328,
+  -0.03926898957540417
+ ],
+ "intercept": -4.8456496459515295,
+ "transforms": [
+  "log1p",
+  "log1p",
+  "log1p",
+  "log1p",
+  "identity",
+  "log1p",
+  "log1p",
+  "identity"
+ ],
+ "scaling": {
+  "mean": [
+   0.041866856894261076,
+   0.20473439619651013,
+   0.5348629614333706,
+   0.050588965715763844,
+   0.3958970503646705,
+   8.633028952257746,
+   0.18720924703433095,
+   150.915857142786
+  ],
+  "std": [
+   0.2087028277717153,
+   0.5058650691058397,
+   0.8935601302734781,
+   0.2425375562097466,
+   0.8717894839518343,
+   0.9780933560685984,
+   0.5374881117183407,
+   178.87808915965232
+  ]
+ },
+ "training": {
+  "purpose": "P(M >= 3 in a cell within 7 days) per 0.5 degree cell and 6-hourly slot (UC3)",
+  "estimator": {
+   "class": "pyspark.ml.classification.LogisticRegression",
+   "family": "binomial",
+   "elasticNetParam": 0.0,
+   "fitIntercept": true,
+   "standardization": false,
+   "maxIter": 200,
+   "tol": 1e-08,
+   "regParam": 0.001,
+   "iterations": 34
+  },
+  "data_ranges": {
+   "train": [
+    "2001-01-01",
+    "2018-01-01"
+   ],
+   "validation": [
+    "2018-01-01",
+    "2019-01-01"
+   ],
+   "test_not_used_for_fitting": [
+    "2019-01-01",
+    "2020-01-01"
+   ],
+   "slot_hours_utc": [
+    0,
+    6,
+    12,
+    18
+   ]
+  },
+  "rows": {
+   "train": {
+    "rows": 3477040,
+    "positives": 54405
+   },
+   "validation": {
+    "rows": 204400,
+    "positives": 2365
+   },
+   "test": {
+    "rows": 204400,
+    "positives": 4165
+   }
+  },
+  "feature_params": {
+   "count_min_magnitude": 1.5,
+   "max_mag_min_magnitude": 1.5,
+   "pseudo_count": 0.5,
+   "feature_version": "f1"
+  },
+  "features": [
+   "n_1d",
+   "n_7d",
+   "n_30d",
+   "n_m3_30d",
+   "max_mag_7d",
+   "hours_since_m3",
+   "rate_ratio_7d",
+   "fault_km"
+  ],
+  "transforms": [
+   "log1p",
+   "log1p",
+   "log1p",
+   "log1p",
+   "identity",
+   "log1p",
+   "log1p",
+   "identity"
+  ],
+  "params_hash": "c89860b5b6769de4",
+  "spark_version": "4.0.2",
+  "regularization_choice": {
+   "grid": [
+    0.0,
+    1e-06,
+    1e-05,
+    0.0001,
+    0.001
+   ],
+   "rule": "lowest log loss on 2018 (validation); 2019 not used",
+   "validation_log_loss": {
+    "0": 0.05441884058252953,
+    "1e-06": 0.05441876107754402,
+    "1e-05": 0.05441805097147525,
+    "0.0001": 0.05441150181381414,
+    "0.001": 0.054385663005134116
+   }
+  },
+  "runs": {
+   "topic": "p5.catalog-c1.feed",
+   "training_rows": "p5c-feat-5a-c1",
+   "fit": "p5c-fit-5a-c1"
+  },
+  "code_commit": "efd6d1f-dirty",
+  "created_utc": "2026-12-12T21:23:42Z"
+ }
+}

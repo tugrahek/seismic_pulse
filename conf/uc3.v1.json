@@ -22,6 +22,8 @@
       "live14": {"emit_from": "2019-06-04T00:00:00Z", "warmup_until": "2019-07-04T00:00:00Z", "emit_until": "2019-07-18T00:00:00Z"},
       "backtest": {"emit_from": "2018-01-01T00:00:00Z", "warmup_until": "2018-01-01T00:00:00Z", "emit_until": "2020-01-01T00:00:00Z"},
       "training": {"emit_from": "2001-01-01T00:00:00Z", "warmup_until": "2001-01-01T00:00:00Z", "emit_until": "2019-01-01T00:00:00Z"},
+      "trainset": {"emit_from": "2001-01-01T00:00:00Z", "warmup_until": "2001-01-01T00:00:00Z", "emit_until": "2020-01-01T00:00:00Z"},
+      "trtime": {"emit_from": "2001-01-01T00:00:00Z", "warmup_until": "2001-01-01T00:00:00Z", "emit_until": "2001-07-01T00:00:00Z"},
       "probe": {"emit_from": "2000-02-01T00:00:00Z", "warmup_until": "2000-02-01T00:00:00Z", "emit_until": "2001-01-01T00:00:00Z"},
       "fixture": {"emit_from": "2019-07-08T00:00:00Z", "warmup_until": "2019-07-08T00:00:00Z", "emit_until": null}
     }

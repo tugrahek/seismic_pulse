@@ -1,0 +1,41 @@
+{
+ "ok": true,
+ "run_id": "p5c-live-c1",
+ "model": "forecast_m3_7d/v1",
+ "checks": {
+  "the run wrote forecasts of this model only (folder names and rows)": {
+   "ok": true,
+   "detail": {
+    "rows": 24640,
+    "model_name": "forecast_m3_7d",
+    "model_version": "v1"
+   }
+  },
+  "every prediction equals mlplatform.score(model file, the row's features) to 1e-12": {
+   "ok": true,
+   "detail": {
+    "rows": 24640,
+    "max_abs_difference": 2.220446049250313e-16
+   }
+  },
+  "first live slot 2019-07-04T00:00Z: 140 cells, one row each, not warm-up, 0 < prediction < 1, and equal to the core's forecasts (<= 1e-12)": {
+   "ok": true,
+   "detail": {
+    "rows": 140,
+    "max_abs_difference_to_core": 1.1102230246251565e-16,
+    "ridgecrest_35.5_-118.0": [
+     0.016948529676842954,
+     0.04606955053650308,
+     3.0
+    ]
+   }
+  },
+  "non-warm-up rows: 56 slots x 140 cells": {
+   "ok": true,
+   "detail": {
+    "non_warmup_rows": 7840,
+    "all_rows": 24640
+   }
+  }
+ }
+}
