@@ -63,7 +63,8 @@ def main(argv=None):
         from confluent_kafka import Consumer, TopicPartition
         probe = Consumer({"bootstrap.servers": a.bootstrap, "group.id": "p5-catalog-history-probe"})
         try:
-            if a.topic in probe.list_topics(a.topic, timeout=10).topics:
+            found = probe.list_topics(a.topic, timeout=10).topics.get(a.topic)
+            if found is not None and found.error is None and found.partitions:      # a missing topic is listed with an error
                 low, high = probe.get_watermark_offsets(TopicPartition(a.topic, 0), timeout=10)
                 if high > low:
                     raise SystemExit(f"topic {a.topic} already holds {high - low} messages: use a new topic name")

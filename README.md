@@ -293,6 +293,17 @@ reference producer, unchanged, takes over from 2019-06-04. `python -B scripts/ch
 runs the core over the real feed and compares features (200 random slots and the first live slot, all cells) with a stateless
 numpy recomputation and the labels of 2018 and 2019 with the course scorer's rule.
 
+## Phase 5b: the UC3 job
+
+`src/jobs/uc3_forecast.py` runs the UC3 core in Spark over a scratch topic `p5.*` that holds the whole catalog feed (`--window` names a
+window of `conf/uc3.v1.json`; `--model` a model JSON): live into `.../live/predictions_avro` (Avro), bounded into `.../bounded/` (Parquet,
+also `region_profiles_pq`), and the side tables `side/uc3_labels` and `side/uc3_evaluation`. `.\scripts\p5b.ps1 -Tag b -Stage probe|main|hive`
+times a probe, builds the topic (history producer, then the reference producer), runs live and bounded, the revision fixtures
+(`scripts/p5b_fixtures.py`) and the Hive check; `python -B scripts\check_p5b.py --tag b --export out\export\p5b-b --out ...` gives the verdict and
+`reconcile.py --uc3` compares the live and the bounded run (slot features and forecasts). `scripts/p5b_extrapolate.py` turns a probe log into run
+times. The parameters of the features are in `conf/uc3.v1.json`: `max_mag_7d` over every event and no smoothing of the long-term rates, as the
+course text says; the values of Phase 5a are an override.
+
 ## Live against bounded
 
 `src/replay/reconcile.py` (host, on an export of `/seismic`) compares the final logical state of a live and a bounded run by

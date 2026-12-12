@@ -31,8 +31,13 @@ SIX_H = 6 * uc3.HOUR
 END = uc3.END_OF_TIME
 
 
-def params(emit_from=0, warmup_until=0, emit_until=END, models=()):
-    return uc3.Params(CELLS, emit_from, warmup_until, emit_until, tuple(models))
+FIVE_A = {"max_mag_min_magnitude": 1.5, "pseudo_count": 0.5}      # what Phase 5a used; the course-literal values are the config's
+
+
+def params(emit_from=0, warmup_until=0, emit_until=END, models=(), literal=False):
+    """The Phase 5a values by default (max_mag_7d over counted events, pseudo count 0.5); literal=True: the shipped config's."""
+    return uc3.Params(CELLS, emit_from, warmup_until, emit_until, tuple(models), "f1", 1.5,
+                      0.0 if literal else 1.5, 0.0 if literal else 0.5)
 
 
 def pub(eid, version, available, origin, lat, lon, mag):
@@ -327,16 +332,19 @@ def synthetic_feed(seed=11, days=130, events=500):
     return rows, [m for _, _, m in messages], ticks
 
 
-def oracle_features(rows, t, start, min_mag=1.5, pc=0.5):
+def oracle_features(rows, t, start, min_mag=1.5, pc=0.5, max_mag_min=1.5):
     """Everything from scratch at time t: latest version known at t of every event, then plain counting."""
     latest = {}
     for avail, eid, version, origin, lat, lon, mag in rows:
         if avail <= t and (eid not in latest or version >= latest[eid][0]):
             latest[eid] = (version, origin, lat, lon, mag)
-    per = {c: {"o15": [], "o3": [], "mags": []} for c, _ in CELLS}
+    per = {c: {"o15": [], "o3": [], "all": []} for c, _ in CELLS}
     for version, origin, lat, lon, mag in latest.values():
         c = scorer.cell_id(lat, lon)
-        if c is None or mag < min_mag:
+        if c is None:
+            continue
+        per[c]["all"].append((origin, mag))
+        if mag < min_mag:
             continue
         per[c]["o15"].append((origin, mag))
         if mag >= 3.0:
@@ -349,9 +357,9 @@ def oracle_features(rows, t, start, min_mag=1.5, pc=0.5):
         last = max(o3) if o3 else None
         out[c] = ({"n_1d": n(uc3.DAY), "n_7d": n(7 * uc3.DAY), "n_30d": n(30 * uc3.DAY),
                    "n_m3_30d": sum(1 for o in o3 if t - 30 * uc3.DAY < o <= t),
-                   "max_mag_7d": max([m for o, m in o15 if t - 7 * uc3.DAY < o <= t], default=0.0),
+                   "max_mag_7d": max([m for o, m in per[c]["all"] if t - 7 * uc3.DAY < o <= t and m >= max_mag_min], default=0.0),
                    "hours_since_m3": 8760.0 if last is None else min((t - last) / 3_600_000, 8760.0),
-                   "rate_ratio_7d": n(7 * uc3.DAY) / ((len(o15) + pc) / weeks), "fault_km": fault},
+                   "rate_ratio_7d": n(7 * uc3.DAY) / ((len(o15) + pc) / weeks) if len(o15) + pc else 0.0, "fault_km": fault},
                   1.0 - 2.718281828459045 ** (-7 * ((len(o3) + pc) / days)))
     return out
 
@@ -415,3 +423,68 @@ def test_a_publication_older_than_the_horizon_is_ignored_and_counted():
     core.feed(tick(T0 + 60 * uc3.DAY))
     assert core.feed(pub("old", 1, T0 + 60 * uc3.DAY + 1, T0 + 10 * uc3.DAY, 35.7, -117.6, 4.0)) == []
     assert core.late_ignored == 1 and "old" not in core.recent
+
+
+# ------------------------------------------------------------------ the config and the course-literal values
+RAW = json.load(open(os.path.join(ROOT, "conf", "uc3.v1.json")))
+RAW["uc3"]["regions_geojson"] = os.path.join(ASSETS, "data", "regions.geojson")
+
+
+def test_config_windows_and_values():
+    p = uc3.Params.from_config(RAW, "live14", cells=CELLS)
+    assert (p.emit_from_ms, p.warmup_until_ms, p.emit_until_ms) == (1_559_606_400_000, 1_562_198_400_000, 1_563_408_000_000)
+    assert (p.count_min_magnitude, p.max_mag_min_magnitude, p.pseudo_count, p.feature_version) == (1.5, 0.0, 0.0, "f1")
+    assert p.store_min_magnitude == 0.0 and len(p.cells) == 140
+    assert uc3.Params.from_config(RAW, "fixture", cells=CELLS).emit_until_ms == END
+    assert uc3.Params.from_config(RAW, "backtest", cells=CELLS).emit_from_ms == 1_514_764_800_000      # 2018-01-01
+    loaded = uc3.Params.from_config(RAW, "probe")                      # the cells come from the path in the file
+    assert loaded.cells == CELLS
+
+
+def test_config_with_the_5a_values_gives_the_5a_features_on_the_oracle_slots():
+    rows, messages, ticks = synthetic_feed(seed=4, days=100, events=400)
+    p = uc3.Params.from_config(RAW, "fixture", cells=CELLS, overrides=FIVE_A)
+    p = uc3.Params(**{**p.__dict__, "emit_from_ms": T0 + 5 * uc3.DAY, "warmup_until_ms": 0, "emit_until_ms": END})
+    assert (p.count_min_magnitude, p.max_mag_min_magnitude, p.pseudo_count) == (1.5, 1.5, 0.5)
+    _, out = run(messages, p)
+    by = {}
+    for r in out:
+        if r["record_type"] == "profile":
+            by.setdefault(r["event_ms"], {})[r["entity_id"]] = r
+    for t in ticks[20::11]:
+        want = oracle_features(rows, t, T0)                              # the 5a oracle: M >= 1.5 everywhere, pseudo count 0.5
+        for c, _ in CELLS:
+            for k, v in want[c][0].items():
+                assert by[t][c]["features"][k] == pytest.approx(v, rel=1e-9, abs=1e-9), (t, c, k)
+            assert by[t][c]["baseline"] == pytest.approx(want[c][1], rel=1e-9)
+
+
+def test_course_literal_values_equal_the_oracle_and_differ_from_5a_where_they_should():
+    rows, messages, ticks = synthetic_feed(seed=9, days=100, events=500)
+    _, literal = run(messages, params(emit_from=T0 + 5 * uc3.DAY, literal=True))
+    _, five_a = run(messages, params(emit_from=T0 + 5 * uc3.DAY))
+    lit = {(r["event_ms"], r["entity_id"]): r for r in literal if r["record_type"] == "profile"}
+    old = {(r["event_ms"], r["entity_id"]): r for r in five_a if r["record_type"] == "profile"}
+    differs_max = zeros = 0
+    for t in ticks[20::9]:
+        want = oracle_features(rows, t, T0, pc=0.0, max_mag_min=0.0)
+        for c, _ in CELLS:
+            for k, v in want[c][0].items():
+                assert lit[(t, c)]["features"][k] == pytest.approx(v, rel=1e-9, abs=1e-9), (t, c, k)
+            assert lit[(t, c)]["baseline"] == pytest.approx(want[c][1], rel=1e-12, abs=1e-15)
+            differs_max += lit[(t, c)]["features"]["max_mag_7d"] != old[(t, c)]["features"]["max_mag_7d"]
+            zeros += lit[(t, c)]["baseline"] == 0.0 and lit[(t, c)]["features"]["rate_ratio_7d"] == 0.0
+            for k in ("n_1d", "n_7d", "n_30d", "n_m3_30d", "hours_since_m3"):
+                assert lit[(t, c)]["features"][k] == old[(t, c)]["features"][k]      # counts do not depend on either parameter
+    assert differs_max > 0 and zeros > 0
+
+
+def test_sub_threshold_events_feed_only_max_mag_and_leave_the_map_after_8_days():
+    t = T0 + 20 * uc3.DAY
+    msgs = [tick(T0), pub("tiny", 1, t - 3 * uc3.DAY, t - 3 * uc3.DAY, 35.7, -117.6, 1.1), pub("old", 1, t - 9 * uc3.DAY, t - 9 * uc3.DAY,
+            35.7, -117.6, 1.2), tick(t)]
+    core, out = run(msgs, params(emit_from=t, literal=True))
+    f = profiles(out)[(t, "35.5_-118.0")]
+    assert f["max_mag_7d"] == 1.1 and f["n_30d"] == 0 and f["n_7d"] == 0 and f["rate_ratio_7d"] == 0.0     # 1.2 is older than 7 days
+    assert set(core.recent) == {"tiny"}                                    # "old" (below 1.5, older than 8 days) was dropped
+    assert profiles(run(msgs, params(emit_from=t))[1])[(t, "35.5_-118.0")]["max_mag_7d"] == 0.0     # the 5a reading

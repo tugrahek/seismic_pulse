@@ -1,0 +1,420 @@
+{
+ "ok": true,
+ "failed": [],
+ "run_ids": [
+  "p5b-live-b",
+  "p5b-bounded-b"
+ ],
+ "summary": {
+  "bounded_seconds": 59.767478499999996,
+  "messages": 1121910,
+  "live_seconds": 118.7781577,
+  "driver_memory": "1024m"
+ },
+ "foreign_containers": {
+  "start": "foreign containers running: 0",
+  "after_live": "foreign containers running: 0",
+  "end": "foreign containers running: 0"
+ },
+ "checks": {
+  "reconcile (slot features and forecasts), live against bounded: 0 differences": {
+   "ok": true,
+   "detail": {
+    "slot_features": [
+     24640,
+     24640
+    ],
+    "forecasts": [
+     24640,
+     24640
+    ]
+   }
+  },
+  "live run: 7,840 non-warm-up rows (56 slots x 140 cells), the rest warm-up": {
+   "ok": true,
+   "detail": {
+    "non_warmup": 7840,
+    "warmup": 16800,
+    "all": 24640
+   }
+  },
+  "p5b-live-b: every feature and tag equals the core's output for the same slots; prediction and baseline to 1e-12": {
+   "ok": true,
+   "detail": {
+    "rows": 24640,
+    "core_rows": 24640,
+    "missing": 0,
+    "extra": 0,
+    "rows_with_a_feature_or_tag_differing": 0,
+    "rows_with_prediction_or_baseline_not_bit_identical": 200,
+    "max_abs_difference_of_prediction_and_baseline": 2.220446049250313e-16
+   }
+  },
+  "p5b-live-b: exactly one row per (cell, slot, model version, run)": {
+   "ok": true,
+   "detail": {
+    "rows": 24640,
+    "distinct_keys": 24640
+   }
+  },
+  "p5b-bounded-b: every feature and tag equals the core's output for the same slots; prediction and baseline to 1e-12": {
+   "ok": true,
+   "detail": {
+    "rows": 24640,
+    "core_rows": 24640,
+    "missing": 0,
+    "extra": 0,
+    "rows_with_a_feature_or_tag_differing": 0,
+    "rows_with_prediction_or_baseline_not_bit_identical": 200,
+    "max_abs_difference_of_prediction_and_baseline": 2.220446049250313e-16
+   }
+  },
+  "p5b-bounded-b: exactly one row per (cell, slot, model version, run)": {
+   "ok": true,
+   "detail": {
+    "rows": 24640,
+    "distinct_keys": 24640
+   }
+  },
+  "bounded region_profiles_pq equals the core's profile rows (all 24,640 cell-slots, TIMESTAMP slot_start)": {
+   "ok": true,
+   "detail": {
+    "rows": 24640,
+    "core_rows": 24640,
+    "columns": [
+     "dt",
+     "fault_km",
+     "hours_since_m3",
+     "max_mag_7d",
+     "n_1d",
+     "n_30d",
+     "n_7d",
+     "n_m3_30d",
+     "rate_ratio_7d",
+     "region_cell",
+     "rule_version",
+     "run_id",
+     "slot_start"
+    ]
+   }
+  },
+  "p5b-live-b: labels equal the core's; evaluations (the delayed-label join) equal them to 1e-12; one per (cell, slot)": {
+   "ok": true,
+   "detail": {
+    "labels": 24640,
+    "evaluations": 24640,
+    "positive_labels": 697
+   }
+  },
+  "p5b-bounded-b: labels equal the core's; evaluations (the delayed-label join) equal them to 1e-12; one per (cell, slot)": {
+   "ok": true,
+   "detail": {
+    "labels": 24640,
+    "evaluations": 24640,
+    "positive_labels": 697
+   }
+  },
+  "predictions files lie under model_name=forecast_m3_7d/model_version=p5b-probe/dt=<day>/": {
+   "ok": true,
+   "detail": {
+    "files": 90,
+    "not_matching": []
+   }
+  },
+  "live Avro files carry exactly the contract schema; bounded Parquet files its columns and the two TIMESTAMP twins": {
+   "ok": true,
+   "detail": {
+    "avro_schemas": 1,
+    "parquet_columns": [
+     [
+      "run_id",
+      "entity_id",
+      "features",
+      "prediction",
+      "baseline",
+      "alerted",
+      "is_warmup",
+      "event_ms",
+      "third_chunk_arrival_wall_ms",
+      "ready_wall_ms",
+      "emitted_wall_ms",
+      "event_ts",
+      "emitted_wall_ts"
+     ]
+    ]
+   }
+  },
+  "dt is the day of the slot; bounded event_ts equals event_ms": {
+   "ok": true,
+   "detail": {}
+  },
+  "revision fixtures through Kafka and Spark: M2.9 -> M3.1, the event that moves between cells, the repeated publication give the expected deltas": {
+   "ok": true,
+   "detail": {
+    "revision_m29_to_m31.csv": {
+     "slot 2019-07-08T12:00Z": {
+      "named_cells_ok": true,
+      "other_cells_unchanged": true,
+      "total_n_30d_delta": 1,
+      "expected": {
+       "35.5_-118.0": {
+        "n_m3_30d": 0,
+        "n_1d": 1
+       }
+      }
+     },
+     "slot 2019-07-08T18:00Z": {
+      "named_cells_ok": true,
+      "other_cells_unchanged": true,
+      "total_n_30d_delta": 1,
+      "expected": {
+       "35.5_-118.0": {
+        "n_m3_30d": 1,
+        "n_1d": 1
+       }
+      }
+     }
+    },
+    "revision_moves_cell.csv": {
+     "slot 2019-07-08T12:00Z": {
+      "named_cells_ok": true,
+      "other_cells_unchanged": true,
+      "total_n_30d_delta": 1,
+      "expected": {
+       "35.0_-118.0": {
+        "n_m3_30d": 1,
+        "n_1d": 1
+       },
+       "35.5_-118.0": {
+        "n_m3_30d": 0,
+        "n_1d": 0
+       }
+      }
+     },
+     "slot 2019-07-08T18:00Z": {
+      "named_cells_ok": true,
+      "other_cells_unchanged": true,
+      "total_n_30d_delta": 1,
+      "expected": {
+       "35.0_-118.0": {
+        "n_m3_30d": 0,
+        "n_1d": 0
+       },
+       "35.5_-118.0": {
+        "n_m3_30d": 1,
+        "n_1d": 1
+       }
+      }
+     }
+    },
+    "duplicate_publication.csv": {
+     "slot 2019-07-08T12:00Z": {
+      "named_cells_ok": true,
+      "other_cells_unchanged": true,
+      "total_n_30d_delta": 1,
+      "expected": {
+       "35.5_-118.0": {
+        "n_1d": 1
+       }
+      }
+     }
+    }
+   }
+  },
+  "/seismic unchanged (504 files, sizes, times and checksums)": {
+   "ok": true,
+   "detail": {
+    "files_before": 504,
+    "files_after": 504
+   }
+  },
+  "no topic seis.* (none existed, none written)": {
+   "ok": true,
+   "detail": [
+    [
+     "seis",
+     "topics:",
+     "0"
+    ],
+    [
+     "seis",
+     "topics:",
+     "0"
+    ]
+   ]
+  },
+  "n_30d (and n_7d, n_1d, n_m3_30d) of three cells at 2019-07-04T00:00Z from a Hive query on the course CSV equal 3 / 0 / 19 and the core": {
+   "ok": true,
+   "detail": {
+    "hive": {
+     "35.5_-118.0": [
+      3,
+      1,
+      0,
+      0
+     ],
+     "33.5_-118.5": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "34.0_-117.5": [
+      19,
+      3,
+      1,
+      0
+     ]
+    },
+    "core": {
+     "33.5_-118.5": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "34.0_-117.5": [
+      19,
+      3,
+      1,
+      0
+     ],
+     "35.5_-118.0": [
+      3,
+      1,
+      0,
+      0
+     ]
+    },
+    "csv_rows": "797911"
+   }
+  },
+  "Hive reads the live predictions: 7,840 non-warm-up and 16,800 warm-up rows, one per (cell, slot)": {
+   "ok": true,
+   "detail": {
+    "('p5b-live-b', 'forecast_m3_7d', 'p5b-probe', 'false')": [
+     7840,
+     7840
+    ],
+    "('p5b-live-b', 'forecast_m3_7d', 'p5b-probe', 'true')": [
+     16800,
+     16800
+    ]
+   }
+  },
+  "project peak <= 6.0 GiB (Spark stage and Hive stage)": {
+   "ok": true,
+   "detail": {
+    "main": {
+     "samples": 162,
+     "project_peak_gib": 2.97,
+     "at": "2026-12-11T20:48:58",
+     "daemon_peak_gib": 2.97,
+     "containers_at_the_project_peak_mib": {
+      "seismic-datanode-1": 357,
+      "seismic-kafka-1": 668,
+      "seismic-namenode-1": 497,
+      "seismic-p5b-live-b": 1519
+     },
+     "peak_per_container_mib": {
+      "admiring_hamilton": 23,
+      "reverent_lewin": 21,
+      "seismic-datanode-1": 386,
+      "seismic-hdfsclient": 179,
+      "seismic-kafka-1": 684,
+      "seismic-namenode-1": 499,
+      "seismic-p5b-bounded-b": 1431,
+      "seismic-p5b-fx-base-b": 747,
+      "seismic-p5b-fx-dup-b": 782,
+      "seismic-p5b-fx-m29-b": 827,
+      "seismic-p5b-fx-moves-b": 743,
+      "seismic-p5b-live-b": 1519,
+      "vibrant_chaum": 378
+     }
+    },
+    "hive": {
+     "samples": 16,
+     "project_peak_gib": 3.51,
+     "at": "2026-12-11T21:00:26",
+     "daemon_peak_gib": 3.51,
+     "containers_at_the_project_peak_mib": {
+      "seismic-datanode-1": 533,
+      "seismic-hiveclient": 180,
+      "seismic-hiveserver2-1": 1156,
+      "seismic-kafka-1": 666,
+      "seismic-metastore-1": 572,
+      "seismic-namenode-1": 488
+     },
+     "peak_per_container_mib": {
+      "seismic-datanode-1": 533,
+      "seismic-hdfsclient": 121,
+      "seismic-hiveclient": 186,
+      "seismic-hiveserver2-1": 1232,
+      "seismic-kafka-1": 666,
+      "seismic-metastore-1": 573,
+      "seismic-namenode-1": 489
+     }
+    }
+   }
+  },
+  "HiveServer2 peak <= 1450 MiB (five samples a second)": {
+   "ok": true,
+   "detail": {
+    "samples": 328,
+    "seconds": 67,
+    "peak_usage_mib": 1238,
+    "peak_memory_current_mib": 1373,
+    "cgroup_memory_peak_mib": 1375,
+    "limit_mib": 1536,
+    "at_end_mib": {
+     "anon": 1192,
+     "file": 78,
+     "inactive_file": 55,
+     "kernel": 10
+    },
+    "memory.events": {
+     "low": 0,
+     "high": 0,
+     "max": 0,
+     "oom": 0,
+     "oom_kill": 0,
+     "oom_group_kill": 0
+    }
+   }
+  },
+  "NameNode peak < 700 MiB (five samples a second, from inside)": {
+   "ok": true,
+   "detail": {
+    "main": {
+     "samples": 3278,
+     "seconds": 671,
+     "peak_usage_mib": 503,
+     "peak_memory_current_mib": 679
+    },
+    "hive": {
+     "samples": 335,
+     "seconds": 69,
+     "peak_usage_mib": 489,
+     "peak_memory_current_mib": 575
+    }
+   }
+  },
+  "no OOM kill (docker events and container state, both stages)": {
+   "ok": true,
+   "detail": [
+    [
+     "oom events: 0",
+     "seismic-namenode-1 running=true oom_killed=false restarts=0",
+     "seismic-kafka-1 running=true oom_killed=false restarts=0",
+     "seismic-datanode-1 running=true oom_killed=false restarts=0"
+    ],
+    [
+     "oom events: 0",
+     "seismic-namenode-1 running=true oom_killed=false restarts=0",
+     "seismic-kafka-1 running=true oom_killed=false restarts=0",
+     "seismic-datanode-1 running=true oom_killed=false restarts=0"
+    ]
+   ]
+  }
+ }
+}

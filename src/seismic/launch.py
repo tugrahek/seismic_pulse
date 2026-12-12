@@ -163,13 +163,15 @@ def run_streaming_job(job: str, args, build_df, sink_format_for_mode, table_dir:
 
 
 def run_table_job(job: str, args, build_df, split, *, tables: list, checkpoint_root: str, output_root: str,
-                  staging_root: str, spark_conf: dict, reorder_lateness_ms: int, publish_extra=None):
+                  staging_root: str, spark_conf: dict, reorder_lateness_ms: int, publish_extra=None, versions: dict = None):
     """Like run_streaming_job, for a query whose output feeds several tables through foreachBatch and sinks.TableWriter.
 
     build_df(spark, cfg, run_id) -> streaming DataFrame; split(batch_df, cfg, run_id, fmt) -> [(table, DataFrame,
     partition columns, avro schema or None)]. Live runs write Avro under <output_root>/live/, bounded runs Parquet under
     <output_root>/bounded/. Side tables named side/<table> are Avro under <output_root>/side/ in both modes. Resume a run
     by passing the same --run-id.
+
+    versions, if given, is {"feature_version": ..., "model_versions": ...} for the run's provenance row (default "none").
 
     publish_extra(batch_df, batch_id), if given, runs after a batch's table files are in place and before the batch is
     committed, so it is at-least-once.
@@ -234,7 +236,7 @@ def run_table_job(job: str, args, build_df, split, *, tables: list, checkpoint_r
         row = runs.experiment_run_frame(
             spark, cfg, run_id=run_id, run_kind=args.mode, code_commit=os.environ.get("CODE_COMMIT", "unknown"),
             offsets=offsets, replay=runs.read_replay_info(args.replay_log), start_time=start, end_time=runs.utcnow(),
-            reorder_lateness_ms=reorder_lateness_ms)
+            reorder_lateness_ms=reorder_lateness_ms, **(versions or {}))
         writer.fail_after_publishes = 0
         # one file per process segment of a run, always in Parquet. The contract table experiment_runs gets one row per
         # run from the finalize step (jobs/finalize_run.py), which merges the segments of all jobs of the run.

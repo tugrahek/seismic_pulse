@@ -1,0 +1,11 @@
+{
+  "model_name": "forecast_m3_7d",
+  "model_version": "p5b-probe",
+  "type": "logistic",
+  "feature_version": "f1",
+  "features": ["n_1d", "n_7d", "n_30d", "n_m3_30d", "max_mag_7d", "hours_since_m3", "rate_ratio_7d", "fault_km"],
+  "coefficients": [0.30, 0.20, 0.10, 0.50, 0.10, -0.15, 0.05, 0.01],
+  "intercept": -4.0,
+  "transforms": ["log1p", "log1p", "log1p", "log1p", "identity", "log1p", "log1p", "identity"],
+  "note": "A hand-set model for the plumbing tests of Phase 5b (jobs, tables, reconcile). Not trained, not for any result."
+}

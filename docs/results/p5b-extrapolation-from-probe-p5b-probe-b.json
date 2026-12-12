@@ -1,0 +1,70 @@
+{
+ "run_id": "p5b-probe-b",
+ "probe": {
+  "batches": [
+   {
+    "batch": 0,
+    "messages": 10000,
+    "cell_slots": 21980,
+    "days": 39.25,
+    "ms": 37347
+   },
+   {
+    "batch": 1,
+    "messages": 10000,
+    "cell_slots": 46060,
+    "days": 82.25,
+    "ms": 97819
+   },
+   {
+    "batch": 2,
+    "messages": 10000,
+    "cell_slots": 51100,
+    "days": 91.25,
+    "ms": 66949
+   },
+   {
+    "batch": 3,
+    "messages": 10000,
+    "cell_slots": 57540,
+    "days": 102.75,
+    "ms": 63108
+   },
+   {
+    "batch": 4,
+    "messages": 1632,
+    "cell_slots": 10920,
+    "days": 19.5,
+    "ms": 13981
+   }
+  ],
+  "batches_without_forecasts": [],
+  "seconds_per_message_when_nothing_is_written": 0.0,
+  "job_seconds": 293.065293,
+  "seconds_inside_batches": 279.204,
+  "days_written": 335.0,
+  "fixed_seconds": 13.86129299999999,
+  "max_offsets_per_trigger": 10000
+ },
+ "seconds_per_day_written": {
+  "pooled": 0.833444776119403,
+  "worst_batch": 1.1892887537993921
+ },
+ "message_seconds_assumed": 36.4,
+ "backtest_2018_2019": {
+  "days": 730,
+  "seconds_pooled": 658.6759795671643,
+  "seconds_worst": 918.4420832735562
+ },
+ "training_set_2001_2018": {
+  "days": 6574,
+  "seconds_pooled_four_tables": 5529.327251208955,
+  "seconds_worst_four_tables": 7868.645560477204,
+  "seconds_pooled_two_tables": 2789.794272104478,
+  "seconds_worst_two_tables": 3959.453426738602
+ },
+ "limit_seconds": 7200,
+ "over_the_limit_at_the_worst_rate": [
+  "training, four tables, worst rate"
+ ]
+}

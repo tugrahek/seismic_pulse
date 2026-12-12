@@ -21,23 +21,28 @@ latest version of each event that is known at that point and count by origin tim
 
 The event map. event_id -> latest version [version, origin_ms, cell, magnitude]. A higher version replaces the entry, in
 another cell if the position moved, so every earthquake counts once; an equal or lower version (a repeated publication) is
-ignored. Events below min_magnitude are not stored, but one that was stored and is revised below stays, so it stops counting.
+ignored. Events below both magnitude thresholds are not stored, but one that was stored and is revised below stays, so it stops
+counting. Events below count_min_magnitude only matter for max_mag_7d and are dropped 8 days after their origin.
 
 Settle rules (what keeps the state small and never changes a result):
   - The course says the final version arrives at most 7 days after the origin (measured on the feed: 168.0 h). So an event whose
     origin is 30 days behind a tick can no longer enter n_30d and cannot be revised: it is folded into per-cell counters
-    (events of M >= min_magnitude, events of M >= 3, origin of the last M >= 3) and dropped from the map.
+    (events of M >= count_min_magnitude, events of M >= 3, origin of the last M >= 3) and dropped from the map.
   - A publication whose origin is already behind that horizon cannot occur on this feed; it is ignored and counted in
     late_ignored, so a broken feed shows up instead of silently changing counts.
   - Labels need events up to 14 days old and a re-evaluation up to 30 days, both inside the 30 days that the map keeps.
 
-Features at tick t for a cell (events of M >= min_magnitude, origin in the window (t - w, t]):
-  n_1d, n_7d, n_30d; n_m3_30d (M >= 3 in 30 days); max_mag_7d (0.0 without an event); hours_since_m3 (capped at 8,760, also when
-  there never was one); rate_ratio_7d = n_7d / weekly average; fault_km (static, regions.geojson).
+Features at tick t for a cell (origin in the window (t - w, t]):
+  n_1d, n_7d, n_30d: events of M >= count_min_magnitude (1.5, course section UC3, feature table: "Events of M >= 1.5 in the last
+  1, 7, 30 days"); n_m3_30d: M >= 3 in 30 days; max_mag_7d: the largest magnitude of events of M >= max_mag_min_magnitude in 7 days
+  (0.0 without one; the course says only "largest magnitude in 7 days", so the course-literal value is 0.0 = every event; a
+  value of 1.5 restricts it to the counted events); hours_since_m3: capped at 8,760, also when there never was one;
+  rate_ratio_7d = n_7d / weekly average (0.0 when that average is 0); fault_km: static, regions.geojson.
 Long-term rates are expanding averages over everything known at t, counted from the first message of the feed:
   weekly average = (events + pseudo_count) / weeks,  daily M>=3 rate = (events + pseudo_count) / days,  base rate 1 - exp(-7 * rate)
-  with at least one week and one day of history. The pseudo count (0.5) keeps a cell without events from getting a zero rate. Run
-  the core over the whole feed from 2000-01-01: a shorter feed shortens the history these averages see.
+  with at least one week and one day of history. The course gives no smoothing, so pseudo_count is 0.0 (a cell without events has
+  rate 0); a positive value keeps such a cell away from a zero rate. Run the core over the whole feed from 2000-01-01: a shorter
+  feed shortens the history these averages see.
 
 Labels. label(cell, t) = 1 if the cell holds an M >= 3 event with origin in (t, t + 7 days], decided at the first tick at or after
 t + 14 days from the map at that tick (every version of such an event is available by then); it equals the course scorer's rule on the
@@ -46,6 +51,7 @@ before warmup_until_ms are tagged is_warmup, forecasts stop at emit_until_ms whi
 import json
 import math
 from dataclasses import dataclass
+from datetime import datetime
 
 from . import mlplatform
 
@@ -56,6 +62,7 @@ WEEK = 7 * DAY
 HORIZON_MS = 7 * DAY          # forecast window
 LABEL_CUTOFF_MS = 14 * DAY    # horizon plus the days in which revisions can still arrive
 WINDOW_MS = 30 * DAY          # longest feature window; also how long events and decided slots are kept
+SETTLE_SMALL_MS = 8 * DAY     # an event below count_min_magnitude no longer matters (7-day max_mag window, final within 7 days)
 CAP_HOURS = 8760.0
 M3 = 3.0
 FEATURES = ("n_1d", "n_7d", "n_30d", "n_m3_30d", "max_mag_7d", "hours_since_m3", "rate_ratio_7d", "fault_km")
@@ -90,8 +97,9 @@ class Params:
     emit_until_ms: int = END_OF_TIME   # forecasts for slots at or after this are not issued
     models: tuple = ()                 # model dicts (mlplatform); empty = features only (training-set runs)
     feature_version: str = "f1"
-    min_magnitude: float = 1.5
-    pseudo_count: float = 0.5
+    count_min_magnitude: float = 1.5      # events counted in n_1d, n_7d, n_30d, the long-term weekly average
+    max_mag_min_magnitude: float = 0.0    # events considered for max_mag_7d
+    pseudo_count: float = 0.0             # smoothing of the long-term rates
 
     def __post_init__(self):
         for m in self.models:
@@ -101,6 +109,21 @@ class Params:
                 raise ValueError(f"model {m['model_name']}/{m['model_version']} uses unknown features {missing}")
             if m["feature_version"] != self.feature_version:
                 raise ValueError(f"model {m['model_version']} wants feature_version {m['feature_version']}")
+
+    @property
+    def store_min_magnitude(self) -> float:
+        return min(self.count_min_magnitude, self.max_mag_min_magnitude)
+
+    @classmethod
+    def from_config(cls, raw: dict, window: str, models: tuple = (), cells: tuple = None, overrides: dict = None) -> "Params":
+        """Params of a window (conf/uc3.<rule_version>.json: "uc3": {"windows": {name: {emit_from, warmup_until, emit_until}},
+        ...}). `overrides` replaces keys of the "uc3" block (tests; the 5a values were max_mag_min_magnitude 1.5, pseudo_count 0.5)."""
+        u = {**raw["uc3"], **(overrides or {})}
+        w = u["windows"][window]
+        when = lambda text: END_OF_TIME if text is None else int(datetime.fromisoformat(text.replace("Z", "+00:00")).timestamp() * 1000)
+        return cls(cells if cells is not None else load_cells(u["regions_geojson"]), when(w["emit_from"]), when(w["warmup_until"]),
+                   when(w.get("emit_until")), tuple(models), raw["feature_version"], float(u["count_min_magnitude"]),
+                   float(u["max_mag_min_magnitude"]), float(u["pseudo_count"]))
 
 
 class Uc3:
@@ -112,7 +135,7 @@ class Uc3:
         self.last_tick = None
         self.late_ignored = 0
         self.recent = {}                  # event_id -> [version, origin_ms, cell index or -1, magnitude]
-        self.folded15 = [0] * n           # settled events of M >= min_magnitude
+        self.folded15 = [0] * n           # settled events of M >= count_min_magnitude
         self.folded3 = [0] * n            # settled events of M >= 3
         self.last_m3 = [None] * n         # origin of the newest settled M >= 3
         self.slots = {}                   # slot_ms -> {"rows": [[baseline, [predictions]]...], "labels": None | [..], "lv": [..]}
@@ -158,7 +181,7 @@ class Uc3:
             return []
         cur = self.recent.get(eid)
         if cur is None:
-            if mag < self.p.min_magnitude:
+            if mag < self.p.store_min_magnitude:
                 return []
             old = None
         elif version <= cur[0]:
@@ -185,11 +208,11 @@ class Uc3:
 
     # ------------------------------------------------------------------ settle
     def _fold(self, t: int):
-        horizon = t - WINDOW_MS
-        old = [eid for eid, e in self.recent.items() if e[1] <= horizon]
+        horizon, small = t - WINDOW_MS, t - SETTLE_SMALL_MS
+        old = [eid for eid, e in self.recent.items() if e[1] <= horizon or (e[3] < self.p.count_min_magnitude and e[1] <= small)]
         for eid in old:
             _, origin, c, mag = self.recent.pop(eid)
-            if c < 0 or mag < self.p.min_magnitude:
+            if c < 0 or mag < self.p.count_min_magnitude:
                 continue
             self.folded15[c] += 1
             if mag >= M3:
@@ -203,16 +226,18 @@ class Uc3:
         n1, n7, n30, n3, mx = [0] * n, [0] * n, [0] * n, [0] * n, [0.0] * n
         tot15, tot3, last = list(self.folded15), list(self.folded3), list(self.last_m3)
         for _, origin, c, mag in self.recent.values():
-            if c < 0 or mag < p.min_magnitude or origin > t:
+            if c < 0 or origin > t:
+                continue
+            age = t - origin
+            if age < 7 * DAY and mag >= p.max_mag_min_magnitude and mag > mx[c]:
+                mx[c] = mag
+            if mag < p.count_min_magnitude:
                 continue
             tot15[c] += 1
-            age = t - origin
             if age < DAY:
                 n1[c] += 1
             if age < 7 * DAY:
                 n7[c] += 1
-                if mag > mx[c]:
-                    mx[c] = mag
             if age < WINDOW_MS:
                 n30[c] += 1
             if mag >= M3:
@@ -230,7 +255,7 @@ class Uc3:
             features = {"n_1d": float(n1[i]), "n_7d": float(n7[i]), "n_30d": float(n30[i]), "n_m3_30d": float(n3[i]),
                         "max_mag_7d": mx[i],
                         "hours_since_m3": CAP_HOURS if last[i] is None else min((t - last[i]) / HOUR, CAP_HOURS),
-                        "rate_ratio_7d": n7[i] / weekly, "fault_km": fault_km}
+                        "rate_ratio_7d": n7[i] / weekly if weekly > 0 else 0.0, "fault_km": fault_km}
             baseline = 1.0 - math.exp(-7.0 * ((tot3[i] + p.pseudo_count) / days))
             predictions = [mlplatform.score(model, features) for model in p.models]
             out.append({"record_type": "profile", "entity_id": cell, "event_ms": t, "is_warmup": warm, "features": features,

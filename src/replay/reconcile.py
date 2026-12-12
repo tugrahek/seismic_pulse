@@ -10,6 +10,10 @@ Compared, and by which key:
                   rank), with its first trigger time and stations from candidates_avro, and whether candidates_avro holds
                   the row of that step
   matches         catalog_event_id: the candidate that holds the event at the end, and with which version
+With --uc3 the runs are UC3 runs (a different set of tables, nothing of UC1 and UC2 is read):
+  slot_features   entity_id, event_ms: the eight features, the base rate and is_warmup of a cell at a slot (from predictions_avro,
+                  where every row carries its features; the rows of several model versions must agree)
+  forecasts       model_name, model_version, entity_id, event_ms: prediction, baseline, is_warmup
 Only rows of the two given run ids are read. Not compared: run_id, wall-clock columns (*_wall_ms) and derived timestamp
 columns (*_ts). Of a candidate only the final state counts, not the way there.
 
@@ -35,6 +39,7 @@ from scorer import STATE_RANK  # noqa: E402
 TABLES = ("triggers_avro", "station_health_avro", "candidates_avro", "candidate_transitions_avro")
 KEYS = {"triggers": ("trigger_id",), "station_health": ("seed_id", "minute_event_ms"), "candidates": ("candidate_id",),
         "matches": ("catalog_event_id",)}
+UC3_KEYS = {"slot_features": ("entity_id", "event_ms"), "forecasts": ("model_name", "model_version", "entity_id", "event_ms")}
 EXAMPLES = 5
 
 
@@ -120,6 +125,24 @@ def sides(tables: dict, run_id: str) -> dict:
             "candidates": candidates, "matches": matches(candidates)}
 
 
+def feature_map(value) -> dict:
+    """A features column as a dict: Avro gives a dict, Parquet a list of (key, value) pairs."""
+    return dict(value) if not isinstance(value, dict) else value
+
+
+def uc3_sides(rows: list, run_id: str) -> dict:
+    mine = [r for r in rows if r.get("run_id") == run_id]
+    if not mine:
+        raise NothingToCompare(f"run id {run_id} has no rows in predictions_avro")
+    slot = Side()
+    for key, group in grouped([{**r, "record": {"features": feature_map(r["features"]), "baseline": r["baseline"],
+                                                "is_warmup": r["is_warmup"]}} for r in mine], UC3_KEYS["slot_features"]).items():
+        slot.add(key, list({content(g["record"]): g["record"] for g in group}.values()))   # model versions share the features
+    forecasts = keyed([{k: r[k] for k in ("model_name", "model_version", "entity_id", "event_ms", "prediction", "baseline", "is_warmup")}
+                       for r in mine], UC3_KEYS["forecasts"])
+    return {"slot_features": slot, "forecasts": forecasts}
+
+
 def compare(live: Side, bounded: Side) -> dict:
     only_live, only_bounded = sorted(live.keys - bounded.keys), sorted(bounded.keys - live.keys)
     differs, by_column = [], Counter()
@@ -145,12 +168,16 @@ def total(table: dict) -> int:
             + table["duplicate"]["live"] + table["duplicate"]["bounded"])
 
 
-def reconcile(export: str, live_run: str, bounded_run: str) -> dict:
+def reconcile(export: str, live_run: str, bounded_run: str, uc3: bool = False) -> dict:
     if live_run == bounded_run:
         raise NothingToCompare(f"both run ids are {live_run}")
-    tables = {t: load(export, t) for t in TABLES}
-    live, bounded = sides(tables, live_run), sides(tables, bounded_run)
-    result = {name: {"key": list(KEYS[name]), **compare(live[name], bounded[name])} for name in KEYS}
+    if uc3:
+        rows = load(export, "predictions_avro")
+        live, bounded, keys = uc3_sides(rows, live_run), uc3_sides(rows, bounded_run), UC3_KEYS
+    else:
+        tables = {t: load(export, t) for t in TABLES}
+        live, bounded, keys = sides(tables, live_run), sides(tables, bounded_run), KEYS
+    result = {name: {"key": list(keys[name]), **compare(live[name], bounded[name])} for name in keys}
     differences = sum(map(total, result.values()))
     return {"live_run_id": live_run, "bounded_run_id": bounded_run, "export": export.replace("\\", "/"),
             "not_compared": ["run_id", "*_wall_ms", "*_ts"], "tables": result, "differences": differences,
@@ -175,6 +202,7 @@ def main(argv=None) -> int:
     ap.add_argument("--export", required=True)
     ap.add_argument("--live-run-id", required=True)
     ap.add_argument("--bounded-run-id", required=True)
+    ap.add_argument("--uc3", action="store_true", help="the runs are UC3 runs: compare slot features and forecasts")
     ap.add_argument("--out", help="write the JSON report here (a new file outside the export) instead of stdout")
     a = ap.parse_args(argv)
     if a.out:
@@ -183,7 +211,7 @@ def main(argv=None) -> int:
         if os.path.abspath(a.out).startswith(os.path.abspath(a.export) + os.sep):
             ap.error("--out lies inside the export")
     try:
-        report = reconcile(a.export, a.live_run_id, a.bounded_run_id)
+        report = reconcile(a.export, a.live_run_id, a.bounded_run_id, a.uc3)
     except NothingToCompare as error:
         print(f"nothing compared: {error}", file=sys.stderr)
         return 2

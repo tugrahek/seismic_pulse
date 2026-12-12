@@ -1,0 +1,118 @@
+{
+ "run_id": "p5b-bounded-b",
+ "probe": {
+  "batches": [
+   {
+    "batch": 6,
+    "messages": 100000,
+    "cell_slots": 9100,
+    "days": 16.25,
+    "ms": 6572
+   },
+   {
+    "batch": 7,
+    "messages": 100000,
+    "cell_slots": 15540,
+    "days": 27.75,
+    "ms": 13397
+   }
+  ],
+  "batches_without_forecasts": [
+   {
+    "batch": 0,
+    "messages": 100000,
+    "cell_slots": 0,
+    "days": 0.0,
+    "ms": 10200
+   },
+   {
+    "batch": 1,
+    "messages": 100000,
+    "cell_slots": 0,
+    "days": 0.0,
+    "ms": 2604
+   },
+   {
+    "batch": 2,
+    "messages": 100000,
+    "cell_slots": 0,
+    "days": 0.0,
+    "ms": 2545
+   },
+   {
+    "batch": 3,
+    "messages": 100000,
+    "cell_slots": 0,
+    "days": 0.0,
+    "ms": 2370
+   },
+   {
+    "batch": 4,
+    "messages": 100000,
+    "cell_slots": 0,
+    "days": 0.0,
+    "ms": 2425
+   },
+   {
+    "batch": 5,
+    "messages": 100000,
+    "cell_slots": 0,
+    "days": 0.0,
+    "ms": 2321
+   },
+   {
+    "batch": 8,
+    "messages": 100000,
+    "cell_slots": 0,
+    "days": 0.0,
+    "ms": 2370
+   },
+   {
+    "batch": 9,
+    "messages": 100000,
+    "cell_slots": 0,
+    "days": 0.0,
+    "ms": 1439
+   },
+   {
+    "batch": 10,
+    "messages": 100000,
+    "cell_slots": 0,
+    "days": 0.0,
+    "ms": 2237
+   },
+   {
+    "batch": 11,
+    "messages": 21910,
+    "cell_slots": 0,
+    "days": 0.0,
+    "ms": 1421
+   }
+  ],
+  "seconds_per_message_when_nothing_is_written": 3.246737750973522e-05,
+  "job_seconds": 60.0,
+  "seconds_inside_batches": 19.969,
+  "days_written": 44.0,
+  "fixed_seconds": 10.099,
+  "max_offsets_per_trigger": 100000
+ },
+ "seconds_per_day_written": {
+  "pooled": 0.45384090909090913,
+  "worst_batch": 0.48277477477477476
+ },
+ "message_seconds_assumed": 36.42547550194704,
+ "backtest_2018_2019": {
+  "days": 730,
+  "seconds_pooled": 377.8283391383107,
+  "seconds_worst": 398.9500610875326
+ },
+ "training_set_2001_2018": {
+  "days": 6574,
+  "seconds_pooled_four_tables": 3030.074611865584,
+  "seconds_worst_four_tables": 3220.2858448713164,
+  "seconds_pooled_two_tables": 1538.2995436837655,
+  "seconds_worst_two_tables": 1633.4051601866317
+ },
+ "limit_seconds": 7200,
+ "over_the_limit_at_the_worst_rate": []
+}

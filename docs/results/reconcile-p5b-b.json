@@ -1,0 +1,74 @@
+{
+ "live_run_id": "p5b-live-b",
+ "bounded_run_id": "p5b-bounded-b",
+ "export": "out/export/p5b-b",
+ "not_compared": [
+  "run_id",
+  "*_wall_ms",
+  "*_ts"
+ ],
+ "tables": {
+  "slot_features": {
+   "key": [
+    "entity_id",
+    "event_ms"
+   ],
+   "live": 24640,
+   "bounded": 24640,
+   "only_live": {
+    "count": 0,
+    "examples": []
+   },
+   "only_bounded": {
+    "count": 0,
+    "examples": []
+   },
+   "value_differs": {
+    "count": 0,
+    "by_column": {},
+    "examples": []
+   },
+   "duplicate": {
+    "live": 0,
+    "bounded": 0,
+    "examples": {
+     "live": [],
+     "bounded": []
+    }
+   }
+  },
+  "forecasts": {
+   "key": [
+    "model_name",
+    "model_version",
+    "entity_id",
+    "event_ms"
+   ],
+   "live": 24640,
+   "bounded": 24640,
+   "only_live": {
+    "count": 0,
+    "examples": []
+   },
+   "only_bounded": {
+    "count": 0,
+    "examples": []
+   },
+   "value_differs": {
+    "count": 0,
+    "by_column": {},
+    "examples": []
+   },
+   "duplicate": {
+    "live": 0,
+    "bounded": 0,
+    "examples": {
+     "live": [],
+     "bounded": []
+    }
+   }
+  }
+ },
+ "differences": 0,
+ "equal": true
+}

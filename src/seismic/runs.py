@@ -75,8 +75,8 @@ def source_offsets(query) -> str:
 
 
 def experiment_run_frame(spark, cfg, *, run_id, run_kind, code_commit, offsets, replay, start_time, end_time,
-                         reorder_lateness_ms=None):
-    row = (run_id, cfg.track, run_kind, cfg.assets_version, code_commit, cfg.rule_version, "none", "none", offsets,
+                         reorder_lateness_ms=None, feature_version="none", model_versions="none"):
+    row = (run_id, cfg.track, run_kind, cfg.assets_version, code_commit, cfg.rule_version, feature_version, model_versions, offsets,
            replay.get("replay_speed"), replay.get("replay_offset_ms"), reorder_lateness_ms, start_time, end_time)
     return spark.createDataFrame([row], EXPERIMENT_RUNS_SCHEMA)
 

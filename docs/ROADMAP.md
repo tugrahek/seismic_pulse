@@ -38,7 +38,7 @@ the course scorer against the official catalog and phase picks.
 | 2 | UC1 station triggers | Done |
 | 3 | UC2 candidates and catalog matching | Done |
 | 4 | Batch and serving layer in Hive | Done (`predictions_avro` and `region_profiles_pq` empty until Phases 5 and 6) |
-| 5 | UC3 7-day forecasts (`forecast_m3_7d`) | In progress (5a done) |
+| 5 | UC3 7-day forecasts (`forecast_m3_7d`) | In progress (5a, 5b done) |
 | 6 | UC4 early magnitude (`eew_magnitude`) | Not started |
 | 7 | Scorer integration and evaluation | Not started |
 | 8 | Demo hardening | Not started |
@@ -538,7 +538,7 @@ Grading weights (§8.3): UC1 15, UC2 15, UC3 15, UC4 10, Kappa 15, Robustness 20
 
 ### Phase 5: UC3 7-day forecasts
 
-- **Status:** In progress. Plan approved 2026-12-11 (conditional go); 5a done.
+- **Status:** In progress. Plan approved 2026-12-11 (conditional go); 5a and 5b done.
 - **Steps:**
   - 5a: the UC3 core (`src/seismic/uc3.py`), the shared model format (`src/seismic/mlplatform.py`), the history producer
     (`src/replay/catalog_history.py`), offline checks on the real feed. No cluster.
@@ -558,15 +558,55 @@ Grading weights (§8.3): UC1 15, UC2 15, UC3 15, UC4 10, Kappa 15, Robustness 20
   - Justified exception to "no separate batch pipeline for stateful logic": training is a bounded Spark MLlib job (course 4.5), but
     its features come from the same function as the streaming job, `uc3.Uc3`, fed with the same topic; there is no second
     implementation of a feature. Only the model fit and the join of training rows with labels are batch code.
+- **5b results** (tag `b`; run ids `p5b-probe-b`, `p5b-live-b`, `p5b-bounded-b`, `p5b-fx-{base,m29,moves,dup}-b`; topics
+  `p5.rt-b.catalog`, `p5.catalog-b.feed`, `p5.fix-b.*`; output under `/spike/phase5`; evidence `docs/results/p5b-*-b.json`,
+  `reconcile-p5b-b.json`, `p5b-uc3-core-check-both-parameter-sets.json` (offline, no run id), `out/logs/p5b_b_*`; 22 of 22 checks):
+  - Course text behind the features (course PDF p. 9, UC3 feature table; nothing in the course package defines them): `n_1d`, `n_7d`,
+    `n_30d` are "Events of M >= 1.5"; `max_mag_7d` is only "largest magnitude in 7 days", with no threshold; the long-term averages
+    and the base rate are "the cell's long-term weekly average" and "long-term daily rate of M >= 3", without any smoothing. So the 5a
+    choices "max_mag_7d over M >= 1.5" and "pseudo count 0.5" had no basis. Now `conf/uc3.v1.json`: `count_min_magnitude` 1.5,
+    `max_mag_min_magnitude` 0.0 (every event), `pseudo_count` 0.0, with a defined 0.0 for a ratio whose average is 0. On real slots the
+    course-literal reading changes `max_mag_7d` in 8.4 % of the cell-slots and leaves 26 % of them with a zero base rate (cells that never
+    had an M >= 3 yet): the base rate is then 0, a weaker baseline than a smoothed one. The 5a values still run (config overrides) and the
+    5a oracle checks pass with them: `scripts/check_uc3_core.py` runs both value sets on the real feed (features of 201 slots x 140
+    cells, relative difference 0.0; 408,800 labels, 0 mismatches).
+  - Job `src/jobs/uc3_forecast.py` (core in one-key `transformWithStateInPandas`, time from the messages): live (processing time, Avro)
+    and bounded (AvailableNow, Parquet) over the window live14 (2019-06-04 to 07-18; warm-up before 07-04). Tables: `predictions_avro`
+    (`model_name=forecast_m3_7d/model_version=<v>/dt=`; live Avro with exactly the contract schema; bounded Parquet with the TIMESTAMP twins
+    `event_ts`, `emitted_wall_ts`), `region_profiles_pq` (bounded only), `side/uc3_labels`, `side/uc3_evaluation`. The model of these runs is
+    a hand-set plumbing probe (`conf/models/forecast_m3_7d.p5b-probe.json`), not trained.
+  - Topic `p5.catalog-b.feed`: history producer (2000-01-01 to 2019-06-04, no heartbeats) then the unchanged reference producer; 1,121,910
+    messages, equal to the dry runs of both producers (fingerprint check).
+  - Live 119 s, bounded 60 s (whole feed, 24,640 cell-slots written). Reconcile (extended with `--uc3`: slot features and forecasts) live
+    against bounded: 0 differences. Live: 7,840 non-warm-up rows (56 slots x 140 cells) and 16,800 warm-up rows; one row per (cell, slot,
+    model version, run). Features, tags, labels equal the core's output for the same slots exactly; predictions and base rates to 1e-12
+    (200 of 24,640 rows differ in the last bit, 2.2e-16: the core in the check runs on Windows, the job in Linux, whose `exp` can differ by
+    one bit; live and bounded, both in the container, are bit-identical). Bounded `region_profiles_pq` equals the profiles of the core.
+  - Revision fixtures through Kafka and Spark (four feeds, four bounded runs, deltas against the feed without the fixture events): M2.9 ->
+    M3.1 (`n_m3_30d` +0 at 12:00, +1 at 18:00, `n_1d` +1), the event moving between 35.0_-118.0 and 35.5_-118.0 (+1 in one cell, 0 in the
+    other, one earthquake counted once), the repeated publication (`n_1d` +1): as the course fixtures state, all other cells unchanged.
+  - Hive on the course CSV (external table in `/spike`, client container, UTC session): `n_30d` at 2019-07-04T00:00Z is 3 in cell 35.5_-118.0,
+    0 in 33.5_-118.5, 19 in 34.0_-117.5 (and `n_7d` 1/0/3, `n_1d` 0/0/1, `n_m3_30d` 0), equal to the core. The live predictions through a
+    scratch Hive table: 7,840 + 16,800 rows, 24,640 distinct (cell, slot).
+  - Run time (extrapolation, `scripts/p5b_extrapolate.py`): probe `p5b-probe-b` (the year 2000, 41,632 messages, 1,460 slots) 293 s. The time
+    is spent on the JVM side (offline, the core and the frame conversion take 6 s per 735 k records), roughly per day written (four tables of
+    day partitions, about 0.45 to 1.2 s per day). Backtest 2018-2019 (730 days, the feed read once): 6 to 15 min. Training-set run 2001-2018
+    (6,574 days, profile and label only): 26 to 54 min at the rates of the bounded live14 run, 46 min at the probe's pooled rate for two tables;
+    the pessimistic bound (the probe's slowest batch, four tables) is 2.2 h, above two hours.
+    None of the runs took over two hours in 5b; for 5c the training rows go into month partitions, which removes most of the files.
+  - Memory: Spark stage 2.97 GiB (UC3 live 1,519 MiB, bounded 1,431 MiB of 2 GiB; the fixture runs 750-830 MiB), Hive stage 3.51 GiB,
+    HiveServer2 1,238 MiB (cgroup peak 1,375 of 1,536 MiB), NameNode 503 MiB at most (five samples a second), no OOM kill, no other container
+    on the daemon. UC1 + UC2 + UC3 at once would be about 6.0 GiB: UC3 runs in its own window in Phase 8.
+  - `/seismic` unchanged (504 files, checksums); no topic `seis.*`.
 - **5a results** (evidence `docs/results/p5a-uc3-core-check.json`, an offline check with no run id; 20 + 12 + 10 new tests):
   - Core: latest-version map (a higher version replaces the entry, also in another cell; an equal or lower version is ignored;
     events below M 1.5 are not stored), features at every slot tick for all 140 cells, expanding weekly and daily rates with a
     pseudo count of 0.5, base rate `1 - exp(-7 * daily M>=3 rate)`, labels decided at `t + 14 days` (never 0 before, again with
     `label_version + 1` if a late revision changes one), delayed-label join into `evaluation` records. Events fold into per-cell
     counters 30 days after their origin (the final version arrives within 7 days); the state at the end of the feed is 118 kB.
-  - Interpretations of the course text: `max_mag_7d` and all counts use events of M >= 1.5 (0.0 without one); the long-term averages
-    count from the first message of the feed (so every run must start from 2000-01-01); a pseudo count keeps a cell without events
-    from getting a zero rate.
+  - Interpretations of the course text in 5a: `max_mag_7d` over events of M >= 1.5 and a pseudo count of 0.5; both were changed to the
+    course-literal values in 5b (below). The long-term averages count from the first message of the feed, so every run must start
+    from 2000-01-01.
   - The course fixtures give the expected deltas (M2.9 -> M3.1 at 12:00 and 18:00, the event that moves between cells counts once,
     the repeated publication counts once). A 130-day random feed with revisions and moves equals a stateless oracle in every cell
     (a deliberately shortened fold window fails it), and the labels equal `scorer.labels` on its final catalog.
@@ -741,3 +781,5 @@ Grading weights (§8.3): UC1 15, UC2 15, UC3 15, UC4 10, Kappa 15, Robustness 20
 | 2026-12-11 | 4 | 4f done: `rules.v2.json` (ON 3.5) run on the Dev hour (526 triggers against 476), a view switched to v2 and back, old Avro files read with a new field only through `avro.schema.literal`; NameNode 708 MiB traced to HDFS clients inside its container | Minimal v2 and schema-evolution evidence; the real experiment is Phase 7 |
 | 2026-12-11 | 4 | 4g done, Phase 4 done: the Dev day through the Phase 4 code into `/seismic` (`p4-*-dev-a`), scores equal to Phase 3e, live and bounded reconciled, 312 old files unchanged | Acceptance of Phase 4; the HDFS clients of all harnesses moved out of the NameNode first |
 | 2026-12-11 | 5 | 5a done: UC3 core, shared model format, history producer; features and labels checked against the course scorer's rule on the real feed | Plan approved; no cluster needed |
+
+| 2026-12-12 | 5 | 5b done: the UC3 Spark job live and bounded on scratch topics, reconcile extended, revision fixtures through Kafka and Spark, Hive check of `n_30d`; `max_mag_7d` and the pseudo count set to the course-literal values | The course text gives no basis for M >= 1.5 in `max_mag_7d` or for smoothing |
