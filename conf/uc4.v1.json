@@ -1,0 +1,25 @@
+{
+  "rule_version": "v1",
+  "track": "A-spark",
+  "assets_version": "course-assets-v1",
+  "feature_version": "f1",
+  "output_root": "/spike/phase6",
+  "checkpoint_root": "/spike/phase6/checkpoints",
+  "kafka": {
+    "bootstrap": "kafka:19092",
+    "max_offsets_per_trigger": 20000
+  },
+  "sink": {
+    "live_trigger_seconds": 10,
+    "max_records_per_file": 500000
+  },
+  "uc4": {
+    "model_name": "eew_magnitude",
+    "window_ms": 3000,
+    "stations": 3,
+    "alert_magnitude": 4.0,
+    "incomplete_after_ms": 60000,
+    "margin_ms": 10000,
+    "event_time": "first_trigger"
+  }
+}

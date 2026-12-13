@@ -21,6 +21,8 @@ from dataclasses import dataclass
 from seismohelpers import dsp
 from seismohelpers.io import CHUNK_MS
 
+from . import uc4
+
 STATE_VERSION = 1
 HEALTH_MS = 60_000
 SAMPLE_MS = 10
@@ -107,24 +109,33 @@ class Channel:
 
 
 class Uc1Partition:
-    def __init__(self, params: Params, sensitivity: dict):
+    def __init__(self, params: Params, sensitivity: dict, features: uc4.FeatureParams = None):
+        """features: switches the UC4 hook on (P-wave Pd and tau_c at every TRIGGER_ON, see seismic.uc4). Without it the
+        partition is the UC1 of Phase 2: the same records and the same stored state."""
         self.params = params
         self.sensitivity = sensitivity
         self.clock = None
         self.channels = {}
+        self.features = uc4.FeatureTracker(features) if features is not None else None
 
     # ------------------------------------------------------------- state
     def dump(self) -> str:
-        return json.dumps({"v": STATE_VERSION, "clock": self.clock,
-                           "channels": {s: {k: getattr(c, k) for k in Channel.FIELDS} for s, c in self.channels.items()}},
-                          separators=(",", ":"))
+        state = {"v": STATE_VERSION, "clock": self.clock,
+                 "channels": {s: {k: getattr(c, k) for k in Channel.FIELDS} for s, c in self.channels.items()}}
+        if self.features is not None:
+            state["p4"] = self.features.to_state()
+        return json.dumps(state, separators=(",", ":"))
 
     @classmethod
-    def load(cls, text: str, params: Params, sensitivity: dict) -> "Uc1Partition":
+    def load(cls, text: str, params: Params, sensitivity: dict, features: uc4.FeatureParams = None) -> "Uc1Partition":
         raw = json.loads(text)
         if raw["v"] != STATE_VERSION:
             raise ValueError(f"state version {raw['v']} is not {STATE_VERSION}: start from a new checkpoint")
-        p = cls(params, sensitivity)
+        if "p4" in raw and features is None:
+            raise ValueError("the state holds UC4 feature windows: load it with the feature hook switched on")
+        p = cls(params, sensitivity, features)
+        if features is not None and "p4" in raw:
+            p.features = uc4.FeatureTracker.from_state(features, raw["p4"])
         p.clock = raw["clock"]
         for seed_id, fields in raw["channels"].items():
             c = Channel()
@@ -141,8 +152,9 @@ class Uc1Partition:
         self._advance(event_ms)
         return self._progress()
 
-    def chunk(self, seed_id: str, start_ms: int, samples, sampling_rate: float = dsp.SAMPLING_RATE) -> list:
-        """One waveform chunk. Returns output records (dicts with 'record_type')."""
+    def chunk(self, seed_id: str, start_ms: int, samples, sampling_rate: float = dsp.SAMPLING_RATE, wall_ms=None) -> list:
+        """One waveform chunk. Returns output records (dicts with 'record_type'). wall_ms (epoch ms of its arrival) is only
+        used by the UC4 hook, for the wall clock fields of the features."""
         if sampling_rate != dsp.SAMPLING_RATE:
             raise ValueError(f"{seed_id}: sampling rate {sampling_rate}, the helpers need {dsp.SAMPLING_RATE}")
         if seed_id not in self.sensitivity:
@@ -178,6 +190,8 @@ class Uc1Partition:
         counters[4] += delay
         counters[5] += 1
         c.buf[start_ms] = list(samples)
+        if self.features is not None:
+            self.features.arrived(seed_id, start_ms, wall_ms)
         self._advance(end)
         return self._progress()
 
@@ -198,9 +212,12 @@ class Uc1Partition:
             horizon = self.clock - self.params.duplicate_horizon_ms
             if c.seen and c.seen[0] < horizon:
                 del c.seen[:bisect.bisect_left(c.seen, horizon)]
+        if self.features is not None:
+            self.features.expire(self.clock, out)
         return out
 
     def _release(self, seed_id: str, c: Channel, start_ms: int, samples: list, out: list):
+        previous_end = c.last_end
         if c.last_end is not None and start_ms - c.last_end > self.params.gap_reset_ms:
             c.reset_signal()
             c.resets += 1
@@ -213,6 +230,10 @@ class Uc1Partition:
         for kind, t, peak in events:
             out.append({"record_type": TRIGGER, "seed_id": seed_id, "kind": kind, "trigger_event_ms": t,
                         "peak_ratio": peak})
+        if self.features is not None:
+            self.features.release(seed_id, start_ms, velocity,
+                                  [(t - start_ms) // SAMPLE_MS for kind, t, _ in events if kind == "TRIGGER_ON"],
+                                  previous_end is not None and start_ms != previous_end, out)
         end = start_ms + len(samples) * SAMPLE_MS
         c.last_end = end
         # sample time covered per health minute (a chunk may cross a minute boundary)

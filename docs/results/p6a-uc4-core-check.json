@@ -1,0 +1,75 @@
+{
+ "description": "Phase 6a: offline check of the UC4 core (feature hook in the UC1 core, join with UC2 candidates) on the Dev day 2019-07-06. No run id: nothing was written to Kafka, HDFS or /seismic.",
+ "inputs": {
+  "waveforms": "data/waveforms (5 Dev stations, 2019-07-06)",
+  "phase4_run_read_only": "p4-live-dev-a (export out/export/p4g-a, code d7c0957)"
+ },
+ "offline_day": {
+  "chunks": 432000,
+  "records_flag_off": {
+   "trigger": 11454,
+   "health": 7205
+  },
+  "calls_where_flag_on_differs_from_flag_off": 0,
+  "trigger_on": 5727,
+  "feature_records": 5727,
+  "one_record_per_trigger": true,
+  "status": {
+   "ok": 5727
+  },
+  "pending_windows_at_end": 0,
+  "valid_pd_range_m": [
+   1.6247685667133376e-08,
+   0.004572458696755819
+  ],
+  "valid_tauc_range_s": [
+   0.04843258841984857,
+   3.4616625161147696
+  ],
+  "wall_order_ok": true,
+  "whole_trace_check": {
+   "compared": 234,
+   "equal": 234,
+   "not_ok_in_hour": 0,
+   "max_relative_difference": 0.0
+  },
+  "seconds": 81.1
+ },
+ "oracle": {
+  "membership": {
+   "triggers_on": 5727,
+   "candidates_offline": 986,
+   "candidates_exported": 986,
+   "same_candidates_as_export": true,
+   "same_first_trigger_and_state_event_as_export": true,
+   "members_equal_uc2": 986,
+   "members_different": [],
+   "n_different": 0,
+   "first_and_third_trigger_equal_to_candidate": 986,
+   "candidates_with_a_retrigger_inside_the_window": 93,
+   "control_last_trigger_rule_differs_from_uc2": 93
+  },
+  "features": {
+   "triggers_on": 5727,
+   "feature_records": 5727,
+   "same_triggers": true,
+   "status": {
+    "ok": 5727
+   }
+  },
+  "offline_triggers_equal_export": true,
+  "join": {
+   "orders_checked": 4,
+   "ok": true,
+   "messages": 12689,
+   "candidates": 986,
+   "rows": 986,
+   "one_row_per_candidate": true,
+   "predictions": 986,
+   "unscored": {},
+   "inconsistent_members": 0,
+   "same_as_first_order": true
+  }
+ },
+ "oracle_run": "p4-live-dev-a"
+}

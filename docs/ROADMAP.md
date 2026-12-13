@@ -39,7 +39,7 @@ the course scorer against the official catalog and phase picks.
 | 3 | UC2 candidates and catalog matching | Done |
 | 4 | Batch and serving layer in Hive | Done (`predictions_avro` and `region_profiles_pq` empty until Phases 5 and 6) |
 | 5 | UC3 7-day forecasts (`forecast_m3_7d`) | Done (5a-5e) |
-| 6 | UC4 early magnitude (`eew_magnitude`) | Not started |
+| 6 | UC4 early magnitude (`eew_magnitude`) | In progress (6a done) |
 | 7 | Scorer integration and evaluation | Not started |
 | 8 | Demo hardening | Not started |
 | 9 | Report and submission | Not started |
@@ -704,7 +704,46 @@ Grading weights (§8.3): UC1 15, UC2 15, UC3 15, UC4 10, Kappa 15, Robustness 20
 
 ### Phase 6: UC4 early magnitude
 
-- **Status:** Not started.
+- **Status:** Plan approved 2026-12-14 (conditional go); 6a done, 6b-6f not started.
+- **Steps:**
+  - 6a: the UC4 core without a cluster (`src/seismic/uc4.py`, `conf/uc4.v1.json`), an additive and default-off hook in the UC1 core,
+    tests, the offline Dev-day feature table. Done.
+  - 6b: the Spark path on scratch topics `p6.*` and `/spike/phase6`: UC1 publishing the features, a job that runs the UC2 core and the UC4
+    join in one query (the UC2 and UC3 job files stay as they are), course fixtures, the Dev hour live and bounded against the Phase 4 hour
+    runs, interruption tests. Stop before git.
+  - 6c: training rows from the 7,962 training windows through the same code, the fit with Spark MLlib, the 2018 validation. Stop before git.
+  - 6d: Dev-day acceptance runs into `/seismic` under new run ids (UC1, UC2 and UC4 under one run id), scorer, reconcile, Hive. Stop before git.
+  - 6e: the two `--speed 1` latency windows (M7.1 and M6.4, needs the 2019-07-04 files of the five Dev stations), lead times, latency
+    budget for L = 1 s and 5 s (analytic). Stop before git.
+  - 6f: figures and docs.
+- **Phase 6a results** (evidence `docs/results/p6a-uc4-core-check.json`, an offline check with no run id; 474 new tests, 793 in all):
+  - Features: `uc4.FeatureTracker` collects the 300 samples of raw velocity from each `TRIGGER_ON` sample on and applies `dsp.pd_tauc`; a window with
+    a missing chunk is `gap`, one whose data never comes is `incomplete`, a constant one `flat`: a number is only ever given for a whole,
+    contiguous window. The course vector `pd_tauc.json` passes in one piece and in 2-3 chunks. 220 random chunk cuts, the 199+1 chunking
+    and all ten course ordering cases (five fixtures, L = 1 s and 5 s) give exactly the values of `dsp.pd_tauc` on the unchunked samples.
+    Gaps of 10 ms to 2.5 s anywhere inside the window give `gap` and no number; a gap that starts where the window ends leaves it valid.
+    The course gapped fixture has its gap 38 s before the trigger, so its window is valid.
+  - Switch: with the hook off the UC1 state text and the output records are byte-identical to the Phase 2 core (SHA-256 of both, at the
+    middle and the end of the ten fixture cases, taken before the change: `tests/data/uc1_flag_off_golden.json`); with it on, every record
+    except the new `features` records is equal, also over random cuts and state reloads. No existing test file was changed.
+  - The real Dev day (`src/replay/uc4_offline_features.py`, five stations, 432,000 chunks, 81 s in the replay image): flag on and flag off
+    differ in none of the calls; 11,454 trigger records (5,727 `TRIGGER_ON`), equal to the triggers of `p4-live-dev-a`; 5,727 feature
+    records, one per trigger, all 5,727 `ok` (0 `gap`, 0 `incomplete`, 0 `flat`); Pd 1.6e-8 to 4.6e-3 m, tau_c 0.048 to 3.46 s. The 234 triggers
+    of the hour 03:00-04:00 equal `dsp.pd_tauc` on the same window cut from an unchunked ObsPy trace exactly (difference 0.0).
+  - Join (`uc4.Uc4`): exactly one row per PRELIMINARY candidate (a prediction, or `unscored` with a reason: `gap`, `incomplete`, `flat`,
+    `no_features`, `member_trigger_missing`, `stations`); the same records from 200 random causal orders of a synthetic day (repeated
+    messages, frontier messages, state reloads) and from four orders of the real day: 986 candidates, 986 rows, 12,689 messages.
+  - Membership: station i of a candidate is the first `TRIGGER_ON` of that station in [first trigger, `state_event_ms`]. Checked against
+    the group UC2 itself builds (a subclass in the check records the anchors UC2 holds; `uc2.py` is unchanged): 986 of 986 candidates give the
+    same three (station, trigger time) pairs, the same candidates and `state_event_ms` as the export of `p4-live-dev-a`, and the
+    first and third trigger equal the candidate's first trigger and `state_event_ms`. 93 candidates have a retrigger of a member inside the
+    window, and a control rule (the last trigger) differs from UC2 in exactly those 93, so the check can fail.
+  - Unchanged: `uc2.py`, `uc2_stateful.py`, `uc2_candidates.py`, `uc3_*`, `rules.v1.json` (SHA-256 83a631c1...86eb3), the course package (8,020 of
+    8,020 files equal to `SHA256SUMS`). Nothing was written to Kafka, HDFS or `/seismic`; no cluster was started.
+  - Definitions chosen where the course gives none (all in `conf/uc4.v1.json` or in the code): the window starts at the trigger sample;
+    `third_chunk_arrival_wall_ms` is the arrival of the chunk that holds the trigger sample, `ready_wall_ms` the arrival of the chunk that completes
+    the window (the latest of the three stations); `event_ms` of a prediction is the candidate's first trigger (option: window complete);
+    a candidate with an invalid or missing window gets no prediction.
 - **Goal:** estimate magnitude from the first 3 s of P wave, decide whether to alert, and measure the latency of doing so
   (§4 UC4).
 - **Prerequisites:** Phases 2 and 3 (candidates, `PRELIMINARY` events); model format and registry from Phase 5; static files and
@@ -847,3 +886,4 @@ Grading weights (§8.3): UC1 15, UC2 15, UC3 15, UC4 10, Kappa 15, Robustness 20
 | 2026-12-13 | 5 | 5c done: the UC3 model trained with Spark MLlib on 2001-2017, regularization chosen on 2018, reported on 2019; the unchanged live job loads it | Reference model `forecast_m3_7d.v1` (course-literal) and `v1-5a` |
 | 2026-12-13 | 5 | 5d done: `p5-backtest-d1` (2018-2019) in `/seismic`, scored with `--uc 3 --run-id` (2019 Brier skill 0.262), reconciled with a bounded run in `/spike`, read by Hive, other run ids unchanged | Acceptance of UC3; the bounded run stays in scratch, one run id in `/seismic` |
 | 2026-12-14 | 5 | 5e done, Phase 5 done: five UC3 figures from the existing results, README results table, open items of Phase 5 listed | No new run, no number changed |
+| 2026-12-14 | 6 | 6a done: UC4 core, default-off feature hook in the UC1 core, offline Dev-day features, membership checked against UC2 for 986 of 986 candidates | Plan approved with 6b and 6c as stop-before-git steps; no cluster used |
