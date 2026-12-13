@@ -4,9 +4,10 @@ A Kappa pipeline for earthquake detection, forecasting and early magnitude estim
 High Performance Data Processing term project. Two weeks of 2019 Ridgecrest seismometer data are replayed through
 Kafka; results are written to HDFS and queried through Hive.
 
-Status: Phases 0-4 are done (cluster, replay and Spark runtime, UC1 station triggers and UC2 event candidates on the Dev
-tier, the batch and serving layer in Hive); `predictions_avro` and `region_profiles_pq` stay empty until Phases 5 and 6.
-Results and what is left are in `docs/ROADMAP.md`.
+Status: Phases 0-5 are done (cluster, replay and Spark runtime, UC1 station triggers and UC2 event candidates on the Dev
+tier, the batch and serving layer in Hive, UC3 7-day forecasts with a trained model, scored for 2018 and 2019); `eew_magnitude`
+rows wait for Phase 6, and `region_profiles_pq` has so far been written only by scratch runs. Results and what is left are in
+`docs/ROADMAP.md`.
 
 ## Prerequisites
 
@@ -315,6 +316,40 @@ chooses the regularization on 2018 only and writes `conf/models/forecast_m3_7d.<
 `.\scripts\p5c.ps1 -Tag c1 -Stage time|topic|features|train|export|live` (`-Set lit|5a`), `scripts/p5c_extrapolate.py` (run time from the timing
 run), `scripts/p5c_evaluate.py`, `scripts/p5c_check_live.py` (the live job loaded the model).
 
+## Phase 5d: the UC3 acceptance run
+
+`.\scripts\p5d.ps1 -Tag d1 -Stage check|topic|slice|main|hive` runs the unchanged live job (`src/jobs/uc3_forecast.py`) with the trained model
+`forecast_m3_7d.v1` over the window `backtest` (2018-2019: 140 cells x 2,920 slots = 408,800 forecasts) on a scratch topic `p5.*` and writes
+into `/seismic` under the run id `p5-backtest-d1` (append only; `finalize_run` writes its `experiment_runs` row). A bounded run of the same
+query goes to a scratch folder under `/spike/phase5d` (not `/seismic`) so that live and bounded can be reconciled. `scripts/p5d_overlap.py`
+shows that on 2019-06-04 to 2020-01-15 the history producer's JSON equals the reference producer's (heartbeats dropped), `scripts/p5d_extrapolate.py`
+turns a 181-day slice into a run time, and `python -B scripts\check_p5d.py --tag d1 ...` gives the verdict (scorer `--uc 3 --run-id`, Hive
+against Spark, other run ids unchanged, reconcile, memory). Evidence: `docs/results/p5d-*-d1.json`, `reconcile-p5d-d1.json`.
+
+## Phase 5e: UC3 results and figures
+
+Scorer output for `p5-backtest-d1` (`docs/results/p5d-score-p5-backtest-d1.json`; log loss and AUC are host numbers over the same rows,
+`p5d-metrics-p5-backtest-d1.json`; they equal the offline numbers of Phase 5c to 1e-9). Model: `forecast_m3_7d.v1`, course-literal features,
+fitted on 2001-2017, regularization chosen on 2018, no tuning on 2019.
+
+| Year | Cell-slots | Positives | Brier | Brier, base rate | Brier skill | Log loss | Log loss, base rate | AUC | AUC, base rate |
+|---|---|---|---|---|---|---|---|---|---|
+| 2018 | 204,400 | 2,365 | 0.01113 | 0.01563 | 0.288 | 0.0541 | 0.0649 | 0.793 | 0.839 |
+| 2019 | 204,400 | 4,165 | 0.01477 | 0.02000 | 0.262 | 0.0646 | 0.0763 | 0.880 | 0.902 |
+
+The model beats the base rate in Brier score and log loss in both years but ranks cells worse than the base rate does (AUC below the
+base rate's in both years); the base rate is exactly 0 in 36 of the 140 cells with the course-literal definition. Figures
+(`python -B scripts/p5e_plots.py`, which reads only the result files and the export of the `/seismic` rows; `tests/test_p5e_plots.py` checks
+that every number in a figure text is a value of those files):
+
+| Figure | Content |
+|---|---|
+| [`fig1_reliability_2019.png`](docs/figures/uc3/fig1_reliability_2019.png) | Reliability diagram, 2019: model and base rate, with the cell-slots per bin |
+| [`fig2_skill_and_log_loss.png`](docs/figures/uc3/fig2_skill_and_log_loss.png) | Brier skill and log loss for 2018 and 2019, course-literal and 5a parameter sets |
+| [`fig3_roc_2019.png`](docs/figures/uc3/fig3_roc_2019.png) | ROC curve 2019, model and base rate |
+| [`fig4_ridgecrest_cell_2019.png`](docs/figures/uc3/fig4_ridgecrest_cell_2019.png) | Forecast and base rate of the Ridgecrest cell `35.5_-118.0` in 2019, with a zoom on 27 June to 18 July |
+| [`fig5_map_after_m64.png`](docs/figures/uc3/fig5_map_after_m64.png) | Forecast of the 140 cells at the first slot after the M6.4 (2019-07-04 18:00 UTC) |
+
 ## Live against bounded
 
 `src/replay/reconcile.py` (host, on an export of `/seismic`) compares the final logical state of a live and a bounded run by
@@ -346,6 +381,7 @@ four scorer runs take about a quarter of an hour on a full day).
 | `sql/` | Hive DDL beside the course contract: scratch tables, history side table, serving layer |
 | `docs/ROADMAP.md` | phases, status, deviations, change log |
 | `docs/results/` | scorer output per run id, reconciliation reports |
+| `docs/figures/uc3/` | UC3 figures (Phase 5e) |
 | `requirements.txt`, `requirements-replay.txt` | pinned Python packages (host; replay image) |
 | `course-assets-v1/` | fixed course package (not tracked) |
 

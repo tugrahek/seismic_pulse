@@ -38,7 +38,7 @@ the course scorer against the official catalog and phase picks.
 | 2 | UC1 station triggers | Done |
 | 3 | UC2 candidates and catalog matching | Done |
 | 4 | Batch and serving layer in Hive | Done (`predictions_avro` and `region_profiles_pq` empty until Phases 5 and 6) |
-| 5 | UC3 7-day forecasts (`forecast_m3_7d`) | In progress (5a, 5b done) |
+| 5 | UC3 7-day forecasts (`forecast_m3_7d`) | Done (5a-5e) |
 | 6 | UC4 early magnitude (`eew_magnitude`) | Not started |
 | 7 | Scorer integration and evaluation | Not started |
 | 8 | Demo hardening | Not started |
@@ -538,15 +538,17 @@ Grading weights (§8.3): UC1 15, UC2 15, UC3 15, UC4 10, Kappa 15, Robustness 20
 
 ### Phase 5: UC3 7-day forecasts
 
-- **Status:** In progress. Plan approved 2026-12-11 (conditional go); 5a and 5b done and pushed; 5c run, not yet committed.
+- **Status:** Done (5a-5e). Plan approved 2026-12-11 (conditional go); `p5-backtest-d1` is in `/seismic` and scored; open items below.
 - **Steps:**
   - 5a: the UC3 core (`src/seismic/uc3.py`), the shared model format (`src/seismic/mlplatform.py`), the history producer
     (`src/replay/catalog_history.py`), offline checks on the real feed. No cluster.
   - 5b: the Spark job over a scratch catalog topic `p5.*`, live and bounded under `/spike/phase5`; first a short window to time the
     full backtest and the training-set run (stop and ask if either would take over 2 h).
   - 5c: training (bounded): training rows 2001-2017 and validation 2018 from the same core, MLlib fit, model JSON, registry.
-  - 5d: acceptance runs into `/seismic`: `p5-live-a`, `p5-bounded-a` (14-day window) and `p5-backtest-a` (2018-2019), scorer
-    `--uc 3`, reconcile extended to slot features and forecasts, Hive checks. 5e: plots and docs.
+  - 5d: acceptance run as it was done: one live run `p5-backtest-d1` (2018-2019, model `forecast_m3_7d.v1`) into `/seismic`, a bounded
+    run of the same query `p5d-bounded-d1` into the scratch folder `/spike/phase5d` for the reconcile (planned: `p5-live-a`, `p5-bounded-a`
+    and `p5-backtest-a` in `/seismic`; one run id keeps `/seismic` small, and the live backtest covers the 14 days too), scorer
+    `--uc 3 --run-id`, reconcile of slot features and forecasts, Hive checks. 5e: figures and docs.
 - **Decisions (plan, 2026-12-11):**
   - The scorer counts only rows with `is_warmup = false` in 2018 and 2019 (`scorer.py` 207-238), so the 14 live days alone give no
     2018 figure: a bounded backtest run over 2018-2019 is written beside the live run. The base rate is the `baseline` column of the
@@ -598,6 +600,27 @@ Grading weights (§8.3): UC1 15, UC2 15, UC3 15, UC4 10, Kappa 15, Robustness 20
     HiveServer2 1,238 MiB (cgroup peak 1,375 of 1,536 MiB), NameNode 503 MiB at most (five samples a second), no OOM kill, no other container
     on the daemon. UC1 + UC2 + UC3 at once would be about 6.0 GiB: UC3 runs in its own window in Phase 8.
   - `/seismic` unchanged (504 files, checksums); no topic `seis.*`.
+- **5d results** (tag `d1`; run ids `p5d-slice-d1` (scratch), `p5-backtest-d1` (`/seismic`), `p5d-bounded-d1` (scratch `/spike/phase5d`); topics `p5.rt-d1.catalog`,
+  `p5.catalog-d1.feed` (797,911 messages); code commit `d1e5b51` with a clean tree (the harness ran from the git-ignored `out/p5d`, identical to
+  `scripts/p5d*.py|ps1` and `scripts/check_p5d.py`); evidence `docs/results/p5d-*-d1.json`, `p5d-*-p5-backtest-d1.json`, `reconcile-p5d-d1.json`, `out/logs/p5d_d1_*`; 16 of 16 host checks):
+  - Input: on 2019-06-04..2020-01-15 the history producer's JSON equals the unchanged reference producer's (124,124 messages, 0 differences, 323,999 heartbeats dropped).
+  - Timing first: a 181-day slice 135 s; extrapolated full run 688 s pooled, 6,107 s at the crude upper bound (limit 7,200 s). Measured: live run 634.5 s, `finalize_run` 13.2 s, bounded run 517.0 s.
+  - Rows: 408,800 = 140 cells x 2,920 slots, one row per (cell, slot), model `forecast_m3_7d`/`v1`, entity ids like `35.5_-118.0`, no warm-up row, probabilities in (0, 1).
+  - Scorer (`--uc 3 --run-id p5-backtest-d1`): 2018 Brier 0.011126 (base rate 0.015627, skill 0.288), 2019 0.014767 (0.019998, skill 0.262), no pending label; equal to the offline numbers of 5c
+    within 8.6e-15 (Brier) and 4.3e-13 (skill); log loss and AUC from the host equal 5c within 1.1e-16. Table and figures in the README.
+  - Reconcile live (`/seismic`) against bounded (`/spike`): slot features 408,800 / 408,800 and forecasts 408,800 / 408,800, 0 differences.
+  - Hive (throwaway client, UTC): `predictions_avro` for the run id 408,800 rows = Spark's SINK total = the export, 408,800 distinct (cell, slot), 140 cells, 730 day partitions; the Ridgecrest cell reads at 2018-01-01 and 2019-07-04.
+    `experiment_runs` has one row (A-spark, live, `d1e5b51`, rule v1, feature f1, model `forecast_m3_7d:v1`).
+  - Isolation: the row counts of all other run ids are identical before and after; `/seismic` went from 504 to 2,720 files (+2,216: live predictions, `side/uc3_labels`, `side/uc3_evaluation` (738 each), 1 segment, 1 `experiment_runs`), every earlier file unchanged, none removed; 8,025 files of the course package and four project files unchanged.
+  - Memory (docker-stats usage, five samples a second): live 1,705 MiB, bounded 1,756 MiB, finalize 464 MiB (limit 2 GiB each); NameNode 518 MiB (768), DataNode 514 (640); stack peak 3.26 GiB (Spark) and 3.76 GiB (Hive); HiveServer2 1,379 MiB (gate 1,450), metastore 680 MiB (950); no OOM event.
+  - Deviations: the first `MSCK REPAIR TABLE predictions_avro` (730 new partitions at once) failed with `RetryException` (4 retries exhausted); the repeat took 0.4 s and all 730 partitions were there, the Hive stage was rerun cleanly
+    (logs of the first attempt kept in `out/logs/p5d_attempt1/`). HiveServer2's raw cgroup `memory.current` reached its 1,536 MiB limit (36 `max` events, no OOM; page cache included, 4g peaked at 1,459 MiB) while its usage figure stayed at 1,379 MiB.
+    The main stage's events file lost lines to a tail monitor holding the file; timings come from the stage's summary file.
+- **5e results** (`scripts/p5e_plots.py`, figures in `docs/figures/uc3/`, `tests/test_p5e_plots.py`): five PNG files (each under 100 KiB) from existing results only; the rows of `side/uc3_evaluation` in the export are recomputed
+  into the metrics of the JSON first (difference 2.2e-16, the script stops above 1e-9), and every number in a title, legend or annotation is formatted from a JSON value (a test compares the recorded values with the files and the texts with the records).
+  The Ridgecrest cell (figure 4): the model forecast is 0.017 at 2019-07-04 12:00 (the base rate 0.046), so the model saw nothing of the M6.4 before it (its largest forecast from 2019-01-01 to then is 0.055); at 18:00, the first slot after it, 0.574 (base rate 0.071), 0.835 at the next slot and
+  0.93 by 2019-07-06 00:00, before the M7.1 (the base rate has reached only 0.144 there and 0.371 at 06:00); the forecast was already high when the M7.1 came. On the map (figure 5) four of the 140 cells forecast above 0.1 at that slot. The event times themselves are not in the inputs of the figures, so
+  figure 4 marks the slots whose next 7 days contain an M >= 3 (the label) instead of drawing the M6.4 and M7.1 as lines.
 - **5c results** (tag `c1`; run ids `p5c-time-c1`, `p5c-feat-lit-c1`, `p5c-feat-5a-c1`, `p5c-fit-lit-c1`, `p5c-fit-5a-c1`, `p5c-live-c1`; topics
   `p5.rt-c1.catalog`, `p5.catalog-c1.feed` (797,911 messages, equal to the dry run of the history producer); output under `/spike/phase5c`;
   evidence `docs/results/p5c-*-c1*.json`, `out/logs/p5c_c1_*`):
@@ -669,6 +692,14 @@ Grading weights (§8.3): UC1 15, UC2 15, UC3 15, UC4 10, Kappa 15, Robustness 20
   - Revision fixtures (M2.9 -> M3.1; an event moving between cells) keep the counts right.
   - Brier and Brier skill scores for 2018 and 2019 (mature labels only), a 10-bin calibration plot for 2019, and a plot of the
     Ridgecrest cell for 4-17 July 2019 with the M6.4 and M7.1 marked, plus a short paragraph on what the model saw before each.
+    Met in 5d and 5e (figures 1 and 4; the paragraph is in the 5e results; the M6.4 and M7.1 appear as the slots whose next 7 days contain an M >= 3, not as lines).
+- **Open items from Phase 5:**
+  - AUC below the base rate: 0.793 against 0.839 (2018) and 0.880 against 0.902 (2019). The course features carry the cell's long-term rate only through `rate_ratio_7d`, so the model ranks cells worse than the base rate; Brier and log loss are better. No tuning was done; whether to add anything is a Phase 7 question (v2).
+  - HiveServer2: its raw cgroup memory reached its 1,536 MiB limit during the 5d Hive stage (36 `max` events, no OOM) while the usage figure was 1,379 MiB (gate 1,450); registering many partitions at once (`MSCK REPAIR` of 730) may be related (not tested). Register partitions in smaller steps if it recurs.
+  - `MSCK REPAIR TABLE predictions_avro` failed once with `RetryException` for 730 new partitions and succeeded on repeat (0.4 s); `hive-register.ps1` has no retry.
+  - The Spark container reaches its 2 GiB limit during the MLlib fits (5c, about 40 s at 2.0 GiB, driver 1280 MiB); there is no headroom for a larger training set.
+  - The base rate is 0 in 36 of the 140 cells (25.7 % of the cell-slots) with the course-literal definition; the base rate's log loss is clipped at 1e-15.
+  - `region_profiles_pq` was written only by scratch runs (5b); the bounded UC3 run of 5d went to `/spike`, so `/seismic` holds live predictions and the side tables only. Decide in Phase 7/8 whether a bounded run is written there.
 - **Deviations:** none.
 
 ### Phase 6: UC4 early magnitude
@@ -812,5 +843,7 @@ Grading weights (§8.3): UC1 15, UC2 15, UC3 15, UC4 10, Kappa 15, Robustness 20
 | 2026-12-11 | 4 | 4f done: `rules.v2.json` (ON 3.5) run on the Dev hour (526 triggers against 476), a view switched to v2 and back, old Avro files read with a new field only through `avro.schema.literal`; NameNode 708 MiB traced to HDFS clients inside its container | Minimal v2 and schema-evolution evidence; the real experiment is Phase 7 |
 | 2026-12-11 | 4 | 4g done, Phase 4 done: the Dev day through the Phase 4 code into `/seismic` (`p4-*-dev-a`), scores equal to Phase 3e, live and bounded reconciled, 312 old files unchanged | Acceptance of Phase 4; the HDFS clients of all harnesses moved out of the NameNode first |
 | 2026-12-11 | 5 | 5a done: UC3 core, shared model format, history producer; features and labels checked against the course scorer's rule on the real feed | Plan approved; no cluster needed |
-
 | 2026-12-12 | 5 | 5b done: the UC3 Spark job live and bounded on scratch topics, reconcile extended, revision fixtures through Kafka and Spark, Hive check of `n_30d`; `max_mag_7d` and the pseudo count set to the course-literal values | The course text gives no basis for M >= 1.5 in `max_mag_7d` or for smoothing |
+| 2026-12-13 | 5 | 5c done: the UC3 model trained with Spark MLlib on 2001-2017, regularization chosen on 2018, reported on 2019; the unchanged live job loads it | Reference model `forecast_m3_7d.v1` (course-literal) and `v1-5a` |
+| 2026-12-13 | 5 | 5d done: `p5-backtest-d1` (2018-2019) in `/seismic`, scored with `--uc 3 --run-id` (2019 Brier skill 0.262), reconciled with a bounded run in `/spike`, read by Hive, other run ids unchanged | Acceptance of UC3; the bounded run stays in scratch, one run id in `/seismic` |
+| 2026-12-14 | 5 | 5e done, Phase 5 done: five UC3 figures from the existing results, README results table, open items of Phase 5 listed | No new run, no number changed |
