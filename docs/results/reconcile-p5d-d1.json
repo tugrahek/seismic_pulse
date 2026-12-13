@@ -1,0 +1,74 @@
+{
+ "live_run_id": "p5-backtest-d1",
+ "bounded_run_id": "p5d-bounded-d1",
+ "export": "D:/seismic_pulse/out/export/p5d-d1-recon",
+ "not_compared": [
+  "run_id",
+  "*_wall_ms",
+  "*_ts"
+ ],
+ "tables": {
+  "slot_features": {
+   "key": [
+    "entity_id",
+    "event_ms"
+   ],
+   "live": 408800,
+   "bounded": 408800,
+   "only_live": {
+    "count": 0,
+    "examples": []
+   },
+   "only_bounded": {
+    "count": 0,
+    "examples": []
+   },
+   "value_differs": {
+    "count": 0,
+    "by_column": {},
+    "examples": []
+   },
+   "duplicate": {
+    "live": 0,
+    "bounded": 0,
+    "examples": {
+     "live": [],
+     "bounded": []
+    }
+   }
+  },
+  "forecasts": {
+   "key": [
+    "model_name",
+    "model_version",
+    "entity_id",
+    "event_ms"
+   ],
+   "live": 408800,
+   "bounded": 408800,
+   "only_live": {
+    "count": 0,
+    "examples": []
+   },
+   "only_bounded": {
+    "count": 0,
+    "examples": []
+   },
+   "value_differs": {
+    "count": 0,
+    "by_column": {},
+    "examples": []
+   },
+   "duplicate": {
+    "live": 0,
+    "bounded": 0,
+    "examples": {
+     "live": [],
+     "bounded": []
+    }
+   }
+  }
+ },
+ "differences": 0,
+ "equal": true
+}

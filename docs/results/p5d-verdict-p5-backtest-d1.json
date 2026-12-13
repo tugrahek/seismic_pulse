@@ -1,0 +1,563 @@
+{
+ "ok": true,
+ "tag": "d1",
+ "commit": "d1e5b51",
+ "live_run_id": "p5-backtest-d1",
+ "bounded_run_id": "p5d-bounded-d1",
+ "checks": {
+  "input: on 2019-06-04..2020-01-15 the history producer's JSON equals the reference producer's JSON (heartbeats left out)": {
+   "ok": true,
+   "detail": {
+    "history_messages": 124124,
+    "reference_messages": 448123,
+    "reference_heartbeats": 323999,
+    "compared": 124124,
+    "by_type": {
+     "slot_tick": 900,
+     "publication": 123224
+    },
+    "objects_differ": 0,
+    "bytes_differ": 0
+   }
+  },
+  "input: the feed topic equals the dry run of the history producer": {
+   "ok": true,
+   "detail": {
+    "topic": "p5.catalog-d1.feed",
+    "messages": 797911
+   }
+  },
+  "the scorer (--uc 3 --run-id) reports forecast_m3_7d/v1 for 2018 and 2019 and nothing else": {
+   "ok": true,
+   "detail": {
+    "keys": [
+     "v1/2018",
+     "v1/2019"
+    ],
+    "n": {
+     "v1/2018": 204400,
+     "v1/2019": 204400
+    },
+    "pending": {
+     "v1/2018": 0,
+     "v1/2019": 0
+    }
+   }
+  },
+  "rows: model_name forecast_m3_7d / v1 only, entity ids like 35.5_-118.0, 140 cells x 2,920 slots 2018-01-01..2019-12-31 18:00, one row per (cell, slot), no warm-up rows": {
+   "ok": true,
+   "detail": {
+    "rows": 408800,
+    "expected": 408800,
+    "cells": 140,
+    "slots": 2920,
+    "first_slot": 1514764800000,
+    "last_slot": 1577815200000,
+    "max_rows_per_key": 1,
+    "example_entity": "32.0_-114.5"
+   }
+  },
+  "2018: scorer Brier / base-rate Brier / skill and host log loss / AUC equal the Phase 5c offline numbers (validation year) to 1e-9": {
+   "ok": true,
+   "detail": {
+    "scorer": {
+     "scorer_brier": 0.011126393848224362,
+     "scorer_brier_base_rate": 0.015626502481046307,
+     "scorer_brier_skill": 0.28797926076421876,
+     "scorer_n": 204400
+    },
+    "host": {
+     "n": 204400,
+     "positives": 2365,
+     "brier": 0.01112639384822782,
+     "brier_base_rate": 0.01562650248104637,
+     "brier_skill": 0.28797926076400027,
+     "log_loss": 0.054117191135568656,
+     "log_loss_base_rate": 0.0649331625952977,
+     "auc": 0.7933134468830391,
+     "auc_base_rate": 0.8392780686954215
+    },
+    "offline_5c": {
+     "n": 204400,
+     "positives": 2365,
+     "brier": 0.01112639384822782,
+     "brier_base_rate": 0.01562650248104637,
+     "brier_skill": 0.28797926076400027,
+     "log_loss": 0.054117191135568656,
+     "log_loss_base_rate": 0.0649331625952977,
+     "auc": 0.7933134468830391,
+     "auc_base_rate": 0.8392780686954215
+    },
+    "max_abs_difference_host_vs_5c": 1.1102230246251565e-16,
+    "scorer_vs_5c": {
+     "brier": 3.4573038876217765e-15,
+     "brier_base_rate": 6.245004513516506e-17,
+     "brier_skill": 2.184918912462308e-13
+    },
+    "scorer_calibration_vs_5c_mean_forecast": 1.8386334121878178e-14
+   }
+  },
+  "2019: scorer Brier / base-rate Brier / skill and host log loss / AUC equal the Phase 5c offline numbers (test year) to 1e-9": {
+   "ok": true,
+   "detail": {
+    "scorer": {
+     "scorer_brier": 0.01476692522303503,
+     "scorer_brier_base_rate": 0.019997868251620855,
+     "scorer_brier_skill": 0.26157503203681964,
+     "scorer_n": 204400
+    },
+    "host": {
+     "n": 204400,
+     "positives": 4165,
+     "brier": 0.01476692522302648,
+     "brier_base_rate": 0.019997868251620785,
+     "brier_skill": 0.26157503203724475,
+     "log_loss": 0.06455309926112188,
+     "log_loss_base_rate": 0.07629254992685262,
+     "auc": 0.8795913505112885,
+     "auc_base_rate": 0.9021771321458391
+    },
+    "offline_5c": {
+     "n": 204400,
+     "positives": 4165,
+     "brier": 0.014766925223026478,
+     "brier_base_rate": 0.019997868251620785,
+     "brier_skill": 0.26157503203724475,
+     "log_loss": 0.06455309926112188,
+     "log_loss_base_rate": 0.07629254992685261,
+     "auc": 0.8795913505112885,
+     "auc_base_rate": 0.9021771321458391
+    },
+    "max_abs_difference_host_vs_5c": 1.1102230246251565e-16,
+    "scorer_vs_5c": {
+     "brier": 8.552186736565659e-15,
+     "brier_base_rate": 6.938893903907228e-17,
+     "brier_skill": 4.2510439612897244e-13
+    },
+    "scorer_calibration_vs_5c_mean_forecast": 1.7416623698807143e-14
+   }
+  },
+  "Hive reads the predictions of this run id: row count equals Spark's (the SINK lines of the live job) and the rows of the export": {
+   "ok": true,
+   "detail": {
+    "hive": 408800,
+    "spark": 408800,
+    "export": 408800,
+    "hive_groups": [
+     [
+      "p5-backtest-d1",
+      "forecast_m3_7d",
+      "v1",
+      "false",
+      "408800",
+      "408800",
+      "140"
+     ]
+    ],
+    "hive_distinct_cells": "140",
+    "entity_ids_off_pattern": "0",
+    "other_model_rows": "0",
+    "prediction_outside_(0,1)": "0"
+   }
+  },
+  "Hive: model_name forecast_m3_7d, entity ids of the cell pattern, probabilities in (0, 1), none warm-up": {
+   "ok": true,
+   "detail": {
+    "first_event_ms": "1514764800000",
+    "last_event_ms": "1577815200000"
+   }
+  },
+  "Hive: the cell 35.5_-118.0 at 2018-01-01 and 2019-07-04 is readable with its features": {
+   "ok": true,
+   "detail": {
+    "rows": [
+     [
+      "35.5_-118.0",
+      "1514764800000",
+      "2018-01-01 00:00:00",
+      "1.0",
+      "0.0",
+      "0.00954299100178207",
+      "0.049818881585931396",
+      "false",
+      "forecast_m3_7d",
+      "v1"
+     ],
+     [
+      "35.5_-118.0",
+      "1562198400000",
+      "2019-07-04 00:00:00",
+      "3.0",
+      "1.0",
+      "0.016948529676842954",
+      "0.04606955053650308",
+      "false",
+      "forecast_m3_7d",
+      "v1"
+     ]
+    ]
+   }
+  },
+  "experiment_runs: one finalized row for this run id, recorded at the commit of the run (not dirty)": {
+   "ok": true,
+   "detail": {
+    "row": [
+     [
+      "p5-backtest-d1",
+      "A-spark",
+      "live",
+      "course-assets-v1",
+      "d1e5b51",
+      "v1",
+      "f1",
+      "forecast_m3_7d:v1",
+      "{\"end\": {\"p5.catalog-d1.feed\": {\"0\": 797911}}, \"input_rows\": 797911, \"start\": \"earliest\"}",
+      "NULL",
+      "NULL",
+      "NULL",
+      "2026-12-13 18:57:33.352811",
+      "2026-12-13 19:07:58.580852"
+     ]
+    ],
+    "all_run_ids": [
+     "p2-uc1-bounded-dev-a",
+     "p2-uc1-live-dev-a",
+     "p3-bounded-dev-a",
+     "p3-bounded-dev-a",
+     "p3-live-dev-a",
+     "p3-live-dev-a",
+     "p4-bounded-dev-a",
+     "p4-live-dev-a",
+     "p5-backtest-d1"
+    ]
+   }
+  },
+  "run_id isolation: the row counts of all other run ids per table are unchanged and this run id is new": {
+   "ok": true,
+   "detail": {
+    "table_run_rows": [
+     {
+      "table": "bounded/candidates_avro",
+      "run_id": "p3-bounded-dev-a",
+      "before": 4324,
+      "after": 4324
+     },
+     {
+      "table": "bounded/candidates_avro",
+      "run_id": "p4-bounded-dev-a",
+      "before": 4324,
+      "after": 4324
+     },
+     {
+      "table": "bounded/experiment_runs",
+      "run_id": "p2-uc1-bounded-dev-a",
+      "before": 1,
+      "after": 1
+     },
+     {
+      "table": "bounded/experiment_runs",
+      "run_id": "p2-uc1-live-dev-a",
+      "before": 1,
+      "after": 1
+     },
+     {
+      "table": "bounded/experiment_runs",
+      "run_id": "p3-bounded-dev-a",
+      "before": 2,
+      "after": 2
+     },
+     {
+      "table": "bounded/experiment_runs",
+      "run_id": "p3-live-dev-a",
+      "before": 2,
+      "after": 2
+     },
+     {
+      "table": "bounded/experiment_runs",
+      "run_id": "p4-bounded-dev-a",
+      "before": 1,
+      "after": 1
+     },
+     {
+      "table": "bounded/experiment_runs",
+      "run_id": "p4-live-dev-a",
+      "before": 1,
+      "after": 1
+     },
+     {
+      "table": "bounded/experiment_runs",
+      "run_id": "p5-backtest-d1",
+      "before": 0,
+      "after": 1
+     },
+     {
+      "table": "bounded/station_health_avro",
+      "run_id": "p2-uc1-bounded-dev-a",
+      "before": 7195,
+      "after": 7195
+     },
+     {
+      "table": "bounded/station_health_avro",
+      "run_id": "p3-bounded-dev-a",
+      "before": 7195,
+      "after": 7195
+     },
+     {
+      "table": "bounded/station_health_avro",
+      "run_id": "p4-bounded-dev-a",
+      "before": 7195,
+      "after": 7195
+     },
+     {
+      "table": "bounded/triggers_avro",
+      "run_id": "p2-uc1-bounded-dev-a",
+      "before": 11454,
+      "after": 11454
+     },
+     {
+      "table": "bounded/triggers_avro",
+      "run_id": "p3-bounded-dev-a",
+      "before": 11454,
+      "after": 11454
+     },
+     {
+      "table": "bounded/triggers_avro",
+      "run_id": "p4-bounded-dev-a",
+      "before": 11454,
+      "after": 11454
+     },
+     {
+      "table": "live/candidates_avro",
+      "run_id": "p3-live-dev-a",
+      "before": 4324,
+      "after": 4324
+     },
+     {
+      "table": "live/candidates_avro",
+      "run_id": "p4-live-dev-a",
+      "before": 4324,
+      "after": 4324
+     },
+     {
+      "table": "live/predictions_avro",
+      "run_id": "p5-backtest-d1",
+      "before": 0,
+      "after": 408800
+     },
+     {
+      "table": "live/station_health_avro",
+      "run_id": "p2-uc1-live-dev-a",
+      "before": 7195,
+      "after": 7195
+     },
+     {
+      "table": "live/station_health_avro",
+      "run_id": "p3-live-dev-a",
+      "before": 7195,
+      "after": 7195
+     },
+     {
+      "table": "live/station_health_avro",
+      "run_id": "p4-live-dev-a",
+      "before": 7195,
+      "after": 7195
+     },
+     {
+      "table": "live/triggers_avro",
+      "run_id": "p2-uc1-live-dev-a",
+      "before": 11454,
+      "after": 11454
+     },
+     {
+      "table": "live/triggers_avro",
+      "run_id": "p3-live-dev-a",
+      "before": 11454,
+      "after": 11454
+     },
+     {
+      "table": "live/triggers_avro",
+      "run_id": "p4-live-dev-a",
+      "before": 11454,
+      "after": 11454
+     },
+     {
+      "table": "side/candidate_transitions_avro",
+      "run_id": "p3-bounded-dev-a",
+      "before": 4324,
+      "after": 4324
+     },
+     {
+      "table": "side/candidate_transitions_avro",
+      "run_id": "p3-live-dev-a",
+      "before": 4324,
+      "after": 4324
+     },
+     {
+      "table": "side/candidate_transitions_avro",
+      "run_id": "p4-bounded-dev-a",
+      "before": 4324,
+      "after": 4324
+     },
+     {
+      "table": "side/candidate_transitions_avro",
+      "run_id": "p4-live-dev-a",
+      "before": 4324,
+      "after": 4324
+     },
+     {
+      "table": "side/experiment_run_segments",
+      "run_id": "p4-bounded-dev-a",
+      "before": 2,
+      "after": 2
+     },
+     {
+      "table": "side/experiment_run_segments",
+      "run_id": "p4-live-dev-a",
+      "before": 2,
+      "after": 2
+     },
+     {
+      "table": "side/experiment_run_segments",
+      "run_id": "p5-backtest-d1",
+      "before": 0,
+      "after": 1
+     },
+     {
+      "table": "side/uc3_evaluation",
+      "run_id": "p5-backtest-d1",
+      "before": 0,
+      "after": 408800
+     },
+     {
+      "table": "side/uc3_labels",
+      "run_id": "p5-backtest-d1",
+      "before": 0,
+      "after": 408800
+     }
+    ],
+    "tables_of_the_new_run": [
+     "bounded/experiment_runs",
+     "live/predictions_avro",
+     "side/experiment_run_segments",
+     "side/uc3_evaluation",
+     "side/uc3_labels"
+    ]
+   }
+  },
+  "/seismic listing: every earlier file has the same size, time and checksum; every new file is of this run id; nothing removed": {
+   "ok": true,
+   "detail": {
+    "files_before": 504,
+    "files_after": 2720,
+    "files_added": 2216,
+    "dirs_added": 2194,
+    "removed_files": [],
+    "changed_files": [],
+    "added_per_table": {
+     "bounded/experiment_runs": 1,
+     "live/predictions_avro": 738,
+     "side/experiment_run_segments": 1,
+     "side/uc3_evaluation": 738,
+     "side/uc3_labels": 738
+    }
+   }
+  },
+  "reconcile (slot features and forecasts), live run in /seismic against the bounded run: 0 differences": {
+   "ok": true,
+   "detail": {
+    "slot_features": [
+     408800,
+     408800
+    ],
+    "forecasts": [
+     408800,
+     408800
+    ]
+   }
+  },
+  "memory: no OOM event; Spark containers within 2 GiB; stack peak within the cluster limits; HiveServer2 usage peak <= 1,450 MiB, metastore <= 950 MiB (docker stats usage, as in 4g)": {
+   "ok": true,
+   "detail": {
+    "spark_stage_stack_peak_gib": 3.26,
+    "spark_stage_peak_mib": {
+     "seismic-datanode-1": 427,
+     "seismic-hdfsclient": 190,
+     "seismic-kafka-1": 789,
+     "seismic-namenode-1": 518,
+     "seismic-p5d-bounded-d1": 1756,
+     "seismic-p5d-finalize-d1": 464,
+     "seismic-p5d-live-d1": 1705
+    },
+    "hive_stage_stack_peak_gib": 3.76,
+    "hive_stage_lines": [
+     "    seismic-datanode-1       peak      514 MiB (limit 640MiB)",
+     "    seismic-hiveclient       peak      185 MiB (limit 512MiB)",
+     "    seismic-hiveserver2-1    peak     1351 MiB (limit 1.5GiB)",
+     "    seismic-kafka-1          peak      689 MiB (limit 1.25GiB)",
+     "    seismic-metastore-1      peak      676 MiB (limit 1GiB)",
+     "    seismic-namenode-1       peak      518 MiB (limit 768MiB)"
+    ],
+    "hs2": {
+     "samples": 744,
+     "seconds": 152,
+     "peak_usage_mib": 1379,
+     "peak_memory_current_mib": 1536,
+     "cgroup_memory_peak_mib": 1536,
+     "limit_mib": 1536,
+     "at_end_mib": {
+      "anon": 1312,
+      "file": 106,
+      "inactive_file": 76,
+      "kernel": 12
+     },
+     "memory.events": {
+      "low": 0,
+      "high": 0,
+      "max": 36,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+     }
+    },
+    "metastore": {
+     "samples": 743,
+     "seconds": 151,
+     "peak_usage_mib": 680,
+     "peak_memory_current_mib": 1020,
+     "cgroup_memory_peak_mib": 1021,
+     "limit_mib": 1024,
+     "at_end_mib": {
+      "anon": 549,
+      "file": 457,
+      "inactive_file": 340,
+      "kernel": 11
+     },
+     "memory.events": {
+      "low": 0,
+      "high": 0,
+      "max": 0,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0
+     }
+    },
+    "note": "the gates are the usage figure of docker stats (memory.current - inactive_file, five samples a second) as in Phase 4g; memory.current itself, with the page cache, reached the 1,536 MiB limit of HiveServer2 (memory.events max 36, no OOM)"
+   }
+  },
+  "unchanged: rules.v1.json, the course assets (scorer, contract, reference producer, data), uc3_forecast.py, the model file and conf/uc3.v1.json": {
+   "ok": true,
+   "detail": {
+    "files_compared": 8025,
+    "changed": [],
+    "rules_v1_sha256": "83a631c1e2ae6823a228f4bf08264567c45968c11eba6e773eabe88b00586eb3"
+   }
+  },
+  "git: HEAD is d1e5b51 (no commit made)": {
+   "ok": true,
+   "detail": {
+    "head": "d1e5b51",
+    "status_lines_now": 3
+   }
+  }
+ }
+}

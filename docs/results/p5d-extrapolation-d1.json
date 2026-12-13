@@ -1,0 +1,46 @@
+{
+ "run_id": "p5d-slice-d1",
+ "batches": [
+  {
+   "batch": 0,
+   "messages": 20000,
+   "rows_written": 0,
+   "days": 0.0,
+   "seconds": 10.578
+  },
+  {
+   "batch": 1,
+   "messages": 20000,
+   "rows_written": 0,
+   "days": 0.0,
+   "seconds": 2.268
+  },
+  {
+   "batch": 2,
+   "messages": 15312,
+   "rows_written": 101360,
+   "days": 181.0,
+   "seconds": 108.528
+  }
+ ],
+ "days_written_in_slice": 181.0,
+ "batch_seconds": 121.37400000000001,
+ "startup_seconds": 13.833481899999995,
+ "message_seconds": {
+  "pooled": 0.00032115,
+  "worst": 0.0005289
+ },
+ "day_seconds": {
+  "pooled": 0.5724339845303867,
+  "worst": 0.5724339845303867
+ },
+ "feed_messages": 797911,
+ "full_run_days": 730,
+ "one_run_seconds": {
+  "pooled": 687.9594082571823,
+  "worst": 853.7254185071822,
+  "upper_bound": 6106.956170394779
+ },
+ "limit_seconds": 7200,
+ "within_limit_at_upper_bound": true
+}
