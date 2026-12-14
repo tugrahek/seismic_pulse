@@ -704,14 +704,14 @@ Grading weights (§8.3): UC1 15, UC2 15, UC3 15, UC4 10, Kappa 15, Robustness 20
 
 ### Phase 6: UC4 early magnitude
 
-- **Status:** Plan approved 2026-12-14 (conditional go); 6a and 6b done, 6c-6f not started.
+- **Status:** Plan approved 2026-12-14 (conditional go); 6a, 6b and 6c done, 6d-6f not started.
 - **Steps:**
   - 6a: the UC4 core without a cluster (`src/seismic/uc4.py`, `conf/uc4.v1.json`), an additive and default-off hook in the UC1 core,
     tests, the offline Dev-day feature table. Done.
   - 6b: the Spark path on scratch topics `p6.*` and `/spike/phase6`: UC1 publishing the features, a job that runs the UC2 core and the UC4
     join in one query (the UC2 and UC3 job files stay as they are), the Dev hour live and bounded against the Phase 4 hour runs, the Dev day
     through the live path, interruption tests, Hive. Done. The course ordering fixtures through Spark were not run (the core covers them in 6a).
-  - 6c: training rows from the 7,962 training windows through the same code, the fit with Spark MLlib, the 2018 validation. Stop before git.
+  - 6c: training rows from the 7,962 training windows through the same code, the fit with Spark MLlib, the 2018 validation. Done.
   - 6d: Dev-day acceptance runs into `/seismic` under new run ids (UC1, UC2 and UC4 under one run id), scorer, reconcile, Hive. Stop before git.
   - 6e: the two `--speed 1` latency windows (M7.1 and M6.4, needs the 2019-07-04 files of the five Dev stations), lead times, latency
     budget for L = 1 s and 5 s (analytic). Stop before git.
@@ -764,6 +764,25 @@ Grading weights (§8.3): UC1 15, UC2 15, UC3 15, UC4 10, Kappa 15, Robustness 20
     1,450), raw cgroup peak 1,064.6 MiB of 1,536 (no `max` or OOM event), read once at the end.
   - Memory: Spark containers 1,465 and 1,360 MiB in the hour runs, UC1 1,900 of 2,048 MiB and UC2+UC4 1,467 MiB in the day run (stack 4.96 GiB);
     NameNode 460-465 MiB; 0 OOM events. `/seismic` listing identical before and after; no `seis.*` topic.
+- **Phase 6c results** (evidence `docs/results/p6c-uc4-training-c1.json`; tag c1, scratch `/spike/phase6/p6c-c1`; model `conf/models/eew_magnitude.v1.json`; 805 host tests pass, 1 skipped):
+  - Rows: the training windows go through the unchanged 6a core offline in the replay image (UC1 hook, UC2 core, UC4 join; not through Kafka and Spark), in 474 clusters
+    of windows; same-station windows that overlap are one stream (60 pairs, at most 1 sample of rounding per join). Funnel: 7,962 windows -> 8,811 TRIGGER_ON ->
+    871 PRELIMINARY -> 60 incomplete -> 811 with three valid windows -> 278 excluded (266 pick tolerance, 8 near event, 3 membership mismatch, 1 mixed events) ->
+    533 usable (501 train 2010-2017, 32 validation 2018); 425 of 492 events have a row. Train magnitudes 2.5 to 4.45, validation 2.5 to 4.2.
+  - Label and exclusions: the catalog magnitude of the event whose picks lie within 1 s of the three member triggers (picks are no feature); usable members trigger
+    0.01 to 0.41 s after the pick (5th to 95th percentile); events within 90 s of another event are left out.
+  - Fit: Spark MLlib `LinearRegression` (regParam 0, normal equations, no scaling), no variant compared and nothing chosen on 2018: M = 4.906333 + 0.571466 mean_log_pd +
+    0.091253 mean_tauc + 0.933402 mean_log_dist. Two fits give bit-identical coefficients and predictions; NumPy lstsq agrees to 5.5e-13; Spark predictions equal
+    `mlplatform.score` on 533 rows to 4.4e-16.
+  - Feature parity: 131 candidates (393 windows) equal `dsp.pd_tauc` on the unchunked trace exactly (difference 0.0).
+  - 2018 validation (32 rows, 30 events): MAE 0.251, RMSE 0.297, bias -0.020 (constant training mean: MAE 0.354). By bin (n, MAE, bias): 2.5-3.0 18, 0.216, +0.154;
+    3.0-3.5 9, 0.255, -0.171; 3.5-4.0 4, 0.317, -0.317; 4.0+ 1, 0.591, -0.591. Residual against magnitude: slope -0.52 (correlation -0.75; training the same, -0.52):
+    large events are underestimated, reported and not corrected. The one M>=4 validation row (M4.2) is predicted 3.61 and not alerted; on the training rows 2 of 17 M>=4 rows
+    are alerted. The validation rests on 32 rows and one M>=4 event.
+  - Open: in 3 of 811 candidates the UC4 membership rule ("first TRIGGER_ON of the station in the window") picks a different trigger than UC2's own group (UC2 had used the
+    earlier one for another candidate); the rows are flagged `consistent` false, left out of training, and the rule is to be fixed in 6d (the Dev day matched 986 of 986).
+  - Run time and memory: rows 130 s, each fit 11 s; Spark container peak 837 and 804 MiB of 2 GiB, stack 2.23 GiB, 0 OOM events; `/seismic` listing unchanged, no `seis.*` topic.
+    The model records `source_commit` 0477731-dirty (the tree of this commit's code).
 - **Goal:** estimate magnitude from the first 3 s of P wave, decide whether to alert, and measure the latency of doing so
   (§4 UC4).
 - **Prerequisites:** Phases 2 and 3 (candidates, `PRELIMINARY` events); model format and registry from Phase 5; static files and
@@ -908,3 +927,4 @@ Grading weights (§8.3): UC1 15, UC2 15, UC3 15, UC4 10, Kappa 15, Robustness 20
 | 2026-12-14 | 5 | 5e done, Phase 5 done: five UC3 figures from the existing results, README results table, open items of Phase 5 listed | No new run, no number changed |
 | 2026-12-14 | 6 | 6a done: UC4 core, default-off feature hook in the UC1 core, offline Dev-day features, membership checked against UC2 for 986 of 986 candidates | Plan approved with 6b and 6c as stop-before-git steps; no cluster used |
 | 2026-12-14 | 6 | 6b done: UC4 flag in UC1, UC2+UC4 job with a placeholder model, Dev hour and Dev day through the live path, recovery cases exact, Hive; `sinks._check_same` made MAP-safe | Scratch runs only; the model is trained in 6c |
+| 2026-12-14 | 6 | 6c done: training rows from the 7,962 windows through the unchanged 6a core (533 usable), MLlib OLS fit, 2018 validation MAE 0.251; model `eew_magnitude.v1` | Scratch only; 3 membership mismatches to fix in 6d |

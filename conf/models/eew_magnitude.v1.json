@@ -1,0 +1,53 @@
+{
+  "model_name": "eew_magnitude",
+  "model_version": "v1",
+  "type": "linear",
+  "feature_version": "f1",
+  "features": [
+    "mean_log_pd",
+    "mean_tauc",
+    "mean_log_dist"
+  ],
+  "coefficients": [
+    0.5714655722802977,
+    0.09125328037967093,
+    0.933401928937316
+  ],
+  "intercept": 4.906332826267306,
+  "training": {
+    "method": "ordinary least squares, Spark MLlib LinearRegression (regParam 0, elasticNetParam 0, normal equations, no scaling)",
+    "spark_version": "4.0.2",
+    "label": "catalog magnitude of the event whose P picks confirm the three member triggers (+-1 s)",
+    "train_years": "2010-2017",
+    "validation_years": "2018-2018",
+    "no_2019_data": true,
+    "rows_train": 501,
+    "rows_validation": 32,
+    "events_train": 395,
+    "events_validation": 30,
+    "train_magnitude_range": [
+      2.5,
+      4.45
+    ],
+    "train_feature_ranges": {
+      "mean_log_pd": [
+        -7.439286533808029,
+        -4.101079582314505
+      ],
+      "mean_tauc": [
+        0.09647994402704972,
+        2.2886002550455897
+      ],
+      "mean_log_dist": [
+        1.0072836336451785,
+        2.120252742609271
+      ]
+    },
+    "alert_magnitude": 4.0,
+    "source_commit": "0477731-dirty",
+    "rows_sha256": "64f6512c9bb9a82b9df18ead76ef3744bd6855535fd6dbcd7498e66d305f117a",
+    "builder": "src/replay/uc4_training_rows.py",
+    "fit_job": "src/jobs/uc4_train.py",
+    "note": "Trained on M2.5-M4.45 events within 100 km of the M7.1 epicentre; larger events are an extrapolation and are expected to be underestimated."
+  }
+}
