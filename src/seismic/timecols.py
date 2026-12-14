@@ -10,7 +10,7 @@ POINTS_IN_TIME = {
     "station_health_avro": ("minute_event_ms",),
     "candidates_avro": ("first_trigger_event_ms",),
     "late_chunks": ("start_event_ms", "clock_ms"),
-    "predictions_avro": ("event_ms", "emitted_wall_ms"),   # UC4 adds third_chunk_arrival_wall_ms and ready_wall_ms
+    "predictions_avro": ("event_ms", "third_chunk_arrival_wall_ms", "ready_wall_ms", "emitted_wall_ms"),   # the two UC4 wall fields (null for UC3)
 }
 DURATIONS = ("mean_delay_ms",)
 

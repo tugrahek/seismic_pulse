@@ -704,7 +704,7 @@ Grading weights (§8.3): UC1 15, UC2 15, UC3 15, UC4 10, Kappa 15, Robustness 20
 
 ### Phase 6: UC4 early magnitude
 
-- **Status:** Plan approved 2026-12-14 (conditional go); 6a, 6b and 6c done, 6d-6f not started.
+- **Status:** Plan approved 2026-12-14 (conditional go); 6a, 6b, 6c and 6d done, 6e-6f not started.
 - **Steps:**
   - 6a: the UC4 core without a cluster (`src/seismic/uc4.py`, `conf/uc4.v1.json`), an additive and default-off hook in the UC1 core,
     tests, the offline Dev-day feature table. Done.
@@ -712,7 +712,7 @@ Grading weights (§8.3): UC1 15, UC2 15, UC3 15, UC4 10, Kappa 15, Robustness 20
     join in one query (the UC2 and UC3 job files stay as they are), the Dev hour live and bounded against the Phase 4 hour runs, the Dev day
     through the live path, interruption tests, Hive. Done. The course ordering fixtures through Spark were not run (the core covers them in 6a).
   - 6c: training rows from the 7,962 training windows through the same code, the fit with Spark MLlib, the 2018 validation. Done.
-  - 6d: Dev-day acceptance runs into `/seismic` under new run ids (UC1, UC2 and UC4 under one run id), scorer, reconcile, Hive. Stop before git.
+  - 6d: Dev-day acceptance run into `/seismic` under a new run id (UC1, UC2 and UC4 under one run id), the same chain bounded as a scratch run in `/spike`, scorer, reconcile, Hive; the UC4 member rule fixed first. Done; `p6-val2018-a` of the plan was not run (decision).
   - 6e: the two `--speed 1` latency windows (M7.1 and M6.4, needs the 2019-07-04 files of the five Dev stations), lead times, latency
     budget for L = 1 s and 5 s (analytic). Stop before git.
   - 6f: figures and docs.
@@ -783,6 +783,17 @@ Grading weights (§8.3): UC1 15, UC2 15, UC3 15, UC4 10, Kappa 15, Robustness 20
     earlier one for another candidate); the rows are flagged `consistent` false, left out of training, and the rule is to be fixed in 6d (the Dev day matched 986 of 986).
   - Run time and memory: rows 130 s, each fit 11 s; Spark container peak 837 and 804 MiB of 2 GiB, stack 2.23 GiB, 0 OOM events; `/seismic` listing unchanged, no `seis.*` topic.
     The model records `source_commit` 0477731-dirty (the tree of this commit's code).
+  - Correction (6d): after the membership fix of 6d the 3 mismatch candidates fall under pick tolerance, so the exclusions read 269 / 8 / 1 / 0 (pick tolerance, near event, mixed events, membership mismatch)
+    instead of 266 / 8 / 1 / 3; the 533 usable rows and the coefficients are unchanged (fit difference 5.5e-13). The 6c results file is left as it was written.
+- **Phase 6d results** (evidence `docs/results/p6d-dev-day-check-a.json`, `p6d-scorer-uc4-p6-live-dev-a.json`, `p6d-dev-day-bias-a.json`; tag a; model `eew_magnitude` v1, no retraining; 817 host tests pass, 1 skipped, plus the guard tests; the runs record `744ed73-dirty`, the code of this commit):
+  - Fix: UC4 uses the member triggers UC2 itself used (`uc4_groups.GroupTracingUc2`, a subclass that wraps the private `Uc2._place`; `uc2*` unchanged); without that note the join keeps the 6a rule. The 3 known cases of the training windows now match UC2 (fixture `tests/data/uc4_membership_cases.json`), all 811 training candidates are consistent, the Dev day matches 986 of 986; a guard test fails when `_place` changes its signature or its group rule. `reconcile.py --uc4` and the Parquet twins of the two UC4 wall fields are new.
+  - Runs: `p6-live-dev-a` live into `/seismic` (UC1 with the UC4 flag 7.5 min, UC2+UC4 job consumed 59,821 of 59,821 messages) and `p6-bounded-dev-a` as a scratch run under `/spike/phase6/p6d-bounded-a`; one finalized `experiment_runs` row each, `model_versions` `eew_magnitude:v1`; 0 `seis.*` topics.
+  - Acceptance: 986 candidates, 986 predictions, 986 distinct, 0 unscored, members equal UC2's group 986 of 986, 0 inconsistent; Pd and tau_c equal the 6a table (0.0), mean features and predictions equal v1 on the same features within 1.8e-15; live against bounded 0 differences (triggers 11,454, health 7,195, candidates 986, matches 637, predictions 986, UC4 rows 986, unscored 0); UC1 and UC2 rows equal `p4-live-dev-a` (candidates 4,324, history 4,324); `/seismic` before and after (size, time, checksum): 0 removed, 0 changed, 181 new files, all of the live run.
+  - Scorer UC4 (`--uc 2,4`, 2019-07-06): 986 predictions, MAE 0.481 on the 637 matched to a catalog event, 12 hits, 60 misses, 5 false alarms (17 alerted); latencies (scoring median 9.2 s, p95 14.1 s; end to end 9.6 s, 14.7 s) come from a max-speed replay and mean nothing.
+  - Underestimation (reported, not corrected; bias = prediction - catalog magnitude): M3.5-4.0 -0.10 (n 60), M4.0-4.5 -0.30 (10), M4.5-5.0 -0.57 (8), M5.0+ -1.34 (3); M7.1 predicted 4.76, M5.5 4.45, M5.44 4.83 (all alerted); below M3 +0.59 (n 464).
+  - Hive (UTC): counts equal the files (candidates 4,324, triggers 11,454, health 7,195, history 4,324, predictions 986 with 17 alerted); `SHOW PARTITIONS` equals the HDFS leaf folders (predictions 731, the other tables 1); 986 predictions joined to their PRELIMINARY candidate; wall order violations 0.
+  - Memory: UC1 Spark container 1,876 of 2,048 MiB, UC2+UC4 1,485 MiB, stack 4.70 GiB (Spark stage) and 3.75 GiB (Hive stage); HiveServer2 usage 1,294 MiB (gate 1,450), raw cgroup peak 1,460.6 of 1,536 MiB, 0 `max` and 0 OOM events; NameNode 471 MiB; 0 OOM events.
+  - Not run: `p6-val2018-a` (the 2018 validation through the pipeline into `/seismic`; it needs a replay builder for the training windows). The 2018 MAE 0.251 stays the one of 6c, from rows.
 - **Goal:** estimate magnitude from the first 3 s of P wave, decide whether to alert, and measure the latency of doing so
   (§4 UC4).
 - **Prerequisites:** Phases 2 and 3 (candidates, `PRELIMINARY` events); model format and registry from Phase 5; static files and
@@ -928,3 +939,4 @@ Grading weights (§8.3): UC1 15, UC2 15, UC3 15, UC4 10, Kappa 15, Robustness 20
 | 2026-12-14 | 6 | 6a done: UC4 core, default-off feature hook in the UC1 core, offline Dev-day features, membership checked against UC2 for 986 of 986 candidates | Plan approved with 6b and 6c as stop-before-git steps; no cluster used |
 | 2026-12-14 | 6 | 6b done: UC4 flag in UC1, UC2+UC4 job with a placeholder model, Dev hour and Dev day through the live path, recovery cases exact, Hive; `sinks._check_same` made MAP-safe | Scratch runs only; the model is trained in 6c |
 | 2026-12-14 | 6 | 6c done: training rows from the 7,962 windows through the unchanged 6a core (533 usable), MLlib OLS fit, 2018 validation MAE 0.251; model `eew_magnitude.v1` | Scratch only; 3 membership mismatches to fix in 6d |
+| 2026-12-14 | 6 | 6d done: UC4 member triggers taken from UC2's own group, Dev-day run `p6-live-dev-a` in `/seismic` with `eew_magnitude` v1 (986 of 986, reconcile 0 differences, scorer MAE 0.481), Hive | `p6-val2018-a` not run; 6c exclusion counts corrected (269 / 8 / 1 / 0) |

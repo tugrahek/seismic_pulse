@@ -1,0 +1,84 @@
+{
+ "run_id": "p6-live-dev-a",
+ "model_versions": [
+  "v1"
+ ],
+ "predictions": 986,
+ "matched_to_a_catalog_event": 637,
+ "unmatched_candidates": 349,
+ "by_catalog_magnitude": {
+  "0.0-3.0": {
+   "n": 464,
+   "mae": 0.5896207850247296,
+   "bias": 0.5870840370361095,
+   "alerted": 0
+  },
+  "3.0-3.5": {
+   "n": 92,
+   "mae": 0.12155778776945021,
+   "bias": 0.043831798920677026,
+   "alerted": 0
+  },
+  "3.5-4.0": {
+   "n": 60,
+   "mae": 0.1618266689031276,
+   "bias": -0.09921302729561367,
+   "alerted": 3
+  },
+  "4.0-4.5": {
+   "n": 10,
+   "mae": 0.3139955014370983,
+   "bias": -0.2963630470490715,
+   "alerted": 4
+  },
+  "4.5-5.0": {
+   "n": 8,
+   "mae": 0.5662895411083606,
+   "bias": -0.5662895411083606,
+   "alerted": 5
+  },
+  "5.0+": {
+   "n": 3,
+   "mae": 1.335098000315526,
+   "bias": -1.335098000315526,
+   "alerted": 3
+  }
+ },
+ "all_matched": {
+  "n": 637,
+  "mae": 0.4806162106823172,
+  "bias": 0.4065737774684711
+ },
+ "events_m5_or_more": [
+  {
+   "event_id": "38457511",
+   "magnitude": 7.1,
+   "predictions": [
+    4.76
+   ],
+   "alerted": [
+    true
+   ]
+  },
+  {
+   "event_id": "38457687",
+   "magnitude": 5.5,
+   "predictions": [
+    4.45
+   ],
+   "alerted": [
+    true
+   ]
+  },
+  {
+   "event_id": "38457847",
+   "magnitude": 5.44,
+   "predictions": [
+    4.83
+   ],
+   "alerted": [
+    true
+   ]
+  }
+ ]
+}

@@ -17,7 +17,7 @@ import pandas as pd
 from pyspark.sql import types as T
 from pyspark.sql.streaming import StatefulProcessor, StatefulProcessorHandle
 
-from seismic import uc2, uc4
+from seismic import uc2, uc4, uc4_groups
 from seismic.uc2_stateful import OUTPUT_FIELDS as UC2_FIELDS, STATE_SIZE
 
 OUTPUT_FIELDS = tuple(f for f in UC2_FIELDS if f[0] not in ("state_bytes", "messages")) + (
@@ -72,9 +72,9 @@ class Uc4Processor(StatefulProcessor):
         # the batch of one key arrives as several frames in no guaranteed order: restore each topic's log order
         batch = pd.concat(list(rows), ignore_index=True).sort_values(["topic", "partition", "offset"], kind="stable")
         if self.state2.exists():
-            core2 = uc2.Uc2.load(self.state2.get()[0], self.params, self.stations, self.partitions)
+            core2 = uc4_groups.GroupTracingUc2.load(self.state2.get()[0], self.params, self.stations, self.partitions)
         else:
-            core2 = uc2.Uc2(self.params, self.stations, self.partitions)
+            core2 = uc4_groups.GroupTracingUc2(self.params, self.stations, self.partitions)
         if self.state4.exists():
             core4 = uc4.Uc4.load(self.state4.get()[0], self.uc4_params, self.stations, self.model)
         else:

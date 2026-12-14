@@ -1,0 +1,37 @@
+{
+ "run_id": "p6-live-dev-a",
+ "window": [
+  "2019-07-06T00:00:00Z",
+  "2019-07-07T00:00:00Z"
+ ],
+ "scorer_version": "1.0.0",
+ "uc2": {
+  "candidates": 986,
+  "discarded_share": 0.28093306288032455,
+  "matched_rate": 0.8984485190409027,
+  "false_candidates_per_day": 72.0,
+  "catalog_recall_m2_5_within_100km": 0.2604501607717042,
+  "group_matches_agreeing_with_official": 0.9937205651491365,
+  "time_to_match_s": {
+   "median": 57953.25,
+   "p95": 477417.6237999999
+  }
+ },
+ "uc4": {
+  "v1": {
+   "predictions": 986,
+   "mae_magnitude": 0.4806162106823172,
+   "hits": 12,
+   "misses": 60,
+   "false_alarms": 5,
+   "scoring_latency_ms": {
+    "median": 9155.5,
+    "p95": 14095.5
+   },
+   "end_to_end_latency_ms": {
+    "median": 9620.5,
+    "p95": 14697.25
+   }
+  }
+ }
+}

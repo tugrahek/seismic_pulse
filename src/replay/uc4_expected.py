@@ -25,7 +25,7 @@ def main():
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
     from seismic import config as cfgmod
-    from seismic import uc2, uc4
+    from seismic import uc2, uc4, uc4_groups
     rules = cfgmod.load(a.rules).raw
     params4 = uc4.Params.from_config(cfgmod.load(a.uc4_config).raw, int(rules["uc2"]["window_ms"]))
     stations = uc2.load_stations("/assets/data/stations.csv")
@@ -40,7 +40,7 @@ def main():
     log += [{"type": "trigger_features", **{k: r[k] for k in ("seed_id", "trigger_event_ms", "status", "pd", "tauc",
                                                               "third_chunk_arrival_wall_ms", "ready_wall_ms")}} for r in features]
     log.append({"type": "end_of_input"})
-    core2, core4 = uc2.Uc2(uc2.Params.from_rules(rules), stations, 1), uc4.Uc4(params4, stations, model)
+    core2, core4 = uc4_groups.GroupTracingUc2(uc2.Params.from_rules(rules), stations, 1), uc4.Uc4(params4, stations, model)
     out = []
     for m in log:
         out += uc4.step(core2, core4, m, None)

@@ -23,9 +23,11 @@ Uc4. Joins the PRELIMINARY candidates of UC2 with the features of their first th
   frontier          {"type": "frontier", "frontier_ms"}   UC2's frontier: no later candidate has a first trigger before it
                                                           minus the association window; the state is pruned with it
   end_of_input
-Station i of a candidate is the first TRIGGER_ON of that station in [first trigger, state_event_ms] (state_event_ms of a
-PRELIMINARY row is the trigger that completed the group of three); the tests compare this rule with UC2's own association on the
-real Dev day. The candidate waits until the features of all three triggers are known (valid or not); how the messages interleave
+Station i of a candidate is the trigger UC2 used for it: the candidate message carries "members" ([[seed_id, trigger_ms], ...] from
+uc4_groups.GroupTracingUc2, which notes the group UC2 builds). Without that key (a plain uc2.Uc2, a candidate read from a table) the join falls back to
+the first TRIGGER_ON of the station in [first trigger, state_event_ms] (state_event_ms of a PRELIMINARY row is the trigger that completed
+the group of three), the rule of 6a; it differs from UC2 when UC2 had used the earlier trigger of a station for another candidate.
+The candidate waits until the features of all three triggers are known (valid or not); how the messages interleave
 changes when a row appears, never what it holds. Each PRELIMINARY candidate ends in exactly one row: a 'prediction' (with a model),
 or 'unscored' with a reason. A 'uc4_features' record (the training row and the audit of every prediction) is written for every
 candidate whose three windows are valid, with or without a model.
@@ -267,8 +269,12 @@ class Uc4:
         if cid in self.done or cid in self.waiting:
             return []
         members = list(c["stations"])[:3]
-        times = [self._member(s, t0, t3) for s in members] if len(members) == 3 else []
-        if len(members) < 3 or any(t is None for t in times):
+        group = c.get("members")  # UC2's own group (uc4_groups.GroupTracingUc2): the triggers UC2 used, in its order
+        if group is not None:
+            times = [int(t) for s, t in group[:3]] if [s for s, _ in group[:3]] == members else []
+        else:
+            times = [self._member(s, t0, t3) for s in members] if len(members) == 3 else []
+        if len(members) < 3 or len(times) < 3 or any(t is None for t in times):
             self.done[cid] = t0
             reason = "stations" if len(members) < 3 else "member_trigger_missing"
             return [{"record_type": UNSCORED, "candidate_id": cid, "first_trigger_event_ms": t0, "reason": reason}]
@@ -367,9 +373,11 @@ def step(core2, core4: Uc4, m: dict, wall_ms=None) -> list:
         core4.feed(m, wall_ms)
     before = core2.done_f
     out = core2.feed(m)
+    groups = getattr(core2, "groups", None)  # a GroupTracingUc2 notes the triggers of the group it builds; a plain Uc2 does not
     for r in list(out):
         if r["record_type"] == "candidate" and r["state"] == "PRELIMINARY":
-            out += core4.feed(r, wall_ms)
+            note = groups.pop(r["candidate_id"], None) if groups is not None else None
+            out += core4.feed(r if note is None else {**r, "members": note}, wall_ms)
     if core2.done_f is not None and core2.done_f != before:
         out += core4.feed({"type": "frontier", "frontier_ms": core2.done_f}, wall_ms)
     if kind == "end_of_input":

@@ -7,7 +7,7 @@
   report.json       the counts of every step, the exclusions by magnitude bin and station, the feature parity check, the run time
 
 No feature code is written here. Every window goes through the code of the live pipeline: seismic.uc1.Uc1Partition with the UC4 hook
-switched on (a trigger, its 300 samples of velocity, dsp.pd_tauc), the UC2 core (uc2.Uc2, unchanged) for the PRELIMINARY candidates and the
+switched on (a trigger, its 300 samples of velocity, dsp.pd_tauc), the UC2 core (uc2.Uc2, unchanged, through uc4_groups.GroupTracingUc2 that also notes UC2's group) for the PRELIMINARY candidates and the
 join seismic.uc4.Uc4 through uc4.step, with no model. The windows are fed as the reference producer feeds a stream: 2 s chunks cut by
 miniseed_to_chunks, a heartbeat for every second of event time, a chunk when its end is reached. Windows of one station that overlap in
 time (events less than 70 s apart) are one stream: the files are concatenated and the helper merges the identical samples, as it does for
@@ -110,13 +110,14 @@ def main():
     ap.add_argument("--parity-modulus", type=int, default=6, help="every n-th candidate (by hash of its id) is checked against the unchunked trace")
     ap.add_argument("--train-years", default="2010-2017")
     ap.add_argument("--valid-years", default="2018-2018")
+    ap.add_argument("--dump-cluster", type=int, action="append", default=[], help="write the trigger log and the PRELIMINARY candidates of this cluster to cluster_<n>.json (test fixtures)")
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
     sys.path.insert(0, os.path.join(a.assets, "seismohelpers", "python"))
     import seismohelpers as sh
     from seismohelpers import dsp
     from seismic import config as cfgmod
-    from seismic import uc1, uc2, uc4
+    from seismic import uc1, uc2, uc4, uc4_groups
 
     started = time.perf_counter()
     y0, y1 = map(int, a.years.split("-"))
@@ -212,11 +213,15 @@ def main():
         log += [{"type": "trigger_features", **{k: r[k] for k in ("seed_id", "trigger_event_ms", "status", "pd", "tauc",
                                                                   "third_chunk_arrival_wall_ms", "ready_wall_ms")}} for r in feats]
         log.append({"type": "end_of_input"})
-        core2, core4 = uc2.Uc2(params2, stations, 1), uc4.Uc4(params4, stations, None)
+        core2, core4 = uc4_groups.GroupTracingUc2(params2, stations, 1), uc4.Uc4(params4, stations, None)
         out = []
         for m in log:
             out += uc4.step(core2, core4, m, None)
         prelim = [r for r in out if r["record_type"] == uc2.CANDIDATE and r["state"] == uc2.PRELIMINARY]
+        if ci in a.dump_cluster:
+            os.makedirs(a.out, exist_ok=True)
+            with open(os.path.join(a.out, f"cluster_{ci}.json"), "w", encoding="utf-8", newline="\n") as f:
+                json.dump({"cluster": ci, "log": [m for m in log if m["type"] == "trigger"], "candidates": prelim}, f)
         candidates_n += len(prelim)
         cand_per_cluster.append(len(prelim))
         unscored += [{**r, "cluster": ci} for r in out if r["record_type"] == uc4.UNSCORED]

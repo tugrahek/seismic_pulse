@@ -14,6 +14,10 @@ With --uc3 the runs are UC3 runs (a different set of tables, nothing of UC1 and 
   slot_features   entity_id, event_ms: the eight features, the base rate and is_warmup of a cell at a slot (from predictions_avro,
                   where every row carries its features; the rows of several model versions must agree)
   forecasts       model_name, model_version, entity_id, event_ms: prediction, baseline, is_warmup
+With --uc4 the runs are UC1+UC2+UC4 runs (Phase 6): the four tables above, and on top of them
+  predictions     model_name, model_version, entity_id: event_ms, prediction, alerted and the features map (model eew_magnitude)
+  uc4_features    candidate_id: the member stations and their trigger times, consistent, the features map (side table, one row per candidate)
+  uc4_unscored    candidate_id: the reason (no row on either side is not an error)
 Only rows of the two given run ids are read. Not compared: run_id, wall-clock columns (*_wall_ms) and derived timestamp
 columns (*_ts). Of a candidate only the final state counts, not the way there.
 
@@ -39,6 +43,8 @@ from scorer import STATE_RANK  # noqa: E402
 TABLES = ("triggers_avro", "station_health_avro", "candidates_avro", "candidate_transitions_avro")
 KEYS = {"triggers": ("trigger_id",), "station_health": ("seed_id", "minute_event_ms"), "candidates": ("candidate_id",),
         "matches": ("catalog_event_id",)}
+UC4_TABLES = ("predictions_avro", "uc4_features", "uc4_unscored")
+UC4_KEYS = {"predictions": ("model_name", "model_version", "entity_id"), "uc4_features": ("candidate_id",), "uc4_unscored": ("candidate_id",)}
 UC3_KEYS = {"slot_features": ("entity_id", "event_ms"), "forecasts": ("model_name", "model_version", "entity_id", "event_ms")}
 EXAMPLES = 5
 
@@ -143,6 +149,16 @@ def uc3_sides(rows: list, run_id: str) -> dict:
     return {"slot_features": slot, "forecasts": forecasts}
 
 
+def uc4_sides(tables: dict, run_id: str) -> dict:
+    """The UC4 tables of one run; a run without predictions is an error, one without unscored candidates is not."""
+    mine = lambda t: [{**r, **({"features": feature_map(r["features"])} if "features" in r else {})} for r in tables[t] if r.get("run_id") == run_id]
+    preds = [r for r in mine("predictions_avro") if r.get("model_name") == "eew_magnitude"]
+    if not preds:
+        raise NothingToCompare(f"run id {run_id} has no eew_magnitude rows in predictions_avro")
+    return {"predictions": keyed(preds, UC4_KEYS["predictions"]), "uc4_features": keyed(mine("uc4_features"), UC4_KEYS["uc4_features"]),
+            "uc4_unscored": keyed(mine("uc4_unscored"), UC4_KEYS["uc4_unscored"])}
+
+
 def compare(live: Side, bounded: Side) -> dict:
     only_live, only_bounded = sorted(live.keys - bounded.keys), sorted(bounded.keys - live.keys)
     differs, by_column = [], Counter()
@@ -168,12 +184,17 @@ def total(table: dict) -> int:
             + table["duplicate"]["live"] + table["duplicate"]["bounded"])
 
 
-def reconcile(export: str, live_run: str, bounded_run: str, uc3: bool = False) -> dict:
+def reconcile(export: str, live_run: str, bounded_run: str, uc3: bool = False, uc4: bool = False) -> dict:
     if live_run == bounded_run:
         raise NothingToCompare(f"both run ids are {live_run}")
     if uc3:
         rows = load(export, "predictions_avro")
         live, bounded, keys = uc3_sides(rows, live_run), uc3_sides(rows, bounded_run), UC3_KEYS
+    elif uc4:
+        tables = {t: load(export, t) for t in TABLES + UC4_TABLES}
+        live = {**sides(tables, live_run), **uc4_sides(tables, live_run)}
+        bounded = {**sides(tables, bounded_run), **uc4_sides(tables, bounded_run)}
+        keys = {**KEYS, **UC4_KEYS}
     else:
         tables = {t: load(export, t) for t in TABLES}
         live, bounded, keys = sides(tables, live_run), sides(tables, bounded_run), KEYS
@@ -203,6 +224,7 @@ def main(argv=None) -> int:
     ap.add_argument("--live-run-id", required=True)
     ap.add_argument("--bounded-run-id", required=True)
     ap.add_argument("--uc3", action="store_true", help="the runs are UC3 runs: compare slot features and forecasts")
+    ap.add_argument("--uc4", action="store_true", help="the runs are UC1+UC2+UC4 runs: also compare predictions and the UC4 side tables")
     ap.add_argument("--out", help="write the JSON report here (a new file outside the export) instead of stdout")
     a = ap.parse_args(argv)
     if a.out:
@@ -211,7 +233,7 @@ def main(argv=None) -> int:
         if os.path.abspath(a.out).startswith(os.path.abspath(a.export) + os.sep):
             ap.error("--out lies inside the export")
     try:
-        report = reconcile(a.export, a.live_run_id, a.bounded_run_id, a.uc3)
+        report = reconcile(a.export, a.live_run_id, a.bounded_run_id, a.uc3, a.uc4)
     except NothingToCompare as error:
         print(f"nothing compared: {error}", file=sys.stderr)
         return 2
