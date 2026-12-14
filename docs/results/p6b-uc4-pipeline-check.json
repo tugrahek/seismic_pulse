@@ -1,0 +1,672 @@
+{
+ "description": "Phase 6b: UC4 feature flag in UC1 and the UC2+UC4 job on the Dev hour and the Dev day, live and bounded, with interruption tests. Scratch only (/spike/phase6, topics p6.*); /seismic and seis.* untouched. The model is the placeholder eew_magnitude.p6b-placeholder (hand-set, not trained).",
+ "code": "working tree on d8d56a4 (runs record -dirty)",
+ "dev_hour_tag_a": {
+  "run_ids": [
+   "p6b-live-a",
+   "p6b-bounded-a",
+   "p6b-off-a"
+  ],
+  "flag_off_equals_phase4_bounded": {
+   "triggers_avro": {
+    "rows": 476,
+    "other_rows": 476,
+    "only_here": 0,
+    "only_other": 0
+   },
+   "station_health_avro": {
+    "rows": 295,
+    "other_rows": 295,
+    "only_here": 0,
+    "only_other": 0
+   }
+  },
+  "flag_on_live_equals_flag_off": {
+   "triggers_avro": {
+    "rows": 476,
+    "other_rows": 476,
+    "only_here": 0,
+    "only_other": 0
+   },
+   "station_health_avro": {
+    "rows": 295,
+    "other_rows": 295,
+    "only_here": 0,
+    "only_other": 0
+   }
+  },
+  "flag_on_bounded_equals_flag_off": {
+   "triggers_avro": {
+    "rows": 476,
+    "other_rows": 476,
+    "only_here": 0,
+    "only_other": 0
+   },
+   "station_health_avro": {
+    "rows": 295,
+    "other_rows": 295,
+    "only_here": 0,
+    "only_other": 0
+   }
+  },
+  "uc2_live_equals_phase4": {
+   "candidates_avro": {
+    "rows": 182,
+    "other_rows": 182,
+    "only_here": 0,
+    "only_other": 0
+   },
+   "candidate_transitions_avro": {
+    "rows": 182,
+    "other_rows": 182,
+    "only_here": 0,
+    "only_other": 0
+   }
+  },
+  "uc2_bounded_equals_phase4": {
+   "candidates_avro": {
+    "rows": 182,
+    "other_rows": 182,
+    "only_here": 0,
+    "only_other": 0
+   },
+   "candidate_transitions_avro": {
+    "rows": 182,
+    "other_rows": 182,
+    "only_here": 0,
+    "only_other": 0
+   }
+  },
+  "predictions_live": {
+   "rows": 41,
+   "distinct_candidates": 41,
+   "repeated": 0,
+   "candidates_of_the_core": 41,
+   "candidates_of_phase4": 41,
+   "same_candidates": true,
+   "mismatching_rows": 0,
+   "max_feature_difference": 0.0,
+   "max_prediction_difference": 0.0,
+   "alerted": 30,
+   "uc4_features_rows": {
+    "rows": 41,
+    "other_rows": 41,
+    "only_here": 0,
+    "only_other": 0
+   },
+   "unscored_rows": 0,
+   "wall_order_third_ready_emitted": true,
+   "scoring_latency_ms_median": 8035
+  },
+  "predictions_bounded": {
+   "rows": 41,
+   "distinct_candidates": 41,
+   "repeated": 0,
+   "candidates_of_the_core": 41,
+   "candidates_of_phase4": 41,
+   "same_candidates": true,
+   "mismatching_rows": 0,
+   "max_feature_difference": 0.0,
+   "max_prediction_difference": 0.0,
+   "alerted": 30,
+   "uc4_features_rows": {
+    "rows": 41,
+    "other_rows": 41,
+    "only_here": 0,
+    "only_other": 0
+   },
+   "unscored_rows": 0,
+   "wall_order_third_ready_emitted": true,
+   "scoring_latency_ms_median": 36598
+  },
+  "reconcile_live_vs_bounded": "0 differences (476 triggers, 295 health rows, 41 candidates, 28 matches)"
+ },
+ "recovery_tag_b": {
+  "reference_run": "p6b-rec-ref-b",
+  "reference_rows": {
+   "candidates_avro": 182,
+   "candidate_transitions_avro": 182,
+   "late_triggers": 0,
+   "predictions_avro": 41,
+   "uc4_features": 41,
+   "uc4_unscored": 0
+  },
+  "batches_planned_committed_at_interruption": {
+   "graceful": [
+    4,
+    4
+   ],
+   "killearly": [
+    4,
+    4
+   ],
+   "kill": [
+    5,
+    4
+   ],
+   "killpublish": [
+    5,
+    4
+   ],
+   "killfinal": [
+    15,
+    14
+   ],
+   "fail": [
+    2,
+    1
+   ],
+   "kafka": [
+    15,
+    15
+   ],
+   "uc1kill": [
+    6,
+    5
+   ]
+  },
+  "cases": {
+   "graceful": {
+    "candidates": {
+     "rows": 182,
+     "only_here": 0,
+     "only_there": 0
+    },
+    "candidate_transitions": {
+     "rows": 182,
+     "only_here": 0,
+     "only_there": 0
+    },
+    "late_triggers": {
+     "rows": 0,
+     "only_here": 0,
+     "only_there": 0
+    },
+    "predictions": {
+     "rows": 41,
+     "only_here": 0,
+     "only_there": 0
+    },
+    "uc4_features": {
+     "rows": 41,
+     "only_here": 0,
+     "only_there": 0
+    },
+    "uc4_unscored": {
+     "rows": 0,
+     "only_here": 0,
+     "only_there": 0
+    },
+    "exact": true
+   },
+   "killearly": {
+    "candidates": {
+     "rows": 182,
+     "only_here": 0,
+     "only_there": 0
+    },
+    "candidate_transitions": {
+     "rows": 182,
+     "only_here": 0,
+     "only_there": 0
+    },
+    "late_triggers": {
+     "rows": 0,
+     "only_here": 0,
+     "only_there": 0
+    },
+    "predictions": {
+     "rows": 41,
+     "only_here": 0,
+     "only_there": 0
+    },
+    "uc4_features": {
+     "rows": 41,
+     "only_here": 0,
+     "only_there": 0
+    },
+    "uc4_unscored": {
+     "rows": 0,
+     "only_here": 0,
+     "only_there": 0
+    },
+    "exact": true
+   },
+   "kill": {
+    "candidates": {
+     "rows": 182,
+     "only_here": 0,
+     "only_there": 0
+    },
+    "candidate_transitions": {
+     "rows": 182,
+     "only_here": 0,
+     "only_there": 0
+    },
+    "late_triggers": {
+     "rows": 0,
+     "only_here": 0,
+     "only_there": 0
+    },
+    "predictions": {
+     "rows": 41,
+     "only_here": 0,
+     "only_there": 0
+    },
+    "uc4_features": {
+     "rows": 41,
+     "only_here": 0,
+     "only_there": 0
+    },
+    "uc4_unscored": {
+     "rows": 0,
+     "only_here": 0,
+     "only_there": 0
+    },
+    "exact": true
+   },
+   "killpublish": {
+    "candidates": {
+     "rows": 182,
+     "only_here": 0,
+     "only_there": 0
+    },
+    "candidate_transitions": {
+     "rows": 182,
+     "only_here": 0,
+     "only_there": 0
+    },
+    "late_triggers": {
+     "rows": 0,
+     "only_here": 0,
+     "only_there": 0
+    },
+    "predictions": {
+     "rows": 41,
+     "only_here": 0,
+     "only_there": 0
+    },
+    "uc4_features": {
+     "rows": 41,
+     "only_here": 0,
+     "only_there": 0
+    },
+    "uc4_unscored": {
+     "rows": 0,
+     "only_here": 0,
+     "only_there": 0
+    },
+    "exact": true
+   },
+   "killfinal": {
+    "candidates": {
+     "rows": 182,
+     "only_here": 0,
+     "only_there": 0
+    },
+    "candidate_transitions": {
+     "rows": 182,
+     "only_here": 0,
+     "only_there": 0
+    },
+    "late_triggers": {
+     "rows": 0,
+     "only_here": 0,
+     "only_there": 0
+    },
+    "predictions": {
+     "rows": 41,
+     "only_here": 0,
+     "only_there": 0
+    },
+    "uc4_features": {
+     "rows": 41,
+     "only_here": 0,
+     "only_there": 0
+    },
+    "uc4_unscored": {
+     "rows": 0,
+     "only_here": 0,
+     "only_there": 0
+    },
+    "exact": true
+   },
+   "fail": {
+    "candidates": {
+     "rows": 182,
+     "only_here": 0,
+     "only_there": 0
+    },
+    "candidate_transitions": {
+     "rows": 182,
+     "only_here": 0,
+     "only_there": 0
+    },
+    "late_triggers": {
+     "rows": 0,
+     "only_here": 0,
+     "only_there": 0
+    },
+    "predictions": {
+     "rows": 41,
+     "only_here": 0,
+     "only_there": 0
+    },
+    "uc4_features": {
+     "rows": 41,
+     "only_here": 0,
+     "only_there": 0
+    },
+    "uc4_unscored": {
+     "rows": 0,
+     "only_here": 0,
+     "only_there": 0
+    },
+    "exact": true
+   },
+   "kafka": {
+    "candidates": {
+     "rows": 182,
+     "only_here": 0,
+     "only_there": 0
+    },
+    "candidate_transitions": {
+     "rows": 182,
+     "only_here": 0,
+     "only_there": 0
+    },
+    "late_triggers": {
+     "rows": 0,
+     "only_here": 0,
+     "only_there": 0
+    },
+    "predictions": {
+     "rows": 41,
+     "only_here": 0,
+     "only_there": 0
+    },
+    "uc4_features": {
+     "rows": 41,
+     "only_here": 0,
+     "only_there": 0
+    },
+    "uc4_unscored": {
+     "rows": 0,
+     "only_here": 0,
+     "only_there": 0
+    },
+    "exact": true
+   },
+   "uc1kill": {
+    "candidates": {
+     "rows": 182,
+     "only_here": 0,
+     "only_there": 0
+    },
+    "candidate_transitions": {
+     "rows": 182,
+     "only_here": 0,
+     "only_there": 0
+    },
+    "late_triggers": {
+     "rows": 0,
+     "only_here": 0,
+     "only_there": 0
+    },
+    "predictions": {
+     "rows": 41,
+     "only_here": 0,
+     "only_there": 0
+    },
+    "uc4_features": {
+     "rows": 41,
+     "only_here": 0,
+     "only_there": 0
+    },
+    "uc4_unscored": {
+     "rows": 0,
+     "only_here": 0,
+     "only_there": 0
+    },
+    "exact": true
+   }
+  },
+  "uc1kill_uc1_tables_equal_uninterrupted": {
+   "p6b-rec-uc1kill-b": {
+    "triggers_avro": {
+     "rows": 476,
+     "other_rows": 476,
+     "only_here": 0,
+     "only_other": 0
+    },
+    "station_health_avro": {
+     "rows": 295,
+     "other_rows": 295,
+     "only_here": 0,
+     "only_other": 0
+    }
+   }
+  },
+  "kafka_restart": "the job kept running and read all 43,163 messages in one segment",
+  "note": "the kill case did not reach the replay check; see tag d"
+ },
+ "recovery_tag_d": {
+  "reference_run": "p6b-rec-ref-d",
+  "reference_rows": {
+   "candidates_avro": 182,
+   "candidate_transitions_avro": 182,
+   "late_triggers": 0,
+   "predictions_avro": 41,
+   "uc4_features": 41,
+   "uc4_unscored": 0
+  },
+  "cases": {
+   "killpred": {
+    "candidates": {
+     "rows": 182,
+     "only_here": 0,
+     "only_there": 0
+    },
+    "candidate_transitions": {
+     "rows": 182,
+     "only_here": 0,
+     "only_there": 0
+    },
+    "late_triggers": {
+     "rows": 0,
+     "only_here": 0,
+     "only_there": 0
+    },
+    "predictions": {
+     "rows": 41,
+     "only_here": 0,
+     "only_there": 0
+    },
+    "uc4_features": {
+     "rows": 41,
+     "only_here": 0,
+     "only_there": 0
+    },
+    "uc4_unscored": {
+     "rows": 0,
+     "only_here": 0,
+     "only_there": 0
+    },
+    "exact": true
+   },
+   "uc1kill": {
+    "candidates": {
+     "rows": 182,
+     "only_here": 0,
+     "only_there": 0
+    },
+    "candidate_transitions": {
+     "rows": 182,
+     "only_here": 0,
+     "only_there": 0
+    },
+    "late_triggers": {
+     "rows": 0,
+     "only_here": 0,
+     "only_there": 0
+    },
+    "predictions": {
+     "rows": 41,
+     "only_here": 0,
+     "only_there": 0
+    },
+    "uc4_features": {
+     "rows": 41,
+     "only_here": 0,
+     "only_there": 0
+    },
+    "uc4_unscored": {
+     "rows": 0,
+     "only_here": 0,
+     "only_there": 0
+    },
+    "exact": true
+   }
+  },
+  "uc1kill_uc1_tables_equal_uninterrupted": {
+   "p6b-rec-uc1kill-d": {
+    "triggers_avro": {
+     "rows": 476,
+     "other_rows": 476,
+     "only_here": 0,
+     "only_other": 0
+    },
+    "station_health_avro": {
+     "rows": 295,
+     "other_rows": 295,
+     "only_here": 0,
+     "only_other": 0
+    }
+   }
+  },
+  "killpred_log": [
+   "20:21:51 killpred: last committed batch was 3; docker kill after: SINK deleted own staging /spike/phase6/staging/p6b-rec-killpred-d/predictions_avro/p6b-rec-killpred-d-b000004",
+   "20:23:54 killpred: segment 2 took the replay-check path on predictions_avro (1 file(s), compared and equal): SINK kept existing /spike/phase6/rec-d/live/predictions_avro/model_name=eew_magnitude/model_version=p6b-placeholder/dt=2019-07-06/part-p6b-rec-killpred-d-b000004.avro"
+  ],
+  "killpred_replay_check": "segment 2 kept the candidates, history and predictions_avro files of batch 4 after comparing them (map column compared as array_sort(map_entries))"
+ },
+ "earlier_findings": [
+  "tag a, case kill: the replay check of a predictions_avro file failed with UNSUPPORTED_FEATURE.SET_OPERATION_ON_MAP_TYPE (exceptAll on the MAP column features); fixed in sinks._check_same",
+  "tag c: three killpred attempts missed the window (the wait matched an old log line); trigger fixed in scripts/p6b-recovery.ps1",
+  "tag b: uc1kill's last step failed on an argument bug of the script; fixed, uc1kill rerun end to end in tag d"
+ ],
+ "dev_day_live_path_tag_a": {
+  "run_id": "p6b-day-a",
+  "uc1_live_seconds": 449,
+  "checks": {
+   "run": "p6b-day-a",
+   "tables_equal_phase4": {
+    "triggers_avro": {
+     "rows": 11454,
+     "other_rows": 11454,
+     "only_here": 0,
+     "only_other": 0
+    },
+    "station_health_avro": {
+     "rows": 7195,
+     "other_rows": 7195,
+     "only_here": 0,
+     "only_other": 0
+    },
+    "candidates_avro": {
+     "rows": 4324,
+     "other_rows": 4324,
+     "only_here": 0,
+     "only_other": 0
+    },
+    "candidate_transitions_avro": {
+     "rows": 4324,
+     "other_rows": 4324,
+     "only_here": 0,
+     "only_other": 0
+    }
+   },
+   "late_triggers": 0,
+   "membership": {
+    "triggers_on": 5727,
+    "candidates_of_uc2_core": 986,
+    "candidates_of_phase4": 986,
+    "same_candidates": true,
+    "members_equal_uc2": 986,
+    "members_different": [],
+    "inconsistent_first_third": 0
+   },
+   "predictions": {
+    "rows": 986,
+    "distinct_candidates": 986,
+    "same_candidates_as_core": true,
+    "rows_without_audit_row": 0,
+    "max_pd_tauc_difference": 0.0,
+    "max_mean_feature_difference": 1.7763568394002505e-15,
+    "max_prediction_difference": 1.7763568394002505e-15,
+    "alert_flag_wrong": 0,
+    "alerted": 817,
+    "unscored_rows": 0,
+    "wall_order_third_ready_emitted": true
+   },
+   "ok": true
+  }
+ },
+ "hive": {
+  "run_id": "p6b-live-a",
+  "predictions": 41,
+  "distinct_candidates": 41,
+  "equal_to_files": true,
+  "joined_to_preliminary_candidates": 41,
+  "wall_order_violations": 0,
+  "alerted": 30,
+  "session_time_zone": "UTC",
+  "hiveserver2_usage_peak_mib": 924,
+  "hiveserver2_gate_mib": 1450,
+  "hiveserver2_cgroup_raw": {
+   "memory_peak_mib": 1064.6,
+   "memory_current_mib": 977.8,
+   "memory_max_mib": 1536,
+   "events_max": 0,
+   "oom": 0
+  },
+  "metastore_peak_mib": 564,
+  "namenode_peak_mib": 460,
+  "stack_peak_gib": 3.33
+ },
+ "memory_peaks_mib": {
+  "main_stage": {
+   "uc1_live": 1465,
+   "uc2_uc4_live": 1360,
+   "namenode": 462,
+   "stack_gib": 4.24
+  },
+  "recovery_tag_b": {
+   "largest_spark_container": 1452,
+   "namenode": 465,
+   "stack_gib": 2.84
+  },
+  "recovery_tag_d": {
+   "largest_spark_container": 1499,
+   "namenode": 461,
+   "stack_gib": 2.96
+  },
+  "dev_day": {
+   "uc1_live": 1900,
+   "uc1_limit": 2048,
+   "uc2_uc4_live": 1467,
+   "kafka": 958,
+   "namenode": 463,
+   "stack_gib": 4.96
+  }
+ },
+ "oom_events": 0,
+ "tests": {
+  "host_pytest": "795 passed, 1 skipped (tests/test_sinks_map_check.py needs pyspark)",
+  "engine_image": "tests/test_sinks_map_check.py 8 passed, 0 failed (docker command in its docstring)"
+ },
+ "isolation": {
+  "seismic_listing": "identical before and after (main stage, day stage and at the end)",
+  "seis_topics": 0
+ }
+}

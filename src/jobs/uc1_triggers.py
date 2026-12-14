@@ -6,12 +6,20 @@ The same query runs live (processing-time trigger, Avro) and bounded (Trigger.Av
 
 With --triggers-topic p3.<name> each micro-batch is also published for UC2, after its table files: the triggers, then
 one progress record per input partition with that partition's event-time clock (at-least-once, in partition 0). Without
-the option nothing is published and the job is the Phase 2 job."""
+the option nothing is published and the job is the Phase 2 job.
+
+With --uc4-features (needs a p6.* triggers topic) UC1 also computes the UC4 P-wave features at every TRIGGER_ON (seismic.uc4) and
+publishes them to the same topic as "trigger_features" messages, after the triggers of their batch and before the progress records;
+the tables are the same rows as without the flag.
+
+  spark-submit uc1_triggers.py --mode live --topic p3.<name> --triggers-topic p6.<name>.triggers --uc4-features"""
+import json
+
 from pyspark.sql import functions as F
 from pyspark.sql import types as T
 
 from seismic import config as cfgmod
-from seismic import launch, timecols, uc1
+from seismic import launch, mlplatform, timecols, uc1, uc4
 from seismic.uc1_stateful import OUTPUT, PROGRESS, Uc1Processor
 
 JOB = "uc1"
@@ -29,7 +37,7 @@ MESSAGE = T.StructType([
 ])
 
 
-def build_df(topic: str, params: uc1.Params, sensitivity: dict, progress: bool = False):
+def build_df(topic: str, params: uc1.Params, sensitivity: dict, progress: bool = False, features: uc4.FeatureParams = None):
     def build(spark, cfg, run_id):
         raw = (
             spark.readStream.format("kafka")
@@ -52,7 +60,7 @@ def build_df(topic: str, params: uc1.Params, sensitivity: dict, progress: bool =
             F.col("m.samples").alias("samples"),
         )
         return events.groupBy("kafka_partition").transformWithStateInPandas(
-            statefulProcessor=Uc1Processor(params, sensitivity, progress), outputStructType=OUTPUT,
+            statefulProcessor=Uc1Processor(params, sensitivity, progress, features), outputStructType=OUTPUT,
             outputMode="Append", timeMode="None")
     return build
 
@@ -89,9 +97,9 @@ def split(batch_df, cfg, run_id: str, fmt: str) -> list:
             ("late_chunks", timecols.add_twins("late_chunks", late, fmt), ["rule_version", "dt"], None)]
 
 
-def publisher(topic: str, bootstrap: str, lateness_ms: int):
-    """Writes a batch to the derived trigger topic: every trigger first, then the progress records, so a partition's
-    clock never overtakes its triggers in the log."""
+def publisher(topic: str, bootstrap: str, lateness_ms: int, features: bool = False):
+    """Writes a batch to the derived trigger topic: every trigger (and, with the UC4 hook, every feature record) first, then the
+    progress records, so a partition's clock never overtakes its triggers or the features completed up to it in the log."""
     def publish(batch_df, batch_id):
         # built per batch: a column needs the SparkSession, which does not exist yet when the publisher is made
         is_progress = F.col("record_type") == PROGRESS
@@ -99,10 +107,16 @@ def publisher(topic: str, bootstrap: str, lateness_ms: int):
                            F.col("kafka_partition").alias("partition"), "emitted_wall_ms")
         progress = F.struct(F.lit("progress").alias("type"), F.col("kafka_partition").alias("partition"), "clock_ms",
                             F.lit(lateness_ms).alias("lateness_ms"))
-        (batch_df.where(is_progress | (F.col("record_type") == uc1.TRIGGER))
+        is_features = F.col("record_type") == uc4.FEATURES
+        feature = F.struct(F.lit("trigger_features").alias("type"), "seed_id", "trigger_event_ms", "status", "pd", "tauc",
+                           "third_chunk_arrival_wall_ms", "ready_wall_ms", F.col("kafka_partition").alias("partition"),
+                           "emitted_wall_ms")
+        wanted = is_progress | (F.col("record_type") == uc1.TRIGGER) | (is_features if features else F.lit(False))
+        (batch_df.where(wanted)
          .coalesce(1)
-         .sortWithinPartitions(is_progress, "kafka_partition", "kafka_offset", "seed_id", "trigger_event_ms")
-         .select(F.when(is_progress, F.to_json(progress)).otherwise(F.to_json(trigger)).alias("value"),
+         .sortWithinPartitions(is_progress, "kafka_partition", "kafka_offset", is_features, "seed_id", "trigger_event_ms")
+         .select(F.when(is_progress, F.to_json(progress)).when(is_features, F.to_json(feature))
+                 .otherwise(F.to_json(trigger)).alias("value"),
                  F.lit(0).alias("partition"))
          .write.format("kafka").option("kafka.bootstrap.servers", bootstrap).option("topic", topic).save())
     return publish
@@ -114,7 +128,12 @@ def main():
         ap.add_argument("--lateness-ms", type=int, help="override uc1.lateness_ms of the rule file")
         ap.add_argument("--output-root", help="override uc1.output_root (tables go to <root>/live and <root>/bounded)")
         ap.add_argument("--work-root", help="checkpoints and staging below this instead of the uc1 roots of the rule file")
-        ap.add_argument("--triggers-topic", help="also publish triggers and partition clocks to this p3.* topic")
+        ap.add_argument("--triggers-topic", help="also publish triggers and partition clocks to this p3.* topic (p6.* with --uc4-features)")
+        ap.add_argument("--uc4-features", action="store_true",
+                        help="switch the UC4 hook on: P-wave Pd and tau_c at every trigger, published to --triggers-topic (p6.*)")
+        ap.add_argument("--uc4-config", default="/work/conf/uc4.v1.json")
+        ap.add_argument("--model", action="append", default=[],
+                        help="with --uc4-features: the model file of the run (read for its name and version only, for the provenance row)")
         ap.add_argument("--stop-at-offset-sum", type=int, default=0,
                         help="graceful stop once the end offsets of all partitions add up to this (end of a live test)")
         ap.add_argument("--fail-after-publishes", type=int, default=0,
@@ -122,10 +141,15 @@ def main():
         ap.set_defaults(replay_log="")
 
     args = launch.parse_args(__doc__, extra=extra)
-    if not args.topic.startswith(("p2.", "p3.")):
-        raise SystemExit("only scratch topics (p2.*, p3.*) are read")
-    if args.triggers_topic is not None and not args.triggers_topic.startswith("p3."):
-        raise SystemExit("triggers are published to scratch topics (p3.*) only")
+    if not args.topic.startswith(("p2.", "p3.", "p6.")):
+        raise SystemExit("only scratch topics (p2.*, p3.*, p6.*) are read")
+    allowed = ("p6.",) if args.uc4_features else ("p3.", "p6.")
+    if args.triggers_topic is not None and not args.triggers_topic.startswith(allowed):
+        raise SystemExit(f"triggers are published to scratch topics ({', '.join(a + '*' for a in allowed)}) only")
+    if args.uc4_features and args.triggers_topic is None:
+        raise SystemExit("--uc4-features publishes the features to --triggers-topic: give one")
+    if args.model and not args.uc4_features:
+        raise SystemExit("--model is only read with --uc4-features")
     cfg = cfgmod.load(args.config)
     rules = cfg.raw["uc1"]
     params = uc1.Params.from_rules(cfg.raw, args.lateness_ms)
@@ -136,15 +160,23 @@ def main():
             "spark.sql.shuffle.partitions": str(rules["shuffle_partitions"]),  # fixed by the first checkpoint
             "spark.sql.streaming.stateStore.rocksdb.boundedMemoryUsage": "true",
             "spark.sql.streaming.stateStore.rocksdb.maxMemoryUsageMB": "128"}
-    publish = (publisher(args.triggers_topic, cfg.kafka["bootstrap"], params.lateness_ms)
+    features, versions = None, None
+    if args.uc4_features:
+        raw4 = cfgmod.load(args.uc4_config).raw
+        features = uc4.Params.from_config(raw4, int(cfg.raw["uc2"]["window_ms"])).feature_params
+        models = [mlplatform.validate(json.load(open(path, encoding="utf-8"))) for path in args.model]
+        versions = {"feature_version": raw4["feature_version"],
+                    "model_versions": ",".join(f"{m['model_name']}:{m['model_version']}" for m in models) or "none"}
+    publish = (publisher(args.triggers_topic, cfg.kafka["bootstrap"], params.lateness_ms, features is not None)
                if args.triggers_topic else None)
     work = args.work_root.rstrip("/") if args.work_root else None
     launch.run_table_job(
-        JOB, args, build_df(args.topic, params, uc1.load_sensitivities(STATIONS_CSV), publish is not None), split,
+        JOB, args, build_df(args.topic, params, uc1.load_sensitivities(STATIONS_CSV), publish is not None, features), split,
         tables=TABLES, publish_extra=publish,
         checkpoint_root=f"{work}/checkpoints" if work else rules["checkpoint_root"],
         output_root=args.output_root or rules["output_root"],
-        staging_root=f"{work}/staging" if work else rules["staging_root"], spark_conf=conf, reorder_lateness_ms=params.lateness_ms)
+        staging_root=f"{work}/staging" if work else rules["staging_root"], spark_conf=conf, reorder_lateness_ms=params.lateness_ms,
+        versions=versions)
 
 
 if __name__ == "__main__":

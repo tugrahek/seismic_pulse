@@ -1,0 +1,10 @@
+{
+  "model_name": "eew_magnitude",
+  "model_version": "p6b-placeholder",
+  "type": "linear",
+  "feature_version": "f1",
+  "features": ["mean_log_pd", "mean_tauc", "mean_log_dist"],
+  "coefficients": [0.9, 0.3, -0.2],
+  "intercept": 10.0,
+  "note": "PLACEHOLDER with hand-set coefficients for the plumbing tests of Phase 6b (jobs, tables, recovery). Not trained, not an estimate of anything, not for any result."
+}

@@ -351,3 +351,27 @@ class Uc4:
         for cid in sorted(self.waiting, key=lambda c: (self.waiting[c]["t0"], c)):
             self._give_up(cid, out)
         return out
+
+
+def step(core2, core4: Uc4, m: dict, wall_ms=None) -> list:
+    """One message of the log through UC2 and the UC4 join together, as the Spark operator does it; returns the records of both
+    in the order they arise. core2 is a seismic.uc2.Uc2 (used as it is, nothing of it is changed).
+      trigger_features  only the join gets it (UC2 refuses message types it does not know)
+      trigger           the join learns the TRIGGER_ON first, so it is known when UC2 builds a candidate from it
+      anything else     UC2; every PRELIMINARY candidate it returns goes to the join, then UC2's frontier if it moved
+      end_of_input      after UC2, the join gives up on every candidate that is still waiting"""
+    kind = m.get("type")
+    if kind == "trigger_features":
+        return core4.feed(m, wall_ms)
+    if kind == "trigger":
+        core4.feed(m, wall_ms)
+    before = core2.done_f
+    out = core2.feed(m)
+    for r in list(out):
+        if r["record_type"] == "candidate" and r["state"] == "PRELIMINARY":
+            out += core4.feed(r, wall_ms)
+    if core2.done_f is not None and core2.done_f != before:
+        out += core4.feed({"type": "frontier", "frontier_ms": core2.done_f}, wall_ms)
+    if kind == "end_of_input":
+        out += core4.end(wall_ms)
+    return out

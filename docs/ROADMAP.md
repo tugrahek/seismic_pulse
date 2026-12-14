@@ -39,7 +39,7 @@ the course scorer against the official catalog and phase picks.
 | 3 | UC2 candidates and catalog matching | Done |
 | 4 | Batch and serving layer in Hive | Done (`predictions_avro` and `region_profiles_pq` empty until Phases 5 and 6) |
 | 5 | UC3 7-day forecasts (`forecast_m3_7d`) | Done (5a-5e) |
-| 6 | UC4 early magnitude (`eew_magnitude`) | In progress (6a done) |
+| 6 | UC4 early magnitude (`eew_magnitude`) | In progress (6a, 6b done) |
 | 7 | Scorer integration and evaluation | Not started |
 | 8 | Demo hardening | Not started |
 | 9 | Report and submission | Not started |
@@ -704,13 +704,13 @@ Grading weights (§8.3): UC1 15, UC2 15, UC3 15, UC4 10, Kappa 15, Robustness 20
 
 ### Phase 6: UC4 early magnitude
 
-- **Status:** Plan approved 2026-12-14 (conditional go); 6a done, 6b-6f not started.
+- **Status:** Plan approved 2026-12-14 (conditional go); 6a and 6b done, 6c-6f not started.
 - **Steps:**
   - 6a: the UC4 core without a cluster (`src/seismic/uc4.py`, `conf/uc4.v1.json`), an additive and default-off hook in the UC1 core,
     tests, the offline Dev-day feature table. Done.
   - 6b: the Spark path on scratch topics `p6.*` and `/spike/phase6`: UC1 publishing the features, a job that runs the UC2 core and the UC4
-    join in one query (the UC2 and UC3 job files stay as they are), course fixtures, the Dev hour live and bounded against the Phase 4 hour
-    runs, interruption tests. Stop before git.
+    join in one query (the UC2 and UC3 job files stay as they are), the Dev hour live and bounded against the Phase 4 hour runs, the Dev day
+    through the live path, interruption tests, Hive. Done. The course ordering fixtures through Spark were not run (the core covers them in 6a).
   - 6c: training rows from the 7,962 training windows through the same code, the fit with Spark MLlib, the 2018 validation. Stop before git.
   - 6d: Dev-day acceptance runs into `/seismic` under new run ids (UC1, UC2 and UC4 under one run id), scorer, reconcile, Hive. Stop before git.
   - 6e: the two `--speed 1` latency windows (M7.1 and M6.4, needs the 2019-07-04 files of the five Dev stations), lead times, latency
@@ -744,6 +744,26 @@ Grading weights (§8.3): UC1 15, UC2 15, UC3 15, UC4 10, Kappa 15, Robustness 20
     `third_chunk_arrival_wall_ms` is the arrival of the chunk that holds the trigger sample, `ready_wall_ms` the arrival of the chunk that completes
     the window (the latest of the three stations); `event_ms` of a prediction is the candidate's first trigger (option: window complete);
     a candidate with an invalid or missing window gets no prediction.
+- **Phase 6b results** (evidence `docs/results/p6b-uc4-pipeline-check.json`; scratch only, `/spike/phase6` and topics `p6.*`; model = placeholder
+  `eew_magnitude.p6b-placeholder`, hand-set, not trained; runs record a `-dirty` commit; 795 host tests pass, 1 skipped; 8 of 8 in the engine image):
+  - Code: `--uc4-features` in the UC1 job (default off), `jobs/uc4_magnitude.py` (UC2 core and UC4 join in one query, UC2 and UC3 files unchanged),
+    `uc4.step()`; `sinks._check_same` compares a MAP column as `array_sort(map_entries())` (`exceptAll` rejects MAP; found by the first `kill` case;
+    non-map tables take the old path). `tests/test_sinks_map_check.py` runs only in the engine image (docker command in its docstring).
+  - Dev hour, live (replay 20x) and bounded (`p6b-live-a`, `p6b-bounded-a`, `p6b-off-a`): flag off equals the Phase 4 hour run (476 triggers, 295
+    health rows); flag on equals flag off in both modes; UC2 candidates and history 182 and 182 equal Phase 4; live against bounded 0 differences;
+    41 predictions for 41 candidates, none repeated, features and predictions equal the 6a offline rows exactly (difference 0.0), 30 alerted.
+  - Recovery, live runs resumed with the same run id, all exact against their uninterrupted reference (candidates 182, history 182, predictions 41,
+    feature rows 41, none unscored or late, 0 only-here and 0 only-there): tag b `graceful`, `killearly`, `kill`, `killpublish`, `killfinal`, `fail`,
+    `kafka` (broker restarted, the job kept running), `uc1kill`; tag d `killpred` and `uc1kill`. `killpred` hit the replay check on
+    `predictions_avro` (kill after the file of batch 4, before its commit; segment 2: "SINK kept existing ... predictions_avro ..."). The tag b `kill`
+    case did not reach the replay check; in tag a it failed on the MAP column, which led to the fix.
+  - Dev day through the live path (`p6b-day-a`, UC1 live 449 s): triggers 11,454, health 7,195, candidates 4,324 and history 4,324 equal `p4-live-dev-a`;
+    986 of 986 candidates with the three stations and trigger times of UC2's own group; 986 predictions, none unscored, Pd and tau_c equal the 6a
+    table exactly, means and predictions within 1.8e-15, 817 alerted.
+  - Hive (UTC): 41 predictions for 41 candidates equal the files, all 41 joined to their PRELIMINARY candidate; HiveServer2 usage peak 924 MiB (gate
+    1,450), raw cgroup peak 1,064.6 MiB of 1,536 (no `max` or OOM event), read once at the end.
+  - Memory: Spark containers 1,465 and 1,360 MiB in the hour runs, UC1 1,900 of 2,048 MiB and UC2+UC4 1,467 MiB in the day run (stack 4.96 GiB);
+    NameNode 460-465 MiB; 0 OOM events. `/seismic` listing identical before and after; no `seis.*` topic.
 - **Goal:** estimate magnitude from the first 3 s of P wave, decide whether to alert, and measure the latency of doing so
   (§4 UC4).
 - **Prerequisites:** Phases 2 and 3 (candidates, `PRELIMINARY` events); model format and registry from Phase 5; static files and
@@ -887,3 +907,4 @@ Grading weights (§8.3): UC1 15, UC2 15, UC3 15, UC4 10, Kappa 15, Robustness 20
 | 2026-12-13 | 5 | 5d done: `p5-backtest-d1` (2018-2019) in `/seismic`, scored with `--uc 3 --run-id` (2019 Brier skill 0.262), reconciled with a bounded run in `/spike`, read by Hive, other run ids unchanged | Acceptance of UC3; the bounded run stays in scratch, one run id in `/seismic` |
 | 2026-12-14 | 5 | 5e done, Phase 5 done: five UC3 figures from the existing results, README results table, open items of Phase 5 listed | No new run, no number changed |
 | 2026-12-14 | 6 | 6a done: UC4 core, default-off feature hook in the UC1 core, offline Dev-day features, membership checked against UC2 for 986 of 986 candidates | Plan approved with 6b and 6c as stop-before-git steps; no cluster used |
+| 2026-12-14 | 6 | 6b done: UC4 flag in UC1, UC2+UC4 job with a placeholder model, Dev hour and Dev day through the live path, recovery cases exact, Hive; `sinks._check_same` made MAP-safe | Scratch runs only; the model is trained in 6c |

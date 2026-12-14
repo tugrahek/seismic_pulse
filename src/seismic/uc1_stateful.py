@@ -11,7 +11,7 @@ import pandas as pd
 from pyspark.sql import types as T
 from pyspark.sql.streaming import StatefulProcessor, StatefulProcessorHandle
 
-from seismic import uc1
+from seismic import uc1, uc4
 
 PROGRESS = "progress"
 
@@ -34,6 +34,12 @@ OUTPUT_FIELDS = (
     ("kafka_partition", T.IntegerType(), "Int32"),
     ("kafka_offset", T.LongType(), "Int64"),
     ("emitted_wall_ms", T.LongType(), "Int64"),
+    # UC4 feature records (record_type "features"); null in every other record, and in every record when the hook is off
+    ("status", T.StringType(), "object"),
+    ("pd", T.DoubleType(), "float64"),
+    ("tauc", T.DoubleType(), "float64"),
+    ("third_chunk_arrival_wall_ms", T.LongType(), "Int64"),
+    ("ready_wall_ms", T.LongType(), "Int64"),
 )
 OUTPUT = T.StructType([T.StructField(name, spark_type) for name, spark_type, _ in OUTPUT_FIELDS])
 STATE = T.StructType([T.StructField("blob", T.StringType())])
@@ -44,10 +50,11 @@ def to_frame(records: list) -> pd.DataFrame:
 
 
 class Uc1Processor(StatefulProcessor):
-    def __init__(self, params: uc1.Params, sensitivity: dict, progress: bool = False):
+    def __init__(self, params: uc1.Params, sensitivity: dict, progress: bool = False, features: uc4.FeatureParams = None):
         self.params = params
         self.sensitivity = sensitivity
         self.progress = progress
+        self.features = features  # None: the UC1 of Phase 2; else the UC4 hook (P-wave Pd and tau_c at every TRIGGER_ON)
 
     def init(self, handle: StatefulProcessorHandle) -> None:
         self.state = handle.getValueState("uc1_partition", STATE)
@@ -57,9 +64,9 @@ class Uc1Processor(StatefulProcessor):
         # the batch of one key arrives as several frames in no guaranteed order: restore the log order
         batch = pd.concat(list(rows), ignore_index=True).sort_values("kafka_offset", kind="stable")
         if self.state.exists():
-            part = uc1.Uc1Partition.load(self.state.get()[0], self.params, self.sensitivity)
+            part = uc1.Uc1Partition.load(self.state.get()[0], self.params, self.sensitivity, self.features)
         else:
-            part = uc1.Uc1Partition(self.params, self.sensitivity)
+            part = uc1.Uc1Partition(self.params, self.sensitivity, self.features)
         out = []
         for r in batch.itertuples(index=False):
             if r.is_heartbeat:
@@ -67,7 +74,8 @@ class Uc1Processor(StatefulProcessor):
             else:
                 if r.seed_id is None:
                     raise ValueError(f"unreadable message at partition {partition} offset {r.kafka_offset}")
-                new = part.chunk(str(r.seed_id), int(r.start_event_ms), r.samples.tolist(), float(r.sampling_rate))
+                new = part.chunk(str(r.seed_id), int(r.start_event_ms), r.samples.tolist(), float(r.sampling_rate),
+                                 wall_ms=int(time.time() * 1000) if self.features is not None else None)
             if new:
                 now = int(time.time() * 1000)
                 for record in new:

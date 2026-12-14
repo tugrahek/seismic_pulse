@@ -85,12 +85,24 @@ class TableWriter:
         self._remove_staging(staging)
         return renamed
 
+    @staticmethod
+    def _comparable(df, columns: list):
+        """df restricted to columns, in a form that exceptAll accepts. Spark refuses set operations on a MAP column, so a
+        top-level MAP column (predictions_avro.features, the only one in the contract tables) is replaced by its entries
+        sorted by key: same values, whatever the order the map was written in. Without a MAP column this is df.select(columns)."""
+        from pyspark.sql import functions as F
+        from pyspark.sql import types as T
+        maps = [c for c in columns if isinstance(df.schema[c].dataType, T.MapType)]
+        if not maps:
+            return df.select(columns)
+        return df.select([F.array_sort(F.map_entries(F.col(c))).alias(c) if c in maps else F.col(c) for c in columns])
+
     def _check_same(self, source: str, target: str, fmt: str):
         new = self.spark.read.format(fmt).load(source)
         old = self.spark.read.format(fmt).load(target)
         columns = [c for c in new.columns if c not in WALL_CLOCK_COLUMNS]
-        missing = new.select(columns).exceptAll(old.select(columns)).count()
-        extra = old.select(columns).exceptAll(new.select(columns)).count()
+        missing = self._comparable(new, columns).exceptAll(self._comparable(old, columns)).count()
+        extra = self._comparable(old, columns).exceptAll(self._comparable(new, columns)).count()
         if missing or extra:
             raise RuntimeError(f"{target} exists with other rows ({missing} missing, {extra} extra): the replayed batch "
                                f"is not the same; nothing was changed")

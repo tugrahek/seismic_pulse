@@ -18,8 +18,8 @@ def main():
     what.add_argument("--file")
     what.add_argument("--end-of-input", action="store_true")
     a = ap.parse_args()
-    if not a.topic.startswith("p3."):
-        raise SystemExit(f"refusing topic '{a.topic}': only scratch topics named p3.* are fed")
+    if not a.topic.startswith(("p3.", "p6.")):
+        raise SystemExit(f"refusing topic '{a.topic}': only scratch topics named p3.* or p6.* are fed")
     admin = AdminClient({"bootstrap.servers": a.bootstrap})
     topics = admin.list_topics(timeout=10).topics
     if a.topic not in topics:
