@@ -817,7 +817,7 @@ Grading weights (§8.3): UC1 15, UC2 15, UC3 15, UC4 10, Kappa 15, Robustness 20
   - UC1 memory (to Phase 7, first): the UC1 container with the UC4 flag reached 2,014 MiB (`p6-lat-m71-a`) and 2,004 MiB (`p6-lat-m64-b`) of 2,048 MiB at 5 stations (6d day run: 1,876 MiB), with 1 s micro-batches of 5.3 and 6.1 s median; the chunk-sent-to-UC1-ready lag has a median of 7.1 s and 6.4 s (`p6e-memory-limit.json`, `p6e-*-latency.json`). The cause is not confirmed and not investigated; the full tier has more stations.
   - Model (Phase 7, v2 question, as for UC3): the underestimation above; the 6c training magnitudes end at 4.45, no tuning was done.
   - HiveServer2 (Phase 9): its raw cgroup reached the 1,536 MiB limit during the 6e Hive stage (12 `max` events, 0 OOM; usage 1,382 MiB, gate 1,450; numbers of the Phase 6e results block above, the raw cgroup read is in the stage log and in no result file).
-  - Kafka exit code 137 on `compose stop` (Phase 9): reported by the owner after 6e; no committed result file records it, to be measured.
+  - Kafka exit code 137 on `compose stop` (Phase 9): observed in the 6b report on `compose stop`; no committed result file records it, to be measured.
   - `p6-lat-m64-a` stays an aborted run (86 files in `/seismic`, no `experiment_runs` row), not evidence; both 6e runs record `code_commit` `2afd895-dirty`; `p6-val2018-a` was not run.
 - **Goal:** estimate magnitude from the first 3 s of P wave, decide whether to alert, and measure the latency of doing so
   (§4 UC4).
