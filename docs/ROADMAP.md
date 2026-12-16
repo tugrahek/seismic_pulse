@@ -845,7 +845,26 @@ Grading weights (§8.3): UC1 15, UC2 15, UC3 15, UC4 10, Kappa 15, Robustness 20
 
 ### Phase 7: Scorer integration and evaluation
 
-- **Status:** Not started.
+- **Status:** In progress. Plan approved 2026-12-16 (conditional); 7a and 7b done, 7c not started.
+- **Steps** (approved 2026-12-16): 7a wording fix; 7b UC1 analysis of existing logs; 7c UC1 probe (measure); 7d UC1 fix candidates; 7e full-tier readiness;
+  7f gate runs at 5 and 40 stations; 7g Experiment 1 with Experiment 6; 7h Experiment 5; 7i Experiment 4; 7j Experiment 2; 7k Experiment 3; 7l evidence.
+  7a, 7b and 7l are host only; the others run the cluster and stop before git. If the 7f gate has not passed by 2026-12-20 evening, cut in this order:
+  `local[4]` from 7h, then 7j, then a lower 7i replay speed; the close date 2026-12-23 does not move. Gate (7d, 7f): UC1 peak <= 1,800 MiB with a flat
+  last 20 minutes, chunk sent to UC1 ready median <= 3.0 s and p95 <= 5.0 s, at 5 and 40 stations, results equal to the oracle.
+- **Phase 7b results** (`docs/results/p7b-uc1-analysis.json`, computed by `scripts/p7b_uc1_analysis.py` from the local logs of runs `p6-lat-m71-a`,
+  `p6-lat-m64-b`, `p6-live-dev-a` and `p4-live-dev-a`, each log named with its SHA-256; no cluster, nothing rerun; `p6-lat-m64-a` not read; all numbers below are from that file):
+  - Batch duration, median: 5,274.5 ms (M7.1) and 6,094 ms (M6.4) at a median of 90 and 102 messages per batch; 5,626 ms and 6,090 ms in the two day runs at 49,997
+    messages per batch. It falls over the hour (by thirds 5,842, 5,085, 5,016 ms and 6,684, 6,098, 5,521 ms). Lag over batch duration: 1.35 (median) and 1.46 (p95) for M7.1, 1.06 and 1.24 for M6.4.
+  - Cost per message: the day runs bound it at 0.113 and 0.122 ms (all of the duration counted as per message); the fit inside the live runs gives 14.1 and 15.9 ms with r2 0.088 and
+    0.104. That fit is confounded: the correlation of a batch's messages with the duration of the previous batch is 0.84 and 0.87. At 40 stations (136 messages/s against 17.0 now) the
+    queue is stable only below 7.35 ms per message, so the two values decide opposite things; these logs cannot decide between them.
+  - Memory: idle before the data 850 and 933 MiB (median); mean by thirds of the data period 1,653, 1,839, 1,892 MiB (M7.1) and 1,623, 1,839, 1,855 MiB (M6.4); peak 2,014.2 MiB at minute 49.3 and
+    2,004.0 MiB at minute 53.6; sawtooth (maximum minus minimum within a tenth of the period) 280 and 216 MiB; floor slope after the first 30 %: 1.07 and 1.11 MiB per minute with r2 0.008 and 0.010, so no trend can be read from it.
+    Day runs: peak within the batches 1,741 MiB with the UC4 flag and 1,652 MiB without; overall 1,876 and 1,757 MiB, both after the last batch.
+  - Not answerable from these logs: which component holds the memory, where the seconds of a batch go, how the cost grows with the stations, anything about 40-station memory.
+  - 7c probe (in the result, `probe_design_7c`): hypotheses H1 tmpfs `/tmp`, H2 driver heap retention, H3 Python workers, H4 RocksDB native memory, H5 page cache, H6 a fixed cost per batch,
+    H7 state per station, each with the reading that confirms or rules it out; sessions of at most 40 minutes: S0 download (35 station files of 2019-07-06), S1 and S2 batch sizes 17, 136, 500, 1,000,
+    S3 30 minutes at speed 1, S4a and S4b 10 and 20 stations only if H6 or H7 stay open.
 - **Goal:** run the full tier, score it with the course scorer, and carry out the required experiments (§5).
 - **Prerequisites:** Phases 2-6; Phase 4 tooling.
 - **Deliverables:**
@@ -971,3 +990,4 @@ Grading weights (§8.3): UC1 15, UC2 15, UC3 15, UC4 10, Kappa 15, Robustness 20
 | 2026-12-14 | 6 | 6d done: UC4 member triggers taken from UC2's own group, Dev-day run `p6-live-dev-a` in `/seismic` with `eew_magnitude` v1 (986 of 986, reconcile 0 differences, scorer MAE 0.481), Hive | `p6-val2018-a` not run; 6c exclusion counts corrected (269 / 8 / 1 / 0) |
 | 2026-12-16 | 6 | 6e done: `p6-lat-m71-a` and `p6-lat-m64-b` at `--speed 1` into `/seismic` (reconcile 0 differences, alert 18.6 s after the origin for both events, blind zone Ridgecrest and Trona), Hive; UC1 container peak 2,014 / 2,004 MiB measured limit; `p6-lat-m64-a` aborted by host power loss | Power watchdog added after the abort; the 1,950 MiB gate was breached and accepted as run |
 | 2026-12-16 | 6 | 6f done, Phase 6 done: four figures (estimate against catalog magnitude, error and alerts by magnitude bin, latency by run) from the committed results, README results table, underestimation stated as measured, open items carried to Phases 7 and 9 | No run, no cluster, no new number |
+| 2026-12-16 | 7 | Phase 7 plan approved (7a-7l, UC1 memory and lag first); 7a: provenance of the Kafka 137 line corrected; 7b: analysis of the existing UC1 logs and the 7c probe design | Fixes wait for a measurement; no run, no cluster |

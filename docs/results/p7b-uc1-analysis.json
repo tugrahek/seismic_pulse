@@ -1,0 +1,531 @@
+{
+ "phase": "7b",
+ "limit_mib": 2048,
+ "excluded_runs": {
+  "p6-lat-m64-a": "aborted by host power loss, not evidence"
+ },
+ "sources": {
+  "out/logs/p6e_a_m71_spark_stats.csv": {
+   "bytes": 381703,
+   "sha256": "bf6e7dc726c4e3ae47914beb90ea153fbe2f2aeeefac7c4f4394e56e642d11ae"
+  },
+  "out/logs/p6e_a_m71_live_uc1_out.txt": {
+   "bytes": 399253,
+   "sha256": "5c8efca4aa46d14127ad278984eeed60e600aab43da56b61ec7eafd493e4fd2a"
+  },
+  "out/logs/p6e_b_m64_spark_stats.csv": {
+   "bytes": 378388,
+   "sha256": "b861ad51e86607f913bb4e45f7b22ab2a4ccde416ea376de3f2244832f4e1f22"
+  },
+  "out/logs/p6e_b_m64_live_uc1_out.txt": {
+   "bytes": 343133,
+   "sha256": "e76648a8b5e5c3f3c4db90e60796a536014108f0bddb8a63f8d5a360feb0c61b"
+  },
+  "out/logs/p6dacc_a_spark_stats.csv": {
+   "bytes": 48167,
+   "sha256": "0aceb0c63f1518245554ed77972064dc81861070c95d61da88e56597907f33ee"
+  },
+  "out/logs/p6dacc_a_live_uc1_out.txt": {
+   "bytes": 23878,
+   "sha256": "d35b57dd272eb17a5bb67042d41a2d2cd3a3cc51b0cd840d3b4a937e535e3b16"
+  },
+  "out/logs/p4g_a_stats.csv": {
+   "bytes": 54856,
+   "sha256": "93577610c40b31c464117d2cab3076d237f0a5c04b7407a4bf1d20e0fdf9a99c"
+  },
+  "out/logs/p4g_a_live_uc1_out.txt": {
+   "bytes": 23878,
+   "sha256": "a2e82642ba2355e4269bcaedad482653aca7a08a80c6adb9c007022d07c6d7e5"
+  },
+  "docs/results/p6e-memory-limit.json": {
+   "bytes": 3945,
+   "sha256": "e7185fc3fb7a12a5f9aeb992dcef5bd0e3c4d47eda99806981f73bd663724983"
+  }
+ },
+ "runs": {
+  "p6-lat-m71-a": {
+   "trigger_seconds": 1,
+   "replay": "speed 1, one hour",
+   "uc4_flag": true,
+   "container": "seismic-uc1-p6e-m71-a",
+   "stations": 5,
+   "batch": {
+    "batches": 675,
+    "first_batch_ms": 8995,
+    "rows_total": 61200,
+    "rows_median": 90.0,
+    "rows_min": 12,
+    "rows_max": 136,
+    "ms_median": 5274.5,
+    "ms_p95": 6585,
+    "ms_max": 8014,
+    "ms_median_of_all_batches_with_the_first": 5277,
+    "ms_median_by_third_of_the_batches": [
+     5841.5,
+     5085,
+     5016
+    ],
+    "ms_slope_per_100_batches": -179.7,
+    "ms_slope_r2": 0.262,
+    "fit_ms_on_rows": {
+     "a_ms": 4065,
+     "b_ms_per_row": 14.1496,
+     "r2": 0.088
+    },
+    "corr_rows_with_duration_of_the_same_batch": 0.296,
+    "corr_rows_with_duration_of_the_previous_batch": 0.84,
+    "rows_per_second_between_batch_starts_median": 17.03
+   },
+   "memory": {
+    "data_period_min": 60.1,
+    "samples": 868,
+    "peak_mib": 2014.2,
+    "peak_at_min_of_data_period": 49.3,
+    "thirds_mib": [
+     {
+      "min": 1138.7,
+      "mean": 1652.9,
+      "max": 1893.4
+     },
+     {
+      "min": 1540.1,
+      "mean": 1839.4,
+      "max": 1973.2
+     },
+     {
+      "min": 1546.2,
+      "mean": 1891.5,
+      "max": 2014.2
+     }
+    ],
+    "floor_mib_by_tenth": [
+     1138.7,
+     1630.2,
+     1588.2,
+     1602.6,
+     1540.1,
+     1728.5,
+     1780.7,
+     1975.3,
+     1591.3,
+     1546.2
+    ],
+    "floor_slope_mib_per_min_after_30_percent": 1.071,
+    "floor_slope_r2": 0.008,
+    "floor_slope_mib_over_the_rest_of_the_period": 45.1,
+    "sawtooth_mib_mean_max_minus_min_per_tenth": 280.4
+   },
+   "memory_idle_before_the_data_mib": {
+    "samples": 66,
+    "median": 850.4,
+    "max": 978.2
+   },
+   "memory_after_the_last_batch_mib": {
+    "samples": 7,
+    "seconds_about": 28,
+    "median": 583.9,
+    "max": 1208.3,
+    "overall_peak_is_after_the_last_batch": false
+   },
+   "from_p6e_memory_limit_json": {
+    "uc1_peak_mib": 2014.2,
+    "uc1_batches": 675
+   },
+   "lag_against_batch_duration": {
+    "chunk_send_to_ready_s_median": 7.1175,
+    "chunk_send_to_ready_s_p95": 9.624649999999997,
+    "ratio_median": 1.35,
+    "ratio_p95": 1.46
+   }
+  },
+  "p6-lat-m64-b": {
+   "trigger_seconds": 1,
+   "replay": "speed 1, one hour",
+   "uc4_flag": true,
+   "container": "seismic-uc1-p6e-m64-b",
+   "stations": 5,
+   "batch": {
+    "batches": 590,
+    "first_batch_ms": 9849,
+    "rows_total": 61200,
+    "rows_median": 102,
+    "rows_min": 12,
+    "rows_max": 158,
+    "ms_median": 6094,
+    "ms_p95": 7657,
+    "ms_max": 8693,
+    "ms_median_of_all_batches_with_the_first": 6099.5,
+    "ms_median_by_third_of_the_batches": [
+     6683.5,
+     6097.5,
+     5521
+    ],
+    "ms_slope_per_100_batches": -289.4,
+    "ms_slope_r2": 0.356,
+    "fit_ms_on_rows": {
+     "a_ms": 4471,
+     "b_ms_per_row": 15.8824,
+     "r2": 0.104
+    },
+    "corr_rows_with_duration_of_the_same_batch": 0.322,
+    "corr_rows_with_duration_of_the_previous_batch": 0.866,
+    "rows_per_second_between_batch_starts_median": 16.98
+   },
+   "memory": {
+    "data_period_min": 60.1,
+    "samples": 853,
+    "peak_mib": 2004.0,
+    "peak_at_min_of_data_period": 53.6,
+    "thirds_mib": [
+     {
+      "min": 979.6,
+      "mean": 1622.9,
+      "max": 1892.4
+     },
+     {
+      "min": 1567.7,
+      "mean": 1839.3,
+      "max": 1930.2
+     },
+     {
+      "min": 1540.1,
+      "mean": 1855.4,
+      "max": 2004.0
+     }
+    ],
+    "floor_mib_by_tenth": [
+     979.6,
+     1567.7,
+     1615.9,
+     1604.6,
+     1567.7,
+     1913.9,
+     1723.4,
+     1730.6,
+     1849.3,
+     1540.1
+    ],
+    "floor_slope_mib_per_min_after_30_percent": 1.107,
+    "floor_slope_r2": 0.01,
+    "floor_slope_mib_over_the_rest_of_the_period": 46.6,
+    "sawtooth_mib_mean_max_minus_min_per_tenth": 215.6
+   },
+   "memory_idle_before_the_data_mib": {
+    "samples": 61,
+    "median": 933.1,
+    "max": 1061.9
+   },
+   "memory_after_the_last_batch_mib": {
+    "samples": 8,
+    "seconds_about": 32,
+    "median": 814.0,
+    "max": 1916.9,
+    "overall_peak_is_after_the_last_batch": false
+   },
+   "from_p6e_memory_limit_json": {
+    "uc1_peak_mib": 2004.0,
+    "uc1_batches": 590
+   },
+   "lag_against_batch_duration": {
+    "chunk_send_to_ready_s_median": 6.448,
+    "chunk_send_to_ready_s_p95": 9.50825,
+    "ratio_median": 1.06,
+    "ratio_p95": 1.24
+   }
+  },
+  "p6-live-dev-a": {
+   "trigger_seconds": 15,
+   "replay": "speed max, one day",
+   "uc4_flag": true,
+   "container": "seismic-uc1-p6dacc-a",
+   "stations": 5,
+   "batch": {
+    "batches": 30,
+    "first_batch_ms": 14701,
+    "rows_total": 1468800,
+    "rows_median": 49997,
+    "rows_min": 18887,
+    "rows_max": 49997,
+    "ms_median": 5626,
+    "ms_p95": 8123,
+    "ms_max": 8477,
+    "ms_median_of_all_batches_with_the_first": 5628.5,
+    "ms_median_by_third_of_the_batches": [
+     5626,
+     6025.5,
+     5311.0
+    ],
+    "ms_slope_per_100_batches": -1140.1,
+    "ms_slope_r2": 0.009,
+    "fit_ms_on_rows": {
+     "a_ms": 9632,
+     "b_ms_per_row": -0.0799,
+     "r2": 0.202
+    },
+    "corr_rows_with_duration_of_the_same_batch": -0.449,
+    "corr_rows_with_duration_of_the_previous_batch": 0.078,
+    "rows_per_second_between_batch_starts_median": 3333.13
+   },
+   "memory": {
+    "data_period_min": 7.3,
+    "samples": 105,
+    "peak_mib": 1740.8,
+    "peak_at_min_of_data_period": 6.3,
+    "thirds_mib": [
+     {
+      "min": 606.7,
+      "mean": 1484.3,
+      "max": 1630.2
+     },
+     {
+      "min": 1632.3,
+      "mean": 1662.7,
+      "max": 1688.6
+     },
+     {
+      "min": 1594.4,
+      "mean": 1690.5,
+      "max": 1740.8
+     }
+    ],
+    "floor_mib_by_tenth": [
+     606.7,
+     1542.1,
+     1594.4,
+     1629.2,
+     1643.5,
+     1660.9,
+     1686.5,
+     1701.9,
+     1714.2,
+     1594.4
+    ],
+    "floor_slope_mib_per_min_after_30_percent": 3.795,
+    "floor_slope_r2": 0.02,
+    "floor_slope_mib_over_the_rest_of_the_period": 19.5,
+    "sawtooth_mib_mean_max_minus_min_per_tenth": 36.9
+   },
+   "memory_idle_before_the_data_mib": null,
+   "memory_after_the_last_batch_mib": {
+    "samples": 41,
+    "seconds_about": 164,
+    "median": 1810.4,
+    "max": 1876.0,
+    "overall_peak_is_after_the_last_batch": true
+   },
+   "from_p6e_memory_limit_json": {
+    "uc1_peak_mib": 1876.0,
+    "uc1_batches": 30
+   }
+  },
+  "p4-live-dev-a": {
+   "trigger_seconds": 10,
+   "replay": "speed max, one day",
+   "uc4_flag": false,
+   "container": "seismic-uc1-p4g-a",
+   "stations": 5,
+   "batch": {
+    "batches": 30,
+    "first_batch_ms": 17273,
+    "rows_total": 1468800,
+    "rows_median": 49997,
+    "rows_min": 18887,
+    "rows_max": 49997,
+    "ms_median": 6090,
+    "ms_p95": 7380,
+    "ms_max": 7597,
+    "ms_median_of_all_batches_with_the_first": 6126.0,
+    "ms_median_by_third_of_the_batches": [
+     6090,
+     6523.5,
+     5362.5
+    ],
+    "ms_slope_per_100_batches": -2236.7,
+    "ms_slope_r2": 0.039,
+    "fit_ms_on_rows": {
+     "a_ms": 8616,
+     "b_ms_per_row": -0.054,
+     "r2": 0.104
+    },
+    "corr_rows_with_duration_of_the_same_batch": -0.322,
+    "corr_rows_with_duration_of_the_previous_batch": 0.096,
+    "rows_per_second_between_batch_starts_median": 4999.7
+   },
+   "memory": {
+    "data_period_min": 5.0,
+    "samples": 73,
+    "peak_mib": 1651.7,
+    "peak_at_min_of_data_period": 4.3,
+    "thirds_mib": [
+     {
+      "min": 578.7,
+      "mean": 1413.5,
+      "max": 1559.6
+     },
+     {
+      "min": 1562.6,
+      "mean": 1594.5,
+      "max": 1615.9
+     },
+     {
+      "min": 1611.8,
+      "mean": 1630.3,
+      "max": 1651.7
+     }
+    ],
+    "floor_mib_by_tenth": [
+     578.7,
+     1474.6,
+     1519.6,
+     1553.4,
+     1569.8,
+     1601.5,
+     1611.8,
+     1613.8,
+     1628.2,
+     1637.4
+    ],
+    "floor_slope_mib_per_min_after_30_percent": 26.966,
+    "floor_slope_r2": 0.931,
+    "floor_slope_mib_over_the_rest_of_the_period": 95.2,
+    "sawtooth_mib_mean_max_minus_min_per_tenth": 14.8
+   },
+   "memory_idle_before_the_data_mib": null,
+   "memory_after_the_last_batch_mib": {
+    "samples": 37,
+    "seconds_about": 148,
+    "median": 1610.8,
+    "max": 1757.2,
+    "overall_peak_is_after_the_last_batch": true
+   }
+  }
+ },
+ "across_runs": {
+  "messages_per_second_at_5_stations": 17.0,
+  "messages_per_second_at_40_stations_if_proportional": 136.0,
+  "ms_per_message_upper_bound_from_the_day_runs": {
+   "p6-live-dev-a": 0.113,
+   "p4-live-dev-a": 0.122
+  },
+  "fit_ms_per_message_inside_the_live_runs": {
+   "p6-lat-m71-a": 14.1496,
+   "p6-lat-m64-b": 15.8824
+  },
+  "stability_limit_b_ms_per_message_at_40_stations": 7.35,
+  "plan_requirement_b_times_lambda_below": 0.5,
+  "b_times_lambda_at_40_stations_with_the_day_bound": 0.0166,
+  "b_times_lambda_at_40_stations_with_the_live_fit": 2.16,
+  "batch_ms_at_40_stations_if_only_the_row_count_scaled_and_b_were_the_day_bound": 5780,
+  "mean_batch_ms_median_of_the_two_live_runs": 5684,
+  "ratio_live_fit_to_day_bound": 123,
+  "what_this_means": "the two estimates of the cost per message differ by the factor ratio_live_fit_to_day_bound: the day runs bound it, the fits inside the live runs (r2 about 0.1, rows confounded with the previous batch) give a value at which 40 stations could not keep up when it exceeds the stability limit. Which one holds is decided by the batch-size sweep of 7c, not by these logs."
+ },
+ "can_tell": [
+  "batch duration is about the same whether a batch reads a few dozen messages (live runs, 1 s trigger) or about 50,000 (max-speed day runs): the duration is mostly a cost per batch, not per message (batch.ms_median against batch.rows_median, across_runs.ms_per_message_upper_bound_from_the_day_runs)",
+  "the lag of a chunk (send to UC1 ready) is a small multiple of the batch duration (lag_against_batch_duration.ratio_median and ratio_p95), so it follows the batch duration",
+  "memory is not a straight climb: it steps up early in the data period, then moves in a sawtooth; the thirds, the floor by tenth, the floor slope and the sawtooth are in the memory block of each run",
+  "in the day runs the container stays near its peak for minutes after the last batch (memory_after_the_last_batch_mib: samples, median, and whether the overall peak lies there); the hour runs have only a few samples after the last batch because the container stops",
+  "every run ramps from the idle level (memory_idle_before_the_data_mib) to the working level within the first thirds of the data period, before any slow climb could show",
+  "the level of the day runs against the hour runs and the flag on against off, as measured (memory.peak_mib)"
+ ],
+ "cannot_tell": [
+  "which component holds the memory (JVM heap, Python workers, RocksDB, tmpfs /tmp, page cache): docker stats is one total",
+  "where the seconds of a batch go (planning, Kafka read, Python and state, table files and HDFS renames, Kafka publish, commit): the logs hold only the total",
+  "the cost per message inside the live runs: the rows of a batch are the arrivals during the previous batch, so rows and duration move together without a cause (corr_rows_with_duration_of_the_previous_batch)",
+  "how the cost per batch grows with the stations: all runs have 5 stations (12 state keys of one or two stations each); the state of a key grows with its stations",
+  "whether the late peak is a trend or the top of a plateau: the floor of the tenths is as noisy as the sawtooth (floor_slope_r2), so one hour per run does not settle it",
+  "anything about 40 stations in memory: it is not projected from these logs"
+ ],
+ "probe_design_7c": {
+  "hypotheses": {
+   "H1_tmpfs": {
+    "what": "/tmp (512 MiB tmpfs: RocksDB files, Spark scratch) fills and counts as shmem",
+    "reading": "memory.stat shmem and du -s /tmp every 4 s",
+    "confirmed_if": "shmem grows by at least 250 MiB from the idle level to the peak or /tmp holds at least 300 MiB at the peak",
+    "ruled_out_if": "shmem grows by less than 50 MiB"
+   },
+   "H2_jvm_heap": {
+    "what": "driver heap grows with the batch count (UI and listener retention)",
+    "reading": "JVM heap after each GC (-Xlog:gc to stdout) against the batch number; the 896 MiB -Xmx is the cap",
+    "confirmed_if": "the heap floor after GC rises by at least 100 MiB over a session",
+    "ruled_out_if": "the floor stays within 30 MiB while the container grows"
+   },
+   "H3_python": {
+    "what": "Python workers (pandas copies, JSON state per key, fragmentation)",
+    "reading": "ps RSS of each Python worker every 4 s",
+    "confirmed_if": "the workers hold at least 300 MiB at the peak and grow",
+    "ruled_out_if": "they hold less than 150 MiB and stay flat"
+   },
+   "H4_rocksdb_native": {
+    "what": "RocksDB native memory above its 128 MiB bound",
+    "reading": "memoryUsedBytes of stateOperators in the progress record; anon minus heap minus Python",
+    "confirmed_if": "memoryUsedBytes above 128 MiB or an unexplained anon share of at least 200 MiB",
+    "ruled_out_if": "memoryUsedBytes at most 128 MiB and the shares add up"
+   },
+   "H5_page_cache": {
+    "what": "page cache that docker stats counts (active file)",
+    "reading": "memory.stat file and active_file against anon",
+    "confirmed_if": "the file share is at least 200 MiB at the peak",
+    "ruled_out_if": "below 100 MiB"
+   },
+   "H6_fixed_cost_per_batch": {
+    "what": "the 5 s per batch is a cost per batch (tasks, checkpoint and table commits to HDFS, Kafka publish), not per message",
+    "reading": "durationMs of every progress record (triggerExecution, addBatch, walCommit, commitOffsets, latestOffset, queryPlanning) and the batch-size sweep",
+    "confirmed_if": "duration changes by less than 20 % between 17 and 1,000 messages per batch and one phase holds at least 60 % of it",
+    "ruled_out_if": "the duration grows in proportion to the batch size"
+   },
+   "H7_state_per_station": {
+    "what": "state per key (and so the cost per batch) grows with the stations",
+    "reading": "numRowsTotal and memoryUsedBytes of stateOperators and the python load/dump time at 5, 10, 20 stations",
+    "confirmed_if": "memoryUsedBytes or the Python phase grows by at least 50 % from 5 to 20 stations",
+    "ruled_out_if": "within 10 %"
+   }
+  },
+  "sessions_at_most_40_minutes_each": [
+   {
+    "id": "S0",
+    "minutes": 25,
+    "what": "download of the 35 missing station files of 2019-07-06 (about 0.4 GB; list and sizes first, owner's OK) and a dry run of the 40-station hour; moved here from 7e because the station sweep needs the data",
+    "writes": "data/waveforms on D: only"
+   },
+   {
+    "id": "S1",
+    "minutes": 35,
+    "what": "batch-size sweep A on the scratch topic p6.lat-m71-a.waveform.chunks (61,200 messages, kept): UC1 with the UC4 flag, 1 s trigger, 17 and then 136 messages per batch, 150 batches each (2,550 and 20,400 messages), fresh run id and checkpoint; the first 50 batches once with and once without the sampler",
+    "writes": "/spike/phase7 and p6.p7c-* topics only"
+   },
+   {
+    "id": "S2",
+    "minutes": 30,
+    "what": "batch-size sweep B on the same topic: 500 messages per batch (120 batches) and 1,000 (60 batches)",
+    "writes": "same"
+   },
+   {
+    "id": "S3",
+    "minutes": 40,
+    "what": "5 stations at speed 1: 5 idle minutes, then 30 minutes of data: idle level, ramp, a progress record per batch, all component readings",
+    "writes": "same"
+   },
+   {
+    "id": "S4a",
+    "minutes": 35,
+    "what": "station sweep, 10 stations (station list of the producer): 150 batches at the arrival batch size; run only if S1-S3 leave H6 or H7 open",
+    "writes": "same"
+   },
+   {
+    "id": "S4b",
+    "minutes": 35,
+    "what": "the same with 20 stations, same condition",
+    "writes": "same"
+   }
+  ],
+  "topic_and_length_limits": "uc1_triggers.py reads p2.*, p3.* and p6.* only and publishes UC4 features to p6.* only, so the probe topics are p6.p7c-* (no code change); the sweep sizes are chosen so that 61,200 messages give the stated batch counts",
+  "instrumentation_additive_default_off": [
+   "SPARK_EXTRA_JAVA_OPTIONS in spark-submit.ps1 (empty keeps today's command line)",
+   "--progress-log in launch.py writes StreamingQueryProgress as JSON lines (no data path change)",
+   "scripts/p7c-sample.ps1: read-only docker exec of memory.stat, ps and du every 4 s, one shot per read"
+  ],
+  "probe_overhead_gate": "the median batch duration with the sampler on is within 10 % of the one without (the first sweep batches run once with and once without)",
+  "stop_rules": "no OOM, no restart or exit 137 of Kafka, NameNode or DataNode, stack below 5.5 GiB, mains Online with the power watchdog, rules.v1.json hash before and after, /seismic listing identical"
+ }
+}
