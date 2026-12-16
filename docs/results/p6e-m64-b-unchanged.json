@@ -1,0 +1,35 @@
+{
+ "files": {
+  "old": 3471,
+  "new": 3923,
+  "missing_in_new": [],
+  "changed": [],
+  "added": 452,
+  "added_not_of_a_new_run": [],
+  "equal": true
+ },
+ "rows": {
+  "old_groups": 49,
+  "runs": [
+   "p2-uc1-bounded-dev-a",
+   "p2-uc1-live-dev-a",
+   "p3-bounded-dev-a",
+   "p3-live-dev-a",
+   "p4-bounded-dev-a",
+   "p4-live-dev-a",
+   "p5-backtest-d1",
+   "p6-lat-m71-a",
+   "p6-live-dev-a"
+  ],
+  "new_groups_of_new_runs": 15,
+  "rows_old": 1403284,
+  "rows_new_without_new_runs": 1403284,
+  "equal": true
+ },
+ "scorer": {
+  "run": "p6-live-dev-a",
+  "equal_to_saved": true,
+  "saved": "p6d-scorer-uc4-p6-live-dev-a.json"
+ },
+ "ok": true
+}

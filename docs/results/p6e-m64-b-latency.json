@@ -1,0 +1,260 @@
+{
+ "live": "p6-lat-m64-b",
+ "bounded": "p6-latb-m64-b",
+ "window": [
+  "2019-07-04T17:00:00Z",
+  "2019-07-04T18:00:00Z"
+ ],
+ "triggers": {
+  "live": 262,
+  "trigger_on": 131,
+  "offline": 262,
+  "equal": {
+   "rows": 262,
+   "other_rows": 262,
+   "only_here": 0,
+   "only_other": 0
+  }
+ },
+ "late_triggers": 0,
+ "membership": {
+  "candidates_of_uc2_core": 26,
+  "preliminary_in_table": 26,
+  "same_candidates": true,
+  "members_equal_uc2": 26,
+  "members_different": [],
+  "inconsistent_first_third": 0
+ },
+ "predictions": {
+  "rows": 26,
+  "distinct_candidates": 26,
+  "same_candidates_as_core": true,
+  "rows_without_audit_row": 0,
+  "max_pd_tauc_difference": 0.0,
+  "max_mean_feature_difference": 0.0,
+  "max_prediction_difference": 0.0,
+  "alert_flag_wrong": 0,
+  "alerted": 1,
+  "unscored_rows": 0,
+  "wall_order_third_ready_emitted": true
+ },
+ "replay": {
+  "speed": "1",
+  "offset_ms": 235109066144
+ },
+ "events_m4_or_more": [
+  {
+   "event_id": "38443183",
+   "magnitude": 6.4,
+   "origin_ms": 1562261629000,
+   "origin_utc": "2019-07-04T17:33:49.000Z",
+   "matched_candidates": 1,
+   "first_row_near_origin": {
+    "candidate_id": "d14787a0c95bb4ae",
+    "first_trigger_after_origin_s": 3.128,
+    "prediction": 4.839,
+    "alerted": true,
+    "origin_to_row_s": 18.582,
+    "matched_to_this_event": true
+   },
+   "matched_row": {
+    "candidate_id": "d14787a0c95bb4ae",
+    "first_trigger_after_origin_s": 3.128,
+    "prediction": 4.839,
+    "error_vs_catalog": -1.561,
+    "alerted": true,
+    "origin_to_row_s": 18.582,
+    "scoring_latency_s": 3.465
+   },
+   "lead_time_s": {
+    "Ridgecrest": -12.71,
+    "Trona": -13.7,
+    "Barstow": 10.21,
+    "Bakersfield": 22.08,
+    "Lancaster": 18.03,
+    "San Bernardino": 32.54,
+    "Los Angeles": 37.43,
+    "Las Vegas": 44.07
+   },
+   "lead_time_s_equals_scorer": true,
+   "blind_zone_cities": [
+    "Trona",
+    "Ridgecrest"
+   ],
+   "lead_time_s_L5_analytic": {
+    "Ridgecrest": -16.71,
+    "Trona": -17.7,
+    "Barstow": 6.21,
+    "Bakersfield": 18.08,
+    "Lancaster": 14.03,
+    "San Bernardino": 28.54,
+    "Los Angeles": 33.43,
+    "Las Vegas": 40.07
+   },
+   "blind_zone_cities_L5_analytic": [
+    "Trona",
+    "Ridgecrest"
+   ]
+  },
+  {
+   "event_id": "38443191",
+   "magnitude": 4.49,
+   "origin_ms": 1562261701660,
+   "origin_utc": "2019-07-04T17:35:01.660Z",
+   "matched_candidates": 0,
+   "matched_row": null
+  },
+  {
+   "event_id": "37218988",
+   "magnitude": 4.28,
+   "origin_ms": 1562261752170,
+   "origin_utc": "2019-07-04T17:35:52.170Z",
+   "matched_candidates": 0,
+   "matched_row": null
+  },
+  {
+   "event_id": "37218996",
+   "magnitude": 4.01,
+   "origin_ms": 1562261845640,
+   "origin_utc": "2019-07-04T17:37:25.640Z",
+   "matched_candidates": 0,
+   "matched_row": null
+  },
+  {
+   "event_id": "38443231",
+   "magnitude": 4.13,
+   "origin_ms": 1562262018520,
+   "origin_utc": "2019-07-04T17:40:18.520Z",
+   "matched_candidates": 1,
+   "first_row_near_origin": {
+    "candidate_id": "d37c1dffc07b1798",
+    "first_trigger_after_origin_s": 3.068,
+    "prediction": 3.862,
+    "alerted": false,
+    "origin_to_row_s": 18.11,
+    "matched_to_this_event": true
+   },
+   "matched_row": {
+    "candidate_id": "d37c1dffc07b1798",
+    "first_trigger_after_origin_s": 3.068,
+    "prediction": 3.862,
+    "error_vs_catalog": -0.268,
+    "alerted": false,
+    "origin_to_row_s": 18.11,
+    "scoring_latency_s": 1.592
+   }
+  }
+ ],
+ "scorer_uc4_lead_time_events": [
+  "M6.4 38443183"
+ ],
+ "components": {
+  "sample_to_arrival_s": {
+   "n": 26,
+   "median": 9.051,
+   "p95": 11.53025,
+   "min": 4.475,
+   "max": 12.395
+  },
+  "arrival_to_ready_s": {
+   "n": 26,
+   "median": 0.001,
+   "p95": 6.999,
+   "min": 0.0,
+   "max": 7.22
+  },
+  "ready_to_emitted_s": {
+   "n": 26,
+   "median": 3.1435,
+   "p95": 8.630749999999999,
+   "min": 1.447,
+   "max": 8.681
+  },
+  "third_trigger_to_emitted_s": {
+   "n": 26,
+   "median": 14.619,
+   "p95": 17.519,
+   "min": 10.331,
+   "max": 17.979
+  },
+  "chunk_remainder_s": {
+   "n": 26,
+   "median": 0.812,
+   "p95": 1.9144999999999999,
+   "min": 0.012,
+   "max": 1.982
+  },
+  "chunk_send_to_ready_s": {
+   "n": 26,
+   "median": 6.448,
+   "p95": 9.50825,
+   "min": 4.321,
+   "max": 10.278
+  }
+ },
+ "scorer_latencies_ms": {
+  "v1": {
+   "scoring": {
+    "median": 3143.5,
+    "p95": 8630.75
+   },
+   "end_to_end": {
+    "median": 3836.5,
+    "p95": 9564.75
+   }
+  }
+ },
+ "budget_third_trigger_to_alert_s": {
+  "terms": "3 s window + chunk remainder (0 to 2 s, 2 s chunks) + lateness L + hops (UC1 publish, micro-batch waits of both jobs, compute)",
+  "L=1 s (measured, this run)": {
+   "window_s": 3.0,
+   "chunk_remainder": {
+    "n": 26,
+    "median": 0.812,
+    "p95": 1.9144999999999999,
+    "min": 0.012,
+    "max": 1.982
+   },
+   "lateness_s": 1.0,
+   "scoring_latency_ready_to_emitted": {
+    "n": 26,
+    "median": 3.1435,
+    "p95": 8.630749999999999,
+    "min": 1.447,
+    "max": 8.681
+   },
+   "hops_after_ready_s_without_L": {
+    "n": 26,
+    "median": 2.1435,
+    "p95": 7.630749999999999,
+    "min": 0.44700000000000006,
+    "max": 7.680999999999999
+   },
+   "third_trigger_to_emitted": {
+    "n": 26,
+    "median": 14.619,
+    "p95": 17.519,
+    "min": 10.331,
+    "max": 17.979
+   }
+  },
+  "L=5 s (analytic: the L=1 s rows shifted by 4 s)": {
+   "third_trigger_to_emitted": {
+    "n": 26,
+    "median": 18.619,
+    "p95": 21.519,
+    "min": 14.331,
+    "max": 21.979
+   }
+  },
+  "alert_time_vs_trigger3_for_the_alerted_events": [
+   {
+    "event_id": "38443183",
+    "magnitude": 6.4,
+    "third_trigger_to_alert_s": 13.394,
+    "third_trigger_after_origin_s": 5.188
+   }
+  ]
+ },
+ "ok": true
+}

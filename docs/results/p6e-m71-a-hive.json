@@ -1,0 +1,73 @@
+{
+ "run": "p6-lat-m71-a",
+ "tables": {
+  "candidates_avro": {
+   "hive": 137,
+   "files": 137,
+   "equal": true
+  },
+  "triggers_avro": {
+   "hive": 460,
+   "files": 460,
+   "equal": true
+  },
+  "station_health_avro": {
+   "hive": 295,
+   "files": 295,
+   "equal": true
+  },
+  "candidate_transitions_avro": {
+   "hive": 137,
+   "files": 137,
+   "equal": true
+  },
+  "predictions_avro": {
+   "hive": 40,
+   "distinct": 40,
+   "files": 40,
+   "equal": true,
+   "alerted_hive": 9,
+   "alerted_files": 9
+  }
+ },
+ "predictions_joined_to_preliminary_candidates": 40,
+ "wall_order_violations": 0,
+ "partitions": {
+  "predictions_avro": {
+   "hive": 732,
+   "hdfs_leaf_folders": 732,
+   "equal": true,
+   "only_hive": [],
+   "only_hdfs": []
+  },
+  "candidates_avro": {
+   "hive": 2,
+   "hdfs_leaf_folders": 2,
+   "equal": true,
+   "only_hive": [],
+   "only_hdfs": []
+  },
+  "triggers_avro": {
+   "hive": 2,
+   "hdfs_leaf_folders": 2,
+   "equal": true,
+   "only_hive": [],
+   "only_hdfs": []
+  },
+  "station_health_avro": {
+   "hive": 2,
+   "hdfs_leaf_folders": 2,
+   "equal": true,
+   "only_hive": [],
+   "only_hdfs": []
+  },
+  "candidate_transitions_avro": {
+   "hive": 2,
+   "hdfs_leaf_folders": 2,
+   "equal": true,
+   "only_hive": [],
+   "only_hdfs": []
+  }
+ },
+ "ok": true
+}

@@ -1,0 +1,153 @@
+{
+ "live": "p6-lat-m64-b",
+ "bounded": "p6-latb-m64-b",
+ "reconcile": {
+  "differences": 0,
+  "equal": true,
+  "rows_live_bounded": {
+   "triggers": [
+    262,
+    262
+   ],
+   "station_health": [
+    295,
+    295
+   ],
+   "candidates": [
+    26,
+    26
+   ],
+   "matches": [
+    14,
+    14
+   ],
+   "predictions": [
+    26,
+    26
+   ],
+   "uc4_features": [
+    26,
+    26
+   ],
+   "uc4_unscored": [
+    0,
+    0
+   ]
+  }
+ },
+ "append_only": {
+  "files_before": 3557,
+  "files_after": 3923,
+  "removed": [],
+  "changed": [],
+  "directories_removed": [],
+  "new_files": 366,
+  "new_files_not_of_the_live_run": [],
+  "new_files_by_table": {
+   "bounded": 1,
+   "live": 266,
+   "side/candidate_transitions_avro": 71,
+   "side/experiment_run_segments": 2,
+   "side/uc4_features": 26
+  }
+ },
+ "experiment_runs": {
+  "p6-lat-m64-b": [
+   {
+    "run_kind": "live",
+    "code_commit": "2afd895-dirty",
+    "rule_version": "v1",
+    "feature_version": "f1",
+    "model_versions": "eew_magnitude:v1",
+    "replay_speed": "1"
+   }
+  ],
+  "p6-latb-m64-b": [
+   {
+    "run_kind": "bounded",
+    "code_commit": "2afd895-dirty",
+    "rule_version": "v1",
+    "feature_version": "f1",
+    "model_versions": "eew_magnitude:v1",
+    "replay_speed": "1"
+   }
+  ]
+ },
+ "predictions_live": {
+  "rows": 26,
+  "distinct_candidates": 26,
+  "model_versions": {
+   "('eew_magnitude', 'v1')": 26
+  },
+  "alerted": 1
+ },
+ "hive": {
+  "candidates_avro": {
+   "hive": 88,
+   "files": 88,
+   "equal": true
+  },
+  "triggers_avro": {
+   "hive": 262,
+   "files": 262,
+   "equal": true
+  },
+  "station_health_avro": {
+   "hive": 295,
+   "files": 295,
+   "equal": true
+  },
+  "candidate_transitions_avro": {
+   "hive": 88,
+   "files": 88,
+   "equal": true
+  },
+  "predictions_avro": {
+   "hive": 26,
+   "distinct": 26,
+   "files": 26,
+   "equal": true,
+   "alerted_hive": 1
+  },
+  "predictions_joined_to_preliminary_candidates": 26,
+  "wall_order_violations": 0,
+  "partitions": {
+   "predictions_avro": {
+    "hive": 732,
+    "hdfs_leaf_folders": 732,
+    "equal": true,
+    "only_hive": [],
+    "only_hdfs": []
+   },
+   "candidates_avro": {
+    "hive": 2,
+    "hdfs_leaf_folders": 2,
+    "equal": true,
+    "only_hive": [],
+    "only_hdfs": []
+   },
+   "triggers_avro": {
+    "hive": 2,
+    "hdfs_leaf_folders": 2,
+    "equal": true,
+    "only_hive": [],
+    "only_hdfs": []
+   },
+   "station_health_avro": {
+    "hive": 2,
+    "hdfs_leaf_folders": 2,
+    "equal": true,
+    "only_hive": [],
+    "only_hdfs": []
+   },
+   "candidate_transitions_avro": {
+    "hive": 2,
+    "hdfs_leaf_folders": 2,
+    "equal": true,
+    "only_hive": [],
+    "only_hdfs": []
+   }
+  }
+ },
+ "ok": true
+}

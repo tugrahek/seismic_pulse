@@ -1,0 +1,160 @@
+{
+ "gate_mib": 1950,
+ "limit_mib": 2048,
+ "cause": "unconfirmed (not investigated; the micro-batch interval of 1 s against 15 s in 6d is one difference between the runs, not shown to be the cause)",
+ "stages": {
+  "p6-lat-m71-a": {
+   "uc1": {
+    "container": "seismic-uc1-p6e-m71-a",
+    "limit_mib": 2048,
+    "samples": 946,
+    "sample_spacing_s": 4.0,
+    "peak_mib": 2014.2,
+    "peak_at_utc": "2026-12-14T23:02:08",
+    "samples_above_1950_mib": 173,
+    "samples_above_2000_mib": 44,
+    "seconds_above_1950_mib_about": 692,
+    "seconds_above_2000_mib_about": 176
+   },
+   "uc4": {
+    "container": "seismic-uc4-p6e-m71-a",
+    "limit_mib": 2048,
+    "samples": 946,
+    "sample_spacing_s": 4.0,
+    "peak_mib": 1710.1,
+    "peak_at_utc": "2026-12-14T23:07:19",
+    "samples_above_1950_mib": 0,
+    "samples_above_2000_mib": 0,
+    "seconds_above_1950_mib_about": 0,
+    "seconds_above_2000_mib_about": 0
+   },
+   "live_trigger_seconds": 1,
+   "replay": "speed 1, one hour",
+   "uc1_batches": {
+    "batches": 675,
+    "duration_ms_median": 5277,
+    "duration_ms_p95": 6603,
+    "duration_ms_max": 8995,
+    "rows_total": 61200
+   },
+   "oom_events": 0,
+   "chunk_send_to_uc1_ready_s": {
+    "n": 40,
+    "median": 7.1175,
+    "p95": 9.624649999999997,
+    "min": 3.33,
+    "max": 11.316
+   },
+   "sample_to_chunk_arrival_s": {
+    "n": 40,
+    "median": 7.134,
+    "p95": 9.5217,
+    "min": 4.5,
+    "max": 11.571
+   }
+  },
+  "p6-lat-m64-b": {
+   "uc1": {
+    "container": "seismic-uc1-p6e-m64-b",
+    "limit_mib": 2048,
+    "samples": 928,
+    "sample_spacing_s": 4.0,
+    "peak_mib": 2004.0,
+    "peak_at_utc": "2026-12-15T21:58:04",
+    "samples_above_1950_mib": 64,
+    "samples_above_2000_mib": 25,
+    "seconds_above_1950_mib_about": 256,
+    "seconds_above_2000_mib_about": 100
+   },
+   "uc4": {
+    "container": "seismic-uc4-p6e-m64-b",
+    "limit_mib": 2048,
+    "samples": 928,
+    "sample_spacing_s": 4.0,
+    "peak_mib": 1749.0,
+    "peak_at_utc": "2026-12-15T21:59:27",
+    "samples_above_1950_mib": 0,
+    "samples_above_2000_mib": 0,
+    "seconds_above_1950_mib_about": 0,
+    "seconds_above_2000_mib_about": 0
+   },
+   "live_trigger_seconds": 1,
+   "replay": "speed 1, one hour",
+   "uc1_batches": {
+    "batches": 590,
+    "duration_ms_median": 6099.5,
+    "duration_ms_p95": 7657,
+    "duration_ms_max": 9849,
+    "rows_total": 61200
+   },
+   "oom_events": 0,
+   "chunk_send_to_uc1_ready_s": {
+    "n": 26,
+    "median": 6.448,
+    "p95": 9.50825,
+    "min": 4.321,
+    "max": 10.278
+   },
+   "sample_to_chunk_arrival_s": {
+    "n": 26,
+    "median": 9.051,
+    "p95": 11.53025,
+    "min": 4.475,
+    "max": 12.395
+   }
+  },
+  "p6-live-dev-a (6d)": {
+   "uc1": {
+    "container": "seismic-uc1-p6dacc-a",
+    "limit_mib": 2048,
+    "samples": 149,
+    "sample_spacing_s": 4.0,
+    "peak_mib": 1876.0,
+    "peak_at_utc": "2026-12-14T19:20:10",
+    "samples_above_1950_mib": 0,
+    "samples_above_2000_mib": 0,
+    "seconds_above_1950_mib_about": 0,
+    "seconds_above_2000_mib_about": 0
+   },
+   "uc4": {
+    "container": "seismic-uc4-p6dacc-a",
+    "limit_mib": 2048,
+    "samples": 119,
+    "sample_spacing_s": 4.0,
+    "peak_mib": 1484.8,
+    "peak_at_utc": "2026-12-14T19:17:23",
+    "samples_above_1950_mib": 0,
+    "samples_above_2000_mib": 0,
+    "seconds_above_1950_mib_about": 0,
+    "seconds_above_2000_mib_about": 0
+   },
+   "live_trigger_seconds": 15,
+   "replay": "speed max, one day",
+   "uc1_batches": {
+    "batches": 30,
+    "duration_ms_median": 5628.5,
+    "duration_ms_p95": 8477,
+    "duration_ms_max": 14701,
+    "rows_total": 1468800
+   },
+   "oom_events": 0
+  }
+ },
+ "other_containers_after_the_runs": {
+  "seismic-kafka-1": {
+   "exit_code": 0,
+   "restart_count": 0,
+   "oom_killed": false
+  },
+  "seismic-namenode-1": {
+   "exit_code": 0,
+   "restart_count": 0,
+   "oom_killed": false
+  },
+  "seismic-datanode-1": {
+   "exit_code": 0,
+   "restart_count": 0,
+   "oom_killed": false
+  }
+ }
+}
