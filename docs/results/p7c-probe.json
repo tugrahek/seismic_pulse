@@ -1,0 +1,2669 @@
+{
+ "phase": "7c",
+ "code_head": "279b7ec2ba34951f653886be2ceecf0cd71c2e2d",
+ "code_files_sha256_uncommitted": {
+  "src/seismic/launch.py": "c9a38ebcd0978e55de1e156852d40cf3b0992689402da9d159744ef71b081a4c",
+  "scripts/spark-submit.ps1": "82a25df34173e9798f35d4db37d1926f6d0f12605db00b8394c22e1a916f694d",
+  "scripts/p7c.ps1": "76c75a607e997a9789748edb8eb3fc7cfa1b1e7575e912f00824102b3b548ea5",
+  "scripts/p7c_sample.py": "b6fc99a707676df0b29670277c1ba463bb54c509bf0cf645e5aac1c32ed19c45",
+  "scripts/p7c_report.py": "785b77e2b680617aba7d4313d035bf95805d9320ee4e8fd58b22d4df4d9f6ec9",
+  "scripts/p7c_flagoff.py": "ef9d88e1b0736a5a9c0c96c443212b12b1e687b615325d475c5241c24affe505",
+  "scripts/p7c_container.py": "3986cbc0d71e5b6b0e823ec4cf5fb369d08badfe236a7aa75cefc35f45ef7655"
+ },
+ "code_note": "launch.py and spark-submit.ps1 are unchanged since the flag-off run; p7c.ps1 grew between sessions (path fix after base-a, the s2b and s4 sessions, the mapping dump from s3 on) and p7c_sample.py got its du fix before s1; the hashes are of the final files",
+ "docker_cpus": 20,
+ "glibc_default_arena_limit": 160,
+ "s0_download": {
+  "files": 35,
+  "bytes": 516358144,
+  "not_ok": 0,
+  "date": "2019-07-06",
+  "source": "public SCEDC bucket (scedc-pds)",
+  "dry_run_40_stations_one_hour": {
+   "chunks": 135000,
+   "messages": 178200,
+   "messages_per_second": 49.5,
+   "chunks_per_second": 37.5,
+   "at_5_stations_messages_per_second": 17.0
+  }
+ },
+ "flag_off_proof": {
+  "ignored_columns": [
+   "run_id",
+   "emitted_wall_ms",
+   "emitted_wall_ts",
+   "third_chunk_arrival_wall_ms",
+   "ready_wall_ms"
+  ],
+  "parts": {
+   "triggers_avro": {
+    "base": {
+     "rows": 460,
+     "sha256": "0cbbb34e3bc9aac47aea17189bb8db435f9e1dd533aefdfc38a61bb82d87b58b"
+    },
+    "flag_off": {
+     "rows": 460,
+     "sha256": "0cbbb34e3bc9aac47aea17189bb8db435f9e1dd533aefdfc38a61bb82d87b58b"
+    },
+    "equal": true
+   },
+   "station_health_avro": {
+    "base": {
+     "rows": 295,
+     "sha256": "47d8c4a8616250c75c7d2b18718910c55e84f90a98b74be9092bdc761b8dd52d"
+    },
+    "flag_off": {
+     "rows": 295,
+     "sha256": "47d8c4a8616250c75c7d2b18718910c55e84f90a98b74be9092bdc761b8dd52d"
+    },
+    "equal": true
+   },
+   "late_chunks": {
+    "base": {
+     "rows": 0,
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "flag_off": {
+     "rows": 0,
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "equal": true
+   },
+   "topic_trigger": {
+    "base": {
+     "rows": 460,
+     "sha256": "237ba74ddbef4a86ed4c0560fc2532743372bc7fe81a08824ff5a243be1a11c7"
+    },
+    "flag_off": {
+     "rows": 460,
+     "sha256": "237ba74ddbef4a86ed4c0560fc2532743372bc7fe81a08824ff5a243be1a11c7"
+    },
+    "equal": true
+   },
+   "topic_trigger_features": {
+    "base": {
+     "rows": 230,
+     "sha256": "dc0b442e1800914dcc6f37a3267e8d1db61120b0d9e427fd92a503f605bf4cbe"
+    },
+    "flag_off": {
+     "rows": 230,
+     "sha256": "dc0b442e1800914dcc6f37a3267e8d1db61120b0d9e427fd92a503f605bf4cbe"
+    },
+    "equal": true
+   },
+   "topic_progress": {
+    "base": {
+     "rows": 24,
+     "sha256": "06d35b9bad62da3842aa92e2a37a0d30d5a43bb0303102490cd080227b4d6445"
+    },
+    "flag_off": {
+     "rows": 24,
+     "sha256": "06d35b9bad62da3842aa92e2a37a0d30d5a43bb0303102490cd080227b4d6445"
+    },
+    "equal": true
+   }
+  },
+  "equal": true
+ },
+ "overhead": {
+  "ms_median_first_50_batches_without": 3741.5,
+  "with": 3895.0,
+  "change_percent": 4.1,
+  "limit_percent": 10,
+  "ok": true
+ },
+ "sessions": {
+  "base-a": {
+   "start_local": "22:29:32",
+   "end_local": "22:30:57",
+   "minutes": 1.4,
+   "done": false,
+   "rules_hash_before_and_after": false,
+   "seismic_listing_identical": false,
+   "no_service_restart": false,
+   "oom_events_zero": false,
+   "aborted": "STOPPED, session base tag a is aborted: base failed"
+  },
+  "base-b": {
+   "start_local": "22:31:06",
+   "end_local": "22:33:57",
+   "minutes": 2.9,
+   "done": true,
+   "rules_hash_before_and_after": true,
+   "seismic_listing_identical": true,
+   "no_service_restart": true,
+   "oom_events_zero": true
+  },
+  "flagoff-a": {
+   "start_local": "22:34:14",
+   "end_local": "22:36:42",
+   "minutes": 2.5,
+   "done": true,
+   "rules_hash_before_and_after": true,
+   "seismic_listing_identical": true,
+   "no_service_restart": true,
+   "oom_events_zero": true
+  },
+  "s1-a": {
+   "start_local": "22:39:29",
+   "end_local": "23:07:56",
+   "minutes": 28.4,
+   "done": true,
+   "rules_hash_before_and_after": true,
+   "seismic_listing_identical": true,
+   "no_service_restart": true,
+   "oom_events_zero": true
+  },
+  "s2-a": {
+   "start_local": "23:08:21",
+   "end_local": "23:23:35",
+   "minutes": 15.2,
+   "done": true,
+   "rules_hash_before_and_after": true,
+   "seismic_listing_identical": true,
+   "no_service_restart": true,
+   "oom_events_zero": true
+  },
+  "s2b-a": {
+   "start_local": "23:23:51",
+   "end_local": "23:35:23",
+   "minutes": 11.5,
+   "done": true,
+   "rules_hash_before_and_after": true,
+   "seismic_listing_identical": true,
+   "no_service_restart": true,
+   "oom_events_zero": true
+  },
+  "s3-a": {
+   "start_local": "23:36:19",
+   "end_local": "00:13:23",
+   "minutes": 37.1,
+   "done": true,
+   "rules_hash_before_and_after": true,
+   "seismic_listing_identical": true,
+   "no_service_restart": true,
+   "oom_events_zero": true
+  },
+  "s4a-a": {
+   "start_local": "00:13:54",
+   "end_local": "00:28:14",
+   "minutes": 14.3,
+   "done": true,
+   "rules_hash_before_and_after": true,
+   "seismic_listing_identical": true,
+   "no_service_restart": true,
+   "oom_events_zero": true
+  },
+  "s4b-a": {
+   "start_local": "00:28:19",
+   "end_local": "00:41:03",
+   "minutes": 12.7,
+   "done": true,
+   "rules_hash_before_and_after": true,
+   "seismic_listing_identical": true,
+   "no_service_restart": true,
+   "oom_events_zero": true
+  }
+ },
+ "runs": {
+  "r17-plain": {
+   "session": "s1-a",
+   "run_id": "p6-p7c-r17-plain-a",
+   "rows_per_batch_target": 17,
+   "instrumented": false,
+   "batch": {
+    "batches": 99,
+    "used": 98,
+    "rows_median": 17.0,
+    "ms_median": 3596.0,
+    "ms_p95": 4844,
+    "ms_median_first_50": 3741.5
+   },
+   "memory": {
+    "samples": 95,
+    "peak_mib": 1838.1,
+    "first_mib": 167.9,
+    "other_containers_peak_mib": {
+     "seismic-kafka-1": 546.3,
+     "seismic-datanode-1": 317.5,
+     "seismic-namenode-1": 377.5
+    }
+   }
+  },
+  "r17": {
+   "session": "s1-a",
+   "run_id": "p6-p7c-r17-a",
+   "rows_per_batch_target": 17,
+   "instrumented": true,
+   "batch": {
+    "batches": 177,
+    "used": 176,
+    "rows_median": 17.0,
+    "ms_median": 3761.5,
+    "ms_p95": 5020,
+    "ms_median_first_50": 3895.0,
+    "phase_ms_median": {
+     "triggerExecution": 3761.5,
+     "addBatch": 3399.5,
+     "queryPlanning": 14.5,
+     "latestOffset": 7.0,
+     "getBatch": 0.0,
+     "walCommit": 23.0,
+     "commitOffsets": 17.0
+    },
+    "add_batch_share_of_trigger": 0.904,
+    "state_operator": {
+     "tasks_per_batch": 12.0,
+     "all_updates_ms_summed_over_tasks_median": 1670.0,
+     "commit_ms_summed_over_tasks_median": 3274.0,
+     "num_rows_total_last": 12,
+     "memory_used_bytes_max": 0,
+     "rocksdb_custom_median": {
+      "rocksdbCommitCheckpointLatency": 33.0,
+      "rocksdbCommitFlushLatency": 1.0,
+      "rocksdbCommitFileSyncLatencyMs": 3221.0,
+      "rocksdbCommitCompactLatency": 0.0,
+      "rocksdbSstFileSize": 39709.5,
+      "rocksdbPinnedBlocksMemoryUsage": 3195160.0,
+      "rocksdbTotalBytesWritten": 14768.0,
+      "rocksdbFilesCopied": 6.0,
+      "rocksdbBytesCopied": 14317.5
+     }
+    }
+   },
+   "memory": {
+    "samples": 167,
+    "peak_mib": 1840.1,
+    "first_mib": 196.0,
+    "other_containers_peak_mib": {
+     "seismic-kafka-1": 547.6,
+     "seismic-datanode-1": 339.6,
+     "seismic-namenode-1": 400.4
+    },
+    "jvm_anon_at_native_summary_mib": {
+     "half": 1475.9,
+     "near-end": 1324.8
+    },
+    "at_peak": {
+     "total_mib": 1846.7,
+     "jvm_anon_mib": 1510.3,
+     "python_anon_mib": 263.7,
+     "jvm_pss_mib": 1540.9,
+     "python_pss_mib": 312.0,
+     "tmpfs_shmem_mib": 64.2,
+     "active_file_mib": 0.0,
+     "kernel_mib": 18.8,
+     "anon_mib": 1761.1,
+     "tmp_du_mib": 64.2,
+     "python_processes": 4,
+     "python_worker_rss_mib": 322.0,
+     "sum_of_parts_mib": 1857.0,
+     "unattributed_percent": -0.6
+    },
+    "first_reading_with_the_job_up": {
+     "total_mib": 204.8,
+     "jvm_anon_mib": 179.8,
+     "python_anon_mib": 16.3,
+     "jvm_pss_mib": 200.0,
+     "python_pss_mib": 22.0,
+     "tmpfs_shmem_mib": 0.0,
+     "active_file_mib": 0.0,
+     "kernel_mib": 3.8,
+     "anon_mib": 199.0,
+     "tmp_du_mib": 0.0,
+     "python_processes": 1,
+     "python_worker_rss_mib": 0.0,
+     "sum_of_parts_mib": 199.9,
+     "unattributed_percent": 2.4
+    },
+    "idle_before_the_first_batch": {
+     "total_mib": 343.8,
+     "jvm_anon_mib": 270.5,
+     "python_anon_mib": 63.8,
+     "jvm_pss_mib": 290.8,
+     "python_pss_mib": 118.9,
+     "tmpfs_shmem_mib": 0.0,
+     "active_file_mib": 0.0,
+     "kernel_mib": 6.8,
+     "anon_mib": 334.2,
+     "tmp_du_mib": 0.0,
+     "python_processes": 1,
+     "python_worker_rss_mib": 0.0,
+     "sum_of_parts_mib": 341.2,
+     "unattributed_percent": 1.3
+    },
+    "median_by_fifth": [
+     {
+      "total_mib": 1364.2,
+      "jvm_anon_mib": 1025.3,
+      "python_anon_mib": 262.4,
+      "tmpfs_shmem_mib": 63.7,
+      "active_file_mib": 0.0
+     },
+     {
+      "total_mib": 1554.6,
+      "jvm_anon_mib": 1216.8,
+      "python_anon_mib": 262.5,
+      "tmpfs_shmem_mib": 64.6,
+      "active_file_mib": 0.0
+     },
+     {
+      "total_mib": 1824.7,
+      "jvm_anon_mib": 1485.6,
+      "python_anon_mib": 262.8,
+      "tmpfs_shmem_mib": 65.6,
+      "active_file_mib": 0.0
+     },
+     {
+      "total_mib": 1833.6,
+      "jvm_anon_mib": 1490.8,
+      "python_anon_mib": 263.6,
+      "tmpfs_shmem_mib": 68.0,
+      "active_file_mib": 0.0
+     },
+     {
+      "total_mib": 1641.7,
+      "jvm_anon_mib": 1304.8,
+      "python_anon_mib": 263.9,
+      "tmpfs_shmem_mib": 64.0,
+      "active_file_mib": 0.0
+     }
+    ],
+    "max_of": {
+     "jvm_anon_mib": 1510.3,
+     "python_anon_mib": 265.3,
+     "tmpfs_shmem_mib": 68.9,
+     "tmp_du_mib": 68.9,
+     "active_file_mib": 0.0,
+     "python_worker_rss_mib": 324.7
+    }
+   },
+   "gc": {
+    "collections": 628,
+    "full_collections": 0,
+    "heap_after_gc_floor_mib_by_fifth": [
+     18,
+     114,
+     127,
+     137,
+     128
+    ],
+    "heap_after_gc_median_mib_by_fifth": [
+     112.0,
+     122.0,
+     141,
+     154,
+     133.0
+    ],
+    "heap_committed_max_mib_by_fifth": [
+     526,
+     567,
+     676,
+     676,
+     528
+    ]
+   },
+   "native_memory": [
+    {
+     "when": "half",
+     "t": "2026-12-16T19:51:53.230Z",
+     "committed_mib": {
+      "Total": 1190.8,
+      "mmap": 1060.4,
+      "Java Heap": 676.0,
+      "Class": 27.2,
+      "Thread": 30.0,
+      "Code": 107.9,
+      "GC": 92.7,
+      "Compiler": 0.7,
+      "Internal": 1.6,
+      "Other": 14.5,
+      "Symbol": 39.9,
+      "Native Memory Tracking": 16.2,
+      "Shared class space": 11.8,
+      "Arena Chunk": 7.3,
+      "Tracing": 0.0,
+      "Module": 0.9,
+      "Safepoint": 0.0,
+      "Synchronization": 0.3,
+      "Serviceability": 0.0,
+      "Metaspace": 163.4,
+      "String Deduplication": 0.0,
+      "Object Monitors": 0.6
+     }
+    },
+    {
+     "when": "near-end",
+     "t": "2026-12-16T19:56:09.112Z",
+     "committed_mib": {
+      "Total": 1013.8,
+      "mmap": 876.3,
+      "Java Heap": 494.0,
+      "Class": 27.4,
+      "Thread": 27.3,
+      "Code": 114.5,
+      "GC": 86.8,
+      "Compiler": 0.7,
+      "Internal": 1.6,
+      "Other": 18.5,
+      "Symbol": 39.9,
+      "Native Memory Tracking": 16.4,
+      "Shared class space": 11.8,
+      "Arena Chunk": 8.9,
+      "Tracing": 0.0,
+      "Module": 0.9,
+      "Safepoint": 0.0,
+      "Synchronization": 0.3,
+      "Serviceability": 0.0,
+      "Metaspace": 164.6,
+      "String Deduplication": 0.0,
+      "Object Monitors": 0.2
+     }
+    }
+   ],
+   "jvm_mappings": {}
+  },
+  "r136": {
+   "session": "s1-a",
+   "run_id": "p6-p7c-r136-a",
+   "rows_per_batch_target": 136,
+   "instrumented": true,
+   "batch": {
+    "batches": 188,
+    "used": 187,
+    "rows_median": 136,
+    "ms_median": 2708,
+    "ms_p95": 3831,
+    "ms_median_first_50": 3051.5,
+    "phase_ms_median": {
+     "triggerExecution": 2708,
+     "addBatch": 2473,
+     "queryPlanning": 9,
+     "latestOffset": 5,
+     "getBatch": 0,
+     "walCommit": 14,
+     "commitOffsets": 14
+    },
+    "add_batch_share_of_trigger": 0.913,
+    "state_operator": {
+     "tasks_per_batch": 12,
+     "all_updates_ms_summed_over_tasks_median": 1645,
+     "commit_ms_summed_over_tasks_median": 1635,
+     "num_rows_total_last": 12,
+     "memory_used_bytes_max": 0,
+     "rocksdb_custom_median": {
+      "rocksdbCommitCheckpointLatency": 30,
+      "rocksdbCommitFlushLatency": 1,
+      "rocksdbCommitFileSyncLatencyMs": 1587,
+      "rocksdbCommitCompactLatency": 0,
+      "rocksdbSstFileSize": 39725,
+      "rocksdbPinnedBlocksMemoryUsage": 3194792,
+      "rocksdbTotalBytesWritten": 16752,
+      "rocksdbFilesCopied": 6,
+      "rocksdbBytesCopied": 14670
+     }
+    }
+   },
+   "memory": {
+    "samples": 128,
+    "peak_mib": 1947.6,
+    "first_mib": 182.0,
+    "other_containers_peak_mib": {
+     "seismic-kafka-1": 550.1,
+     "seismic-datanode-1": 351.0,
+     "seismic-namenode-1": 397.1
+    },
+    "jvm_anon_at_native_summary_mib": {
+     "half": 1240.1,
+     "near-end": 1375.0
+    },
+    "at_peak": {
+     "total_mib": 1951.8,
+     "jvm_anon_mib": 1608.7,
+     "python_anon_mib": 264.2,
+     "jvm_pss_mib": 1639.4,
+     "python_pss_mib": 313.0,
+     "tmpfs_shmem_mib": 66.0,
+     "active_file_mib": 0.0,
+     "kernel_mib": 19.9,
+     "anon_mib": 1862.1,
+     "tmp_du_mib": 66.0,
+     "python_processes": 4,
+     "python_worker_rss_mib": 322.7,
+     "sum_of_parts_mib": 1958.8,
+     "unattributed_percent": -0.4
+    },
+    "first_reading_with_the_job_up": {
+     "total_mib": 191.7,
+     "jvm_anon_mib": 157.2,
+     "python_anon_mib": 23.4,
+     "jvm_pss_mib": 177.2,
+     "python_pss_mib": 35.7,
+     "tmpfs_shmem_mib": 0.0,
+     "active_file_mib": 0.0,
+     "kernel_mib": 4.4,
+     "anon_mib": 180.8,
+     "tmp_du_mib": 0.0,
+     "python_processes": 1,
+     "python_worker_rss_mib": 0.0,
+     "sum_of_parts_mib": 185.1,
+     "unattributed_percent": 3.5
+    },
+    "idle_before_the_first_batch": {
+     "total_mib": 256.2,
+     "jvm_anon_mib": 179.5,
+     "python_anon_mib": 63.8,
+     "jvm_pss_mib": 199.8,
+     "python_pss_mib": 118.8,
+     "tmpfs_shmem_mib": 0.0,
+     "active_file_mib": 0.0,
+     "kernel_mib": 6.2,
+     "anon_mib": 247.3,
+     "tmp_du_mib": 0.0,
+     "python_processes": 1,
+     "python_worker_rss_mib": 0.0,
+     "sum_of_parts_mib": 249.6,
+     "unattributed_percent": 2.6
+    },
+    "median_by_fifth": [
+     {
+      "total_mib": 1459.7,
+      "jvm_anon_mib": 1121.8,
+      "python_anon_mib": 265.2,
+      "tmpfs_shmem_mib": 63.8,
+      "active_file_mib": 0.0
+     },
+     {
+      "total_mib": 1533.4,
+      "jvm_anon_mib": 1196.2,
+      "python_anon_mib": 262.6,
+      "tmpfs_shmem_mib": 64.2,
+      "active_file_mib": 0.0
+     },
+     {
+      "total_mib": 1636.1,
+      "jvm_anon_mib": 1296.8,
+      "python_anon_mib": 263.1,
+      "tmpfs_shmem_mib": 64.2,
+      "active_file_mib": 0.0
+     },
+     {
+      "total_mib": 1657.8,
+      "jvm_anon_mib": 1319.3,
+      "python_anon_mib": 263.8,
+      "tmpfs_shmem_mib": 64.2,
+      "active_file_mib": 0.0
+     },
+     {
+      "total_mib": 1949.2,
+      "jvm_anon_mib": 1608.3,
+      "python_anon_mib": 264.2,
+      "tmpfs_shmem_mib": 65.5,
+      "active_file_mib": 0.0
+     }
+    ],
+    "max_of": {
+     "jvm_anon_mib": 1609.6,
+     "python_anon_mib": 265.3,
+     "tmpfs_shmem_mib": 66.5,
+     "tmp_du_mib": 66.5,
+     "active_file_mib": 0.0,
+     "python_worker_rss_mib": 325.2
+    }
+   },
+   "gc": {
+    "collections": 728,
+    "full_collections": 0,
+    "heap_after_gc_floor_mib_by_fifth": [
+     18,
+     115,
+     127,
+     127,
+     144
+    ],
+    "heap_after_gc_median_mib_by_fifth": [
+     114,
+     119,
+     134.0,
+     133,
+     152
+    ],
+    "heap_committed_max_mib_by_fifth": [
+     648,
+     408,
+     570,
+     604,
+     721
+    ]
+   },
+   "native_memory": [
+    {
+     "when": "half",
+     "t": "2026-12-16T20:02:30.709Z",
+     "committed_mib": {
+      "Total": 943.0,
+      "mmap": 810.5,
+      "Java Heap": 432.0,
+      "Class": 27.3,
+      "Thread": 31.3,
+      "Code": 109.1,
+      "GC": 83.6,
+      "Compiler": 0.7,
+      "Internal": 1.6,
+      "Other": 14.5,
+      "Symbol": 39.9,
+      "Native Memory Tracking": 16.1,
+      "Shared class space": 11.8,
+      "Arena Chunk": 9.8,
+      "Tracing": 0.0,
+      "Module": 0.9,
+      "Safepoint": 0.0,
+      "Synchronization": 0.3,
+      "Serviceability": 0.0,
+      "Metaspace": 163.8,
+      "String Deduplication": 0.0,
+      "Object Monitors": 0.1
+     }
+    },
+    {
+     "when": "near-end",
+     "t": "2026-12-16T20:05:20.328Z",
+     "committed_mib": {
+      "Total": 1046.9,
+      "mmap": 920.4,
+      "Java Heap": 531.0,
+      "Class": 27.5,
+      "Thread": 31.0,
+      "Code": 115.8,
+      "GC": 87.6,
+      "Compiler": 0.8,
+      "Internal": 1.7,
+      "Other": 14.5,
+      "Symbol": 40.0,
+      "Native Memory Tracking": 16.5,
+      "Shared class space": 11.8,
+      "Arena Chunk": 1.6,
+      "Tracing": 0.0,
+      "Module": 0.9,
+      "Safepoint": 0.0,
+      "Synchronization": 0.3,
+      "Serviceability": 0.0,
+      "Metaspace": 165.2,
+      "String Deduplication": 0.0,
+      "Object Monitors": 0.8
+     }
+    }
+   ],
+   "jvm_mappings": {}
+  },
+  "r500": {
+   "session": "s2-a",
+   "run_id": "p6-p7c-r500-a",
+   "rows_per_batch_target": 500,
+   "instrumented": true,
+   "batch": {
+    "batches": 125,
+    "used": 123,
+    "rows_median": 493,
+    "ms_median": 4036,
+    "ms_p95": 6112,
+    "ms_median_first_50": 4350.0,
+    "phase_ms_median": {
+     "triggerExecution": 4036,
+     "addBatch": 3648,
+     "queryPlanning": 16,
+     "latestOffset": 6,
+     "getBatch": 0,
+     "walCommit": 45,
+     "commitOffsets": 18
+    },
+    "add_batch_share_of_trigger": 0.904,
+    "state_operator": {
+     "tasks_per_batch": 12,
+     "all_updates_ms_summed_over_tasks_median": 1641,
+     "commit_ms_summed_over_tasks_median": 3297,
+     "num_rows_total_last": 12,
+     "memory_used_bytes_max": 0,
+     "rocksdb_custom_median": {
+      "rocksdbCommitCheckpointLatency": 31,
+      "rocksdbCommitFlushLatency": 0,
+      "rocksdbCommitFileSyncLatencyMs": 3236,
+      "rocksdbCommitCompactLatency": 0,
+      "rocksdbSstFileSize": 42310,
+      "rocksdbPinnedBlocksMemoryUsage": 3195544,
+      "rocksdbTotalBytesWritten": 16640,
+      "rocksdbFilesCopied": 6,
+      "rocksdbBytesCopied": 15709
+     }
+    }
+   },
+   "memory": {
+    "samples": 133,
+    "peak_mib": 1846.3,
+    "first_mib": 176.4,
+    "other_containers_peak_mib": {
+     "seismic-kafka-1": 541.7,
+     "seismic-datanode-1": 349.4,
+     "seismic-namenode-1": 403.3
+    },
+    "jvm_anon_at_native_summary_mib": {
+     "half": 1267.4,
+     "near-end": 1501.1
+    },
+    "at_peak": {
+     "total_mib": 1857.5,
+     "jvm_anon_mib": 1515.4,
+     "python_anon_mib": 264.3,
+     "jvm_pss_mib": 1546.2,
+     "python_pss_mib": 313.0,
+     "tmpfs_shmem_mib": 67.4,
+     "active_file_mib": 0.0,
+     "kernel_mib": 19.1,
+     "anon_mib": 1768.4,
+     "tmp_du_mib": 67.4,
+     "python_processes": 4,
+     "python_worker_rss_mib": 323.3,
+     "sum_of_parts_mib": 1866.3,
+     "unattributed_percent": -0.5
+    },
+    "first_reading_with_the_job_up": {
+     "total_mib": 186.4,
+     "jvm_anon_mib": 157.0,
+     "python_anon_mib": 19.4,
+     "jvm_pss_mib": 177.1,
+     "python_pss_mib": 25.3,
+     "tmpfs_shmem_mib": 0.0,
+     "active_file_mib": 0.0,
+     "kernel_mib": 3.8,
+     "anon_mib": 180.6,
+     "tmp_du_mib": 0.0,
+     "python_processes": 1,
+     "python_worker_rss_mib": 0.0,
+     "sum_of_parts_mib": 180.2,
+     "unattributed_percent": 3.3
+    },
+    "idle_before_the_first_batch": {
+     "total_mib": 252.3,
+     "jvm_anon_mib": 176.8,
+     "python_anon_mib": 63.8,
+     "jvm_pss_mib": 197.3,
+     "python_pss_mib": 118.9,
+     "tmpfs_shmem_mib": 0.0,
+     "active_file_mib": 0.0,
+     "kernel_mib": 6.0,
+     "anon_mib": 244.0,
+     "tmp_du_mib": 0.0,
+     "python_processes": 1,
+     "python_worker_rss_mib": 0.0,
+     "sum_of_parts_mib": 246.6,
+     "unattributed_percent": 2.3
+    },
+    "median_by_fifth": [
+     {
+      "total_mib": 1462.6,
+      "jvm_anon_mib": 1124.2,
+      "python_anon_mib": 265.5,
+      "tmpfs_shmem_mib": 63.6,
+      "active_file_mib": 0.0
+     },
+     {
+      "total_mib": 1604.1,
+      "jvm_anon_mib": 1268.6,
+      "python_anon_mib": 262.9,
+      "tmpfs_shmem_mib": 64.2,
+      "active_file_mib": 0.0
+     },
+     {
+      "total_mib": 1598.2,
+      "jvm_anon_mib": 1258.8,
+      "python_anon_mib": 263.0,
+      "tmpfs_shmem_mib": 65.7,
+      "active_file_mib": 0.0
+     },
+     {
+      "total_mib": 1801.4,
+      "jvm_anon_mib": 1458.7,
+      "python_anon_mib": 263.5,
+      "tmpfs_shmem_mib": 66.7,
+      "active_file_mib": 0.0
+     },
+     {
+      "total_mib": 1843.3,
+      "jvm_anon_mib": 1501.3,
+      "python_anon_mib": 264.3,
+      "tmpfs_shmem_mib": 66.6,
+      "active_file_mib": 0.0
+     }
+    ],
+    "max_of": {
+     "jvm_anon_mib": 1515.4,
+     "python_anon_mib": 265.6,
+     "tmpfs_shmem_mib": 68.7,
+     "tmp_du_mib": 68.7,
+     "active_file_mib": 0.0,
+     "python_worker_rss_mib": 325.9
+    }
+   },
+   "gc": {
+    "collections": 481,
+    "full_collections": 0,
+    "heap_after_gc_floor_mib_by_fifth": [
+     18,
+     120,
+     122,
+     138,
+     155
+    ],
+    "heap_after_gc_median_mib_by_fifth": [
+     103,
+     123.0,
+     129,
+     145.0,
+     163
+    ],
+    "heap_committed_max_mib_by_fifth": [
+     642,
+     642,
+     511,
+     655,
+     655
+    ]
+   },
+   "native_memory": [
+    {
+     "when": "half",
+     "t": "2026-12-16T20:14:06.755Z",
+     "committed_mib": {
+      "Total": 963.6,
+      "mmap": 828.0,
+      "Java Heap": 450.0,
+      "Class": 27.2,
+      "Thread": 30.6,
+      "Code": 109.0,
+      "GC": 83.9,
+      "Compiler": 0.8,
+      "Internal": 1.6,
+      "Other": 15.5,
+      "Symbol": 39.9,
+      "Native Memory Tracking": 16.2,
+      "Shared class space": 11.8,
+      "Arena Chunk": 11.7,
+      "Tracing": 0.0,
+      "Module": 0.9,
+      "Safepoint": 0.0,
+      "Synchronization": 0.3,
+      "Serviceability": 0.0,
+      "Metaspace": 163.8,
+      "String Deduplication": 0.0,
+      "Object Monitors": 0.5
+     }
+    },
+    {
+     "when": "near-end",
+     "t": "2026-12-16T20:17:29.362Z",
+     "committed_mib": {
+      "Total": 1177.1,
+      "mmap": 1047.0,
+      "Java Heap": 655.0,
+      "Class": 27.3,
+      "Thread": 28.8,
+      "Code": 116.0,
+      "GC": 93.1,
+      "Compiler": 0.8,
+      "Internal": 1.7,
+      "Other": 15.5,
+      "Symbol": 39.9,
+      "Native Memory Tracking": 16.4,
+      "Shared class space": 11.8,
+      "Arena Chunk": 4.1,
+      "Tracing": 0.0,
+      "Module": 0.9,
+      "Safepoint": 0.0,
+      "Synchronization": 0.3,
+      "Serviceability": 0.0,
+      "Metaspace": 165.3,
+      "String Deduplication": 0.0,
+      "Object Monitors": 0.1
+     }
+    }
+   ],
+   "jvm_mappings": {}
+  },
+  "r1000": {
+   "session": "s2-a",
+   "run_id": "p6-p7c-r1000-a",
+   "rows_per_batch_target": 1000,
+   "instrumented": true,
+   "batch": {
+    "batches": 62,
+    "used": 60,
+    "rows_median": 993.5,
+    "ms_median": 3736.0,
+    "ms_p95": 4965,
+    "ms_median_first_50": 3548.5,
+    "phase_ms_median": {
+     "triggerExecution": 3736.0,
+     "addBatch": 3346.0,
+     "queryPlanning": 15.5,
+     "latestOffset": 7.0,
+     "getBatch": 0.0,
+     "walCommit": 20.0,
+     "commitOffsets": 15.0
+    },
+    "add_batch_share_of_trigger": 0.896,
+    "state_operator": {
+     "tasks_per_batch": 12.0,
+     "all_updates_ms_summed_over_tasks_median": 1656.5,
+     "commit_ms_summed_over_tasks_median": 2406.5,
+     "num_rows_total_last": 12,
+     "memory_used_bytes_max": 0,
+     "rocksdb_custom_median": {
+      "rocksdbCommitCheckpointLatency": 32.0,
+      "rocksdbCommitFlushLatency": 1.0,
+      "rocksdbCommitFileSyncLatencyMs": 2355.5,
+      "rocksdbCommitCompactLatency": 0.0,
+      "rocksdbSstFileSize": 40358.5,
+      "rocksdbPinnedBlocksMemoryUsage": 3195448.0,
+      "rocksdbTotalBytesWritten": 16732.0,
+      "rocksdbFilesCopied": 6.0,
+      "rocksdbBytesCopied": 14976.0
+     }
+    }
+   },
+   "memory": {
+    "samples": 60,
+    "peak_mib": 1690.6,
+    "first_mib": 192.1,
+    "other_containers_peak_mib": {
+     "seismic-kafka-1": 536.9,
+     "seismic-datanode-1": 346.7,
+     "seismic-namenode-1": 407.6
+    },
+    "jvm_anon_at_native_summary_mib": {
+     "half": 1331.1,
+     "near-end": 1347.4
+    },
+    "at_peak": {
+     "total_mib": 1695.3,
+     "jvm_anon_mib": 1349.7,
+     "python_anon_mib": 263.4,
+     "jvm_pss_mib": 1380.2,
+     "python_pss_mib": 312.3,
+     "tmpfs_shmem_mib": 70.6,
+     "active_file_mib": 0.0,
+     "kernel_mib": 19.2,
+     "anon_mib": 1602.3,
+     "tmp_du_mib": 70.6,
+     "python_processes": 4,
+     "python_worker_rss_mib": 323.4,
+     "sum_of_parts_mib": 1702.8,
+     "unattributed_percent": -0.4
+    },
+    "first_reading_with_the_job_up": {
+     "total_mib": 197.2,
+     "jvm_anon_mib": 167.9,
+     "python_anon_mib": 21.8,
+     "jvm_pss_mib": 187.8,
+     "python_pss_mib": 33.8,
+     "tmpfs_shmem_mib": 0.0,
+     "active_file_mib": 0.0,
+     "kernel_mib": 4.4,
+     "anon_mib": 189.7,
+     "tmp_du_mib": 0.0,
+     "python_processes": 1,
+     "python_worker_rss_mib": 0.0,
+     "sum_of_parts_mib": 194.1,
+     "unattributed_percent": 1.6
+    },
+    "idle_before_the_first_batch": {
+     "total_mib": 315.9,
+     "jvm_anon_mib": 238.2,
+     "python_anon_mib": 63.9,
+     "jvm_pss_mib": 258.4,
+     "python_pss_mib": 119.2,
+     "tmpfs_shmem_mib": 0.0,
+     "active_file_mib": 0.0,
+     "kernel_mib": 6.9,
+     "anon_mib": 305.7,
+     "tmp_du_mib": 0.0,
+     "python_processes": 1,
+     "python_worker_rss_mib": 0.0,
+     "sum_of_parts_mib": 309.0,
+     "unattributed_percent": 1.6
+    },
+    "median_by_fifth": [
+     {
+      "total_mib": 1095.3,
+      "jvm_anon_mib": 761.5,
+      "python_anon_mib": 265.5,
+      "tmpfs_shmem_mib": 63.2,
+      "active_file_mib": 0.0
+     },
+     {
+      "total_mib": 1445.7,
+      "jvm_anon_mib": 1106.2,
+      "python_anon_mib": 265.6,
+      "tmpfs_shmem_mib": 65.0,
+      "active_file_mib": 0.0
+     },
+     {
+      "total_mib": 1670.2,
+      "jvm_anon_mib": 1330.7,
+      "python_anon_mib": 262.9,
+      "tmpfs_shmem_mib": 65.6,
+      "active_file_mib": 0.0
+     },
+     {
+      "total_mib": 1685.4,
+      "jvm_anon_mib": 1344.2,
+      "python_anon_mib": 263.2,
+      "tmpfs_shmem_mib": 67.1,
+      "active_file_mib": 0.0
+     },
+     {
+      "total_mib": 1693.5,
+      "jvm_anon_mib": 1349.1,
+      "python_anon_mib": 263.3,
+      "tmpfs_shmem_mib": 69.8,
+      "active_file_mib": 0.0
+     }
+    ],
+    "max_of": {
+     "jvm_anon_mib": 1357.1,
+     "python_anon_mib": 265.6,
+     "tmpfs_shmem_mib": 70.7,
+     "tmp_du_mib": 70.7,
+     "active_file_mib": 0.0,
+     "python_worker_rss_mib": 325.8
+    }
+   },
+   "gc": {
+    "collections": 297,
+    "full_collections": 0,
+    "heap_after_gc_floor_mib_by_fifth": [
+     18,
+     114,
+     126,
+     141,
+     153
+    ],
+    "heap_after_gc_median_mib_by_fifth": [
+     106,
+     119.0,
+     135.0,
+     145.0,
+     167.0
+    ],
+    "heap_committed_max_mib_by_fifth": [
+     424,
+     613,
+     613,
+     613,
+     613
+    ]
+   },
+   "native_memory": [
+    {
+     "when": "half",
+     "t": "2026-12-16T20:20:41.849Z",
+     "committed_mib": {
+      "Total": 1120.9,
+      "mmap": 987.3,
+      "Java Heap": 613.0,
+      "Class": 27.1,
+      "Thread": 31.6,
+      "Code": 99.3,
+      "GC": 90.0,
+      "Compiler": 0.6,
+      "Internal": 1.6,
+      "Other": 14.5,
+      "Symbol": 39.9,
+      "Native Memory Tracking": 15.9,
+      "Shared class space": 11.8,
+      "Arena Chunk": 12.4,
+      "Tracing": 0.0,
+      "Module": 0.9,
+      "Safepoint": 0.0,
+      "Synchronization": 0.3,
+      "Serviceability": 0.0,
+      "Metaspace": 162.1,
+      "String Deduplication": 0.0,
+      "Object Monitors": 0.1
+     }
+    },
+    {
+     "when": "near-end",
+     "t": "2026-12-16T20:22:08.949Z",
+     "committed_mib": {
+      "Total": 1125.8,
+      "mmap": 997.2,
+      "Java Heap": 613.0,
+      "Class": 27.2,
+      "Thread": 31.3,
+      "Code": 108.1,
+      "GC": 90.1,
+      "Compiler": 0.7,
+      "Internal": 1.6,
+      "Other": 19.5,
+      "Symbol": 39.9,
+      "Native Memory Tracking": 16.1,
+      "Shared class space": 11.8,
+      "Arena Chunk": 1.0,
+      "Tracing": 0.0,
+      "Module": 0.9,
+      "Safepoint": 0.0,
+      "Synchronization": 0.3,
+      "Serviceability": 0.0,
+      "Metaspace": 164.0,
+      "String Deduplication": 0.0,
+      "Object Monitors": 0.4
+     }
+    }
+   ],
+   "jvm_mappings": {}
+  },
+  "r17-ev": {
+   "session": "s2b-a",
+   "run_id": "p6-p7c-r17-ev-a",
+   "rows_per_batch_target": 17,
+   "instrumented": true,
+   "batch": {
+    "batches": 77,
+    "used": 76,
+    "rows_median": 17.0,
+    "ms_median": 3553.5,
+    "ms_p95": 5377,
+    "ms_median_first_50": 3720.5,
+    "phase_ms_median": {
+     "triggerExecution": 3553.5,
+     "addBatch": 3296.0,
+     "queryPlanning": 16.5,
+     "latestOffset": 7.0,
+     "getBatch": 0.0,
+     "walCommit": 24.0,
+     "commitOffsets": 20.5
+    },
+    "add_batch_share_of_trigger": 0.928,
+    "state_operator": {
+     "tasks_per_batch": 12.0,
+     "all_updates_ms_summed_over_tasks_median": 1713.0,
+     "commit_ms_summed_over_tasks_median": 2857.0,
+     "num_rows_total_last": 12,
+     "memory_used_bytes_max": 0,
+     "rocksdb_custom_median": {
+      "rocksdbCommitCheckpointLatency": 31.0,
+      "rocksdbCommitFlushLatency": 0.0,
+      "rocksdbCommitFileSyncLatencyMs": 2807.5,
+      "rocksdbCommitCompactLatency": 0.0,
+      "rocksdbSstFileSize": 37015.5,
+      "rocksdbPinnedBlocksMemoryUsage": 3194904.0,
+      "rocksdbTotalBytesWritten": 11476.0,
+      "rocksdbFilesCopied": 6.0,
+      "rocksdbBytesCopied": 13709.0
+     }
+    }
+   },
+   "memory": {
+    "samples": 72,
+    "peak_mib": 1709.1,
+    "first_mib": 188.1,
+    "other_containers_peak_mib": {
+     "seismic-kafka-1": 533.3,
+     "seismic-datanode-1": 307.8,
+     "seismic-namenode-1": 392.7
+    },
+    "jvm_anon_at_native_summary_mib": {
+     "half": 1079.2,
+     "near-end": 1129.7
+    },
+    "at_peak": {
+     "total_mib": 1713.0,
+     "jvm_anon_mib": 1372.8,
+     "python_anon_mib": 262.5,
+     "jvm_pss_mib": 1403.6,
+     "python_pss_mib": 312.0,
+     "tmpfs_shmem_mib": 67.2,
+     "active_file_mib": 0.0,
+     "kernel_mib": 19.2,
+     "anon_mib": 1624.1,
+     "tmp_du_mib": 66.3,
+     "python_processes": 4,
+     "python_worker_rss_mib": 322.5,
+     "sum_of_parts_mib": 1721.7,
+     "unattributed_percent": -0.5
+    },
+    "first_reading_with_the_job_up": {
+     "total_mib": 195.6,
+     "jvm_anon_mib": 162.3,
+     "python_anon_mib": 22.4,
+     "jvm_pss_mib": 182.2,
+     "python_pss_mib": 35.1,
+     "tmpfs_shmem_mib": 0.0,
+     "active_file_mib": 0.0,
+     "kernel_mib": 4.7,
+     "anon_mib": 188.5,
+     "tmp_du_mib": 0.0,
+     "python_processes": 1,
+     "python_worker_rss_mib": 0.0,
+     "sum_of_parts_mib": 189.3,
+     "unattributed_percent": 3.2
+    },
+    "idle_before_the_first_batch": {
+     "total_mib": 277.9,
+     "jvm_anon_mib": 200.8,
+     "python_anon_mib": 63.9,
+     "jvm_pss_mib": 221.0,
+     "python_pss_mib": 119.3,
+     "tmpfs_shmem_mib": 0.0,
+     "active_file_mib": 0.0,
+     "kernel_mib": 6.4,
+     "anon_mib": 268.5,
+     "tmp_du_mib": 0.0,
+     "python_processes": 1,
+     "python_worker_rss_mib": 0.0,
+     "sum_of_parts_mib": 271.1,
+     "unattributed_percent": 2.5
+    },
+    "median_by_fifth": [
+     {
+      "total_mib": 1231.8,
+      "jvm_anon_mib": 900.2,
+      "python_anon_mib": 265.2,
+      "tmpfs_shmem_mib": 64.2,
+      "active_file_mib": 0.0
+     },
+     {
+      "total_mib": 1401.2,
+      "jvm_anon_mib": 1062.5,
+      "python_anon_mib": 265.3,
+      "tmpfs_shmem_mib": 64.8,
+      "active_file_mib": 0.0
+     },
+     {
+      "total_mib": 1464.8,
+      "jvm_anon_mib": 1128.4,
+      "python_anon_mib": 262.4,
+      "tmpfs_shmem_mib": 64.6,
+      "active_file_mib": 0.0
+     },
+     {
+      "total_mib": 1535.0,
+      "jvm_anon_mib": 1196.0,
+      "python_anon_mib": 262.5,
+      "tmpfs_shmem_mib": 65.8,
+      "active_file_mib": 0.0
+     },
+     {
+      "total_mib": 1711.3,
+      "jvm_anon_mib": 1371.5,
+      "python_anon_mib": 262.5,
+      "tmpfs_shmem_mib": 66.8,
+      "active_file_mib": 0.0
+     }
+    ],
+    "max_of": {
+     "jvm_anon_mib": 1373.0,
+     "python_anon_mib": 265.3,
+     "tmpfs_shmem_mib": 67.2,
+     "tmp_du_mib": 66.3,
+     "active_file_mib": 0.0,
+     "python_worker_rss_mib": 325.3
+    }
+   },
+   "gc": {
+    "collections": 371,
+    "full_collections": 0,
+    "heap_after_gc_floor_mib_by_fifth": [
+     18,
+     111,
+     112,
+     117,
+     123
+    ],
+    "heap_after_gc_median_mib_by_fifth": [
+     107,
+     117.0,
+     115,
+     122,
+     128.0
+    ],
+    "heap_committed_max_mib_by_fifth": [
+     447,
+     447,
+     400,
+     561,
+     561
+    ]
+   },
+   "native_memory": [
+    {
+     "when": "half",
+     "t": "2026-12-16T20:26:50.301Z",
+     "committed_mib": {
+      "Total": 878.9,
+      "mmap": 753.4,
+      "Java Heap": 400.0,
+      "Class": 26.6,
+      "Thread": 32.3,
+      "Code": 88.9,
+      "GC": 81.0,
+      "Compiler": 0.6,
+      "Internal": 1.5,
+      "Other": 14.6,
+      "Symbol": 39.5,
+      "Native Memory Tracking": 15.4,
+      "Shared class space": 11.8,
+      "Arena Chunk": 7.2,
+      "Tracing": 0.0,
+      "Module": 0.8,
+      "Safepoint": 0.0,
+      "Synchronization": 0.3,
+      "Serviceability": 0.0,
+      "Metaspace": 158.0,
+      "String Deduplication": 0.0,
+      "Object Monitors": 0.4
+     }
+    },
+    {
+     "when": "near-end",
+     "t": "2026-12-16T20:27:33.495Z",
+     "committed_mib": {
+      "Total": 889.9,
+      "mmap": 760.9,
+      "Java Heap": 398.0,
+      "Class": 26.7,
+      "Thread": 32.3,
+      "Code": 97.1,
+      "GC": 81.1,
+      "Compiler": 0.7,
+      "Internal": 1.5,
+      "Other": 14.6,
+      "Symbol": 39.6,
+      "Native Memory Tracking": 15.7,
+      "Shared class space": 11.8,
+      "Arena Chunk": 9.1,
+      "Tracing": 0.0,
+      "Module": 0.8,
+      "Safepoint": 0.0,
+      "Synchronization": 0.3,
+      "Serviceability": 0.0,
+      "Metaspace": 160.1,
+      "String Deduplication": 0.0,
+      "Object Monitors": 0.4
+     }
+    }
+   ],
+   "jvm_mappings": {}
+  },
+  "r1000-ev": {
+   "session": "s2b-a",
+   "run_id": "p6-p7c-r1000-ev-a",
+   "rows_per_batch_target": 1000,
+   "instrumented": true,
+   "batch": {
+    "batches": 62,
+    "used": 60,
+    "rows_median": 993.5,
+    "ms_median": 3819.0,
+    "ms_p95": 5346,
+    "ms_median_first_50": 3555.5,
+    "phase_ms_median": {
+     "triggerExecution": 3819.0,
+     "addBatch": 3453.0,
+     "queryPlanning": 15.5,
+     "latestOffset": 7.0,
+     "getBatch": 0.0,
+     "walCommit": 18.0,
+     "commitOffsets": 16.0
+    },
+    "add_batch_share_of_trigger": 0.904,
+    "state_operator": {
+     "tasks_per_batch": 12.0,
+     "all_updates_ms_summed_over_tasks_median": 1709.5,
+     "commit_ms_summed_over_tasks_median": 2414.0,
+     "num_rows_total_last": 12,
+     "memory_used_bytes_max": 0,
+     "rocksdb_custom_median": {
+      "rocksdbCommitCheckpointLatency": 35.0,
+      "rocksdbCommitFlushLatency": 1.0,
+      "rocksdbCommitFileSyncLatencyMs": 2362.5,
+      "rocksdbCommitCompactLatency": 0.0,
+      "rocksdbSstFileSize": 40356.0,
+      "rocksdbPinnedBlocksMemoryUsage": 3195324.0,
+      "rocksdbTotalBytesWritten": 16732.0,
+      "rocksdbFilesCopied": 6.0,
+      "rocksdbBytesCopied": 14978.0
+     }
+    }
+   },
+   "memory": {
+    "samples": 62,
+    "peak_mib": 1687.6,
+    "first_mib": 207.0,
+    "other_containers_peak_mib": {
+     "seismic-kafka-1": 548.9,
+     "seismic-datanode-1": 332.8,
+     "seismic-namenode-1": 400.3
+    },
+    "jvm_anon_at_native_summary_mib": {
+     "half": 1051.3,
+     "near-end": 1051.3
+    },
+    "at_peak": {
+     "total_mib": 1691.3,
+     "jvm_anon_mib": 1352.8,
+     "python_anon_mib": 261.4,
+     "jvm_pss_mib": 1383.7,
+     "python_pss_mib": 310.2,
+     "tmpfs_shmem_mib": 66.3,
+     "active_file_mib": 0.0,
+     "kernel_mib": 18.6,
+     "anon_mib": 1603.2,
+     "tmp_du_mib": 65.4,
+     "python_processes": 4,
+     "python_worker_rss_mib": 321.2,
+     "sum_of_parts_mib": 1699.1,
+     "unattributed_percent": -0.5
+    },
+    "first_reading_with_the_job_up": {
+     "total_mib": 214.8,
+     "jvm_anon_mib": 180.8,
+     "python_anon_mib": 23.5,
+     "jvm_pss_mib": 200.8,
+     "python_pss_mib": 36.1,
+     "tmpfs_shmem_mib": 0.0,
+     "active_file_mib": 0.0,
+     "kernel_mib": 4.5,
+     "anon_mib": 208.2,
+     "tmp_du_mib": 0.0,
+     "python_processes": 1,
+     "python_worker_rss_mib": 0.0,
+     "sum_of_parts_mib": 208.9,
+     "unattributed_percent": 2.8
+    },
+    "idle_before_the_first_batch": {
+     "total_mib": 312.6,
+     "jvm_anon_mib": 238.0,
+     "python_anon_mib": 63.9,
+     "jvm_pss_mib": 258.5,
+     "python_pss_mib": 119.2,
+     "tmpfs_shmem_mib": 0.0,
+     "active_file_mib": 0.0,
+     "kernel_mib": 6.6,
+     "anon_mib": 304.4,
+     "tmp_du_mib": 0.0,
+     "python_processes": 1,
+     "python_worker_rss_mib": 0.0,
+     "sum_of_parts_mib": 308.6,
+     "unattributed_percent": 1.3
+    },
+    "median_by_fifth": [
+     {
+      "total_mib": 1117.5,
+      "jvm_anon_mib": 783.6,
+      "python_anon_mib": 263.8,
+      "tmpfs_shmem_mib": 64.3,
+      "active_file_mib": 0.0
+     },
+     {
+      "total_mib": 1601.5,
+      "jvm_anon_mib": 1262.8,
+      "python_anon_mib": 261.3,
+      "tmpfs_shmem_mib": 67.2,
+      "active_file_mib": 0.0
+     },
+     {
+      "total_mib": 1629.8,
+      "jvm_anon_mib": 1289.5,
+      "python_anon_mib": 261.3,
+      "tmpfs_shmem_mib": 68.3,
+      "active_file_mib": 0.0
+     },
+     {
+      "total_mib": 1638.8,
+      "jvm_anon_mib": 1300.0,
+      "python_anon_mib": 261.4,
+      "tmpfs_shmem_mib": 66.8,
+      "active_file_mib": 0.0
+     },
+     {
+      "total_mib": 1610.5,
+      "jvm_anon_mib": 1271.1,
+      "python_anon_mib": 261.4,
+      "tmpfs_shmem_mib": 67.4,
+      "active_file_mib": 0.0
+     }
+    ],
+    "max_of": {
+     "jvm_anon_mib": 1352.8,
+     "python_anon_mib": 263.9,
+     "tmpfs_shmem_mib": 69.2,
+     "tmp_du_mib": 68.3,
+     "active_file_mib": 0.0,
+     "python_worker_rss_mib": 323.7
+    }
+   },
+   "gc": {
+    "collections": 298,
+    "full_collections": 0,
+    "heap_after_gc_floor_mib_by_fifth": [
+     18,
+     126,
+     136,
+     128,
+     120
+    ],
+    "heap_after_gc_median_mib_by_fifth": [
+     105,
+     133,
+     145,
+     135,
+     125.0
+    ],
+    "heap_committed_max_mib_by_fifth": [
+     620,
+     620,
+     620,
+     620,
+     477
+    ]
+   },
+   "native_memory": [
+    {
+     "when": "half",
+     "t": "2026-12-16T20:30:59.554Z",
+     "committed_mib": {
+      "Total": 931.6,
+      "mmap": 799.1,
+      "Java Heap": 448.0,
+      "Class": 26.9,
+      "Thread": 32.3,
+      "Code": 83.6,
+      "GC": 82.6,
+      "Compiler": 0.6,
+      "Internal": 1.4,
+      "Other": 10.5,
+      "Symbol": 40.0,
+      "Native Memory Tracking": 15.5,
+      "Shared class space": 11.8,
+      "Arena Chunk": 17.8,
+      "Tracing": 0.0,
+      "Module": 0.9,
+      "Safepoint": 0.0,
+      "Synchronization": 0.3,
+      "Serviceability": 0.0,
+      "Metaspace": 158.7,
+      "String Deduplication": 0.0,
+      "Object Monitors": 0.7
+     }
+    },
+    {
+     "when": "near-end",
+     "t": "2026-12-16T20:31:05.258Z",
+     "committed_mib": {
+      "Total": 1107.0,
+      "mmap": 981.0,
+      "Java Heap": 620.0,
+      "Class": 26.9,
+      "Thread": 32.1,
+      "Code": 86.6,
+      "GC": 89.4,
+      "Compiler": 0.7,
+      "Internal": 1.5,
+      "Other": 10.5,
+      "Symbol": 40.0,
+      "Native Memory Tracking": 15.6,
+      "Shared class space": 11.8,
+      "Arena Chunk": 10.5,
+      "Tracing": 0.0,
+      "Module": 0.9,
+      "Safepoint": 0.0,
+      "Synchronization": 0.3,
+      "Serviceability": 0.0,
+      "Metaspace": 159.5,
+      "String Deduplication": 0.0,
+      "Object Monitors": 0.8
+     }
+    }
+   ],
+   "jvm_mappings": {}
+  },
+  "live5": {
+   "session": "s3-a",
+   "run_id": "p6-p7c-live5-a",
+   "rows_per_batch_target": null,
+   "instrumented": true,
+   "batch": {
+    "batches": 267,
+    "used": 266,
+    "rows_median": 114.0,
+    "ms_median": 6828.0,
+    "ms_p95": 8299,
+    "ms_median_first_50": 6847.5,
+    "phase_ms_median": {
+     "triggerExecution": 6828.0,
+     "addBatch": 6300.0,
+     "queryPlanning": 12.5,
+     "latestOffset": 4.0,
+     "getBatch": 0.0,
+     "walCommit": 68.5,
+     "commitOffsets": 27.0
+    },
+    "add_batch_share_of_trigger": 0.923,
+    "state_operator": {
+     "tasks_per_batch": 12.0,
+     "all_updates_ms_summed_over_tasks_median": 1655.5,
+     "commit_ms_summed_over_tasks_median": 3617.5,
+     "num_rows_total_last": 12,
+     "memory_used_bytes_max": 0,
+     "rocksdb_custom_median": {
+      "rocksdbCommitCheckpointLatency": 30.0,
+      "rocksdbCommitFlushLatency": 0.0,
+      "rocksdbCommitFileSyncLatencyMs": 3570.0,
+      "rocksdbCommitCompactLatency": 0.0,
+      "rocksdbSstFileSize": 33295.5,
+      "rocksdbPinnedBlocksMemoryUsage": 3195276.0,
+      "rocksdbTotalBytesWritten": 16528.0,
+      "rocksdbFilesCopied": 6.0,
+      "rocksdbBytesCopied": 14415.0
+     }
+    }
+   },
+   "memory": {
+    "samples": 523,
+    "peak_mib": 1801.2,
+    "first_mib": 176.4,
+    "other_containers_peak_mib": {
+     "hopeful_wiles": 86.3,
+     "seismic-kafka-1": 582.2,
+     "seismic-datanode-1": 325.8,
+     "seismic-namenode-1": 424.7
+    },
+    "jvm_anon_at_native_summary_mib": {
+     "half": 1292.7,
+     "near-end": 1463.1
+    },
+    "at_peak": {
+     "total_mib": 1804.1,
+     "jvm_anon_mib": 1463.5,
+     "python_anon_mib": 266.3,
+     "jvm_pss_mib": 1493.9,
+     "python_pss_mib": 313.3,
+     "tmpfs_shmem_mib": 63.6,
+     "active_file_mib": 0.1,
+     "kernel_mib": 18.2,
+     "anon_mib": 1718.9,
+     "tmp_du_mib": 63.6,
+     "python_processes": 4,
+     "python_worker_rss_mib": 321.6,
+     "sum_of_parts_mib": 1811.6,
+     "unattributed_percent": -0.4
+    },
+    "first_reading_with_the_job_up": {
+     "total_mib": 192.5,
+     "jvm_anon_mib": 173.4,
+     "python_anon_mib": 9.4,
+     "jvm_pss_mib": 193.1,
+     "python_pss_mib": 12.1,
+     "tmpfs_shmem_mib": 0.0,
+     "active_file_mib": 0.1,
+     "kernel_mib": 3.6,
+     "anon_mib": 186.3,
+     "tmp_du_mib": 0.0,
+     "python_processes": 1,
+     "python_worker_rss_mib": 0.0,
+     "sum_of_parts_mib": 186.5,
+     "unattributed_percent": 3.1
+    },
+    "idle_before_the_first_batch": {
+     "total_mib": 885.0,
+     "jvm_anon_mib": 699.1,
+     "python_anon_mib": 105.7,
+     "jvm_pss_mib": 728.4,
+     "python_pss_mib": 157.1,
+     "tmpfs_shmem_mib": 62.6,
+     "active_file_mib": 0.1,
+     "kernel_mib": 9.9,
+     "anon_mib": 809.5,
+     "tmp_du_mib": 62.6,
+     "python_processes": 2,
+     "python_worker_rss_mib": 52.7,
+     "sum_of_parts_mib": 878.0,
+     "unattributed_percent": 0.7
+    },
+    "median_by_fifth": [
+     {
+      "total_mib": 886.2,
+      "jvm_anon_mib": 699.8,
+      "python_anon_mib": 105.7,
+      "tmpfs_shmem_mib": 62.6,
+      "active_file_mib": 0.1
+     },
+     {
+      "total_mib": 1509.6,
+      "jvm_anon_mib": 1172.4,
+      "python_anon_mib": 263.0,
+      "tmpfs_shmem_mib": 63.8,
+      "active_file_mib": 0.1
+     },
+     {
+      "total_mib": 1581.8,
+      "jvm_anon_mib": 1244.2,
+      "python_anon_mib": 264.0,
+      "tmpfs_shmem_mib": 63.4,
+      "active_file_mib": 0.1
+     },
+     {
+      "total_mib": 1633.2,
+      "jvm_anon_mib": 1294.4,
+      "python_anon_mib": 265.0,
+      "tmpfs_shmem_mib": 63.3,
+      "active_file_mib": 0.1
+     },
+     {
+      "total_mib": 1664.2,
+      "jvm_anon_mib": 1326.8,
+      "python_anon_mib": 266.0,
+      "tmpfs_shmem_mib": 63.3,
+      "active_file_mib": 0.1
+     }
+    ],
+    "max_of": {
+     "jvm_anon_mib": 1467.6,
+     "python_anon_mib": 266.3,
+     "tmpfs_shmem_mib": 65.8,
+     "tmp_du_mib": 65.8,
+     "active_file_mib": 0.1,
+     "python_worker_rss_mib": 324.4
+    }
+   },
+   "gc": {
+    "collections": 1363,
+    "full_collections": 1,
+    "heap_after_gc_floor_mib_by_fifth": [
+     18,
+     99,
+     105,
+     109,
+     90
+    ],
+    "heap_after_gc_median_mib_by_fifth": [
+     89.0,
+     106,
+     110.0,
+     113,
+     112
+    ],
+    "heap_committed_max_mib_by_fifth": [
+     586,
+     586,
+     581,
+     592,
+     548
+    ]
+   },
+   "native_memory": [
+    {
+     "when": "half",
+     "t": "2026-12-16T20:57:31.269Z",
+     "committed_mib": {
+      "Total": 901.9,
+      "mmap": 762.6,
+      "Java Heap": 385.0,
+      "Class": 27.2,
+      "Thread": 22.2,
+      "Code": 118.9,
+      "GC": 82.0,
+      "Compiler": 0.7,
+      "Internal": 1.6,
+      "Other": 28.7,
+      "Symbol": 39.9,
+      "Native Memory Tracking": 16.4,
+      "Shared class space": 11.8,
+      "Arena Chunk": 1.2,
+      "Tracing": 0.0,
+      "Module": 0.9,
+      "Safepoint": 0.0,
+      "Synchronization": 0.2,
+      "Serviceability": 0.0,
+      "Metaspace": 164.7,
+      "String Deduplication": 0.0,
+      "Object Monitors": 0.5
+     }
+    },
+    {
+     "when": "near-end",
+     "t": "2026-12-16T21:11:30.465Z",
+     "committed_mib": {
+      "Total": 1058.7,
+      "mmap": 915.6,
+      "Java Heap": 530.0,
+      "Class": 27.3,
+      "Thread": 18.8,
+      "Code": 124.3,
+      "GC": 87.6,
+      "Compiler": 0.8,
+      "Internal": 1.7,
+      "Other": 32.6,
+      "Symbol": 39.9,
+      "Native Memory Tracking": 16.6,
+      "Shared class space": 11.8,
+      "Arena Chunk": 0.4,
+      "Tracing": 0.0,
+      "Module": 0.9,
+      "Safepoint": 0.0,
+      "Synchronization": 0.2,
+      "Serviceability": 0.0,
+      "Metaspace": 165.4,
+      "String Deduplication": 0.0,
+      "Object Monitors": 0.3
+     }
+    }
+   ],
+   "jvm_mappings": {
+    "half": {
+     "arena_like_blocks": 159,
+     "arena_rss_mib": 665.6,
+     "unnamed_mappings_rss_mib": 1280.1,
+     "all_mappings_rss_mib": 1326.6,
+     "rocksdb_library_rss_mib": 9.8
+    },
+    "near-end": {
+     "arena_like_blocks": 159,
+     "arena_rss_mib": 682.8,
+     "unnamed_mappings_rss_mib": 1450.3,
+     "all_mappings_rss_mib": 1496.8,
+     "rocksdb_library_rss_mib": 9.8
+    }
+   },
+   "data_batches": 266,
+   "rows_median_live": 114.0
+  },
+  "st10": {
+   "session": "s4a-a",
+   "run_id": "p6-p7c-st10-a",
+   "rows_per_batch_target": 136,
+   "instrumented": true,
+   "batch": {
+    "batches": 197,
+    "used": 196,
+    "rows_median": 131.0,
+    "ms_median": 3634.0,
+    "ms_p95": 5136,
+    "ms_median_first_50": 3739.0,
+    "phase_ms_median": {
+     "triggerExecution": 3634.0,
+     "addBatch": 3268.0,
+     "queryPlanning": 10.5,
+     "latestOffset": 6.0,
+     "getBatch": 0.0,
+     "walCommit": 20.5,
+     "commitOffsets": 17.0
+    },
+    "add_batch_share_of_trigger": 0.899,
+    "state_operator": {
+     "tasks_per_batch": 12.0,
+     "all_updates_ms_summed_over_tasks_median": 1608.5,
+     "commit_ms_summed_over_tasks_median": 3171.5,
+     "num_rows_total_last": 12,
+     "memory_used_bytes_max": 0,
+     "rocksdb_custom_median": {
+      "rocksdbCommitCheckpointLatency": 30.0,
+      "rocksdbCommitFlushLatency": 0.0,
+      "rocksdbCommitFileSyncLatencyMs": 3128.0,
+      "rocksdbCommitCompactLatency": 0.0,
+      "rocksdbSstFileSize": 45743.5,
+      "rocksdbPinnedBlocksMemoryUsage": 3195544.0,
+      "rocksdbTotalBytesWritten": 29565.0,
+      "rocksdbFilesCopied": 6.0,
+      "rocksdbBytesCopied": 19172.5
+     }
+    }
+   },
+   "memory": {
+    "samples": 184,
+    "peak_mib": 1968.1,
+    "first_mib": 179.8,
+    "other_containers_peak_mib": {
+     "seismic-kafka-1": 571.6,
+     "seismic-datanode-1": 340.3,
+     "seismic-namenode-1": 407.3
+    },
+    "jvm_anon_at_native_summary_mib": {
+     "half": 1320.4,
+     "near-end": 1490.2
+    },
+    "at_peak": {
+     "total_mib": 1972.8,
+     "jvm_anon_mib": 1630.5,
+     "python_anon_mib": 262.8,
+     "jvm_pss_mib": 1661.2,
+     "python_pss_mib": 311.2,
+     "tmpfs_shmem_mib": 67.2,
+     "active_file_mib": 0.0,
+     "kernel_mib": 20.3,
+     "anon_mib": 1882.4,
+     "tmp_du_mib": 67.2,
+     "python_processes": 4,
+     "python_worker_rss_mib": 321.6,
+     "sum_of_parts_mib": 1980.9,
+     "unattributed_percent": -0.4
+    },
+    "first_reading_with_the_job_up": {
+     "total_mib": 190.3,
+     "jvm_anon_mib": 159.1,
+     "python_anon_mib": 20.2,
+     "jvm_pss_mib": 179.1,
+     "python_pss_mib": 31.8,
+     "tmpfs_shmem_mib": 0.0,
+     "active_file_mib": 0.0,
+     "kernel_mib": 4.2,
+     "anon_mib": 179.5,
+     "tmp_du_mib": 0.0,
+     "python_processes": 1,
+     "python_worker_rss_mib": 0.0,
+     "sum_of_parts_mib": 183.6,
+     "unattributed_percent": 3.5
+    },
+    "idle_before_the_first_batch": {
+     "total_mib": 274.6,
+     "jvm_anon_mib": 199.6,
+     "python_anon_mib": 63.8,
+     "jvm_pss_mib": 220.6,
+     "python_pss_mib": 119.3,
+     "tmpfs_shmem_mib": 0.0,
+     "active_file_mib": 0.0,
+     "kernel_mib": 5.8,
+     "anon_mib": 266.5,
+     "tmp_du_mib": 0.0,
+     "python_processes": 1,
+     "python_worker_rss_mib": 0.0,
+     "sum_of_parts_mib": 269.3,
+     "unattributed_percent": 2.0
+    },
+    "median_by_fifth": [
+     {
+      "total_mib": 1455.2,
+      "jvm_anon_mib": 1118.4,
+      "python_anon_mib": 263.5,
+      "tmpfs_shmem_mib": 63.8,
+      "active_file_mib": 0.0
+     },
+     {
+      "total_mib": 1580.5,
+      "jvm_anon_mib": 1243.8,
+      "python_anon_mib": 261.1,
+      "tmpfs_shmem_mib": 64.5,
+      "active_file_mib": 0.0
+     },
+     {
+      "total_mib": 1665.6,
+      "jvm_anon_mib": 1330.0,
+      "python_anon_mib": 261.8,
+      "tmpfs_shmem_mib": 64.5,
+      "active_file_mib": 0.0
+     },
+     {
+      "total_mib": 1688.4,
+      "jvm_anon_mib": 1351.4,
+      "python_anon_mib": 262.4,
+      "tmpfs_shmem_mib": 64.2,
+      "active_file_mib": 0.0
+     },
+     {
+      "total_mib": 1969.6,
+      "jvm_anon_mib": 1629.1,
+      "python_anon_mib": 262.7,
+      "tmpfs_shmem_mib": 66.5,
+      "active_file_mib": 0.0
+     }
+    ],
+    "max_of": {
+     "jvm_anon_mib": 1630.6,
+     "python_anon_mib": 263.6,
+     "tmpfs_shmem_mib": 67.3,
+     "tmp_du_mib": 67.3,
+     "active_file_mib": 0.0,
+     "python_worker_rss_mib": 324.1
+    }
+   },
+   "gc": {
+    "collections": 779,
+    "full_collections": 0,
+    "heap_after_gc_floor_mib_by_fifth": [
+     18,
+     115,
+     125,
+     129,
+     152
+    ],
+    "heap_after_gc_median_mib_by_fifth": [
+     111,
+     123.0,
+     129,
+     143,
+     161.5
+    ],
+    "heap_committed_max_mib_by_fifth": [
+     474,
+     584,
+     531,
+     602,
+     719
+    ]
+   },
+   "native_memory": [
+    {
+     "when": "half",
+     "t": "2026-12-16T21:20:02.896Z",
+     "committed_mib": {
+      "Total": 949.2,
+      "mmap": 815.3,
+      "Java Heap": 437.0,
+      "Class": 27.2,
+      "Thread": 30.7,
+      "Code": 109.6,
+      "GC": 83.9,
+      "Compiler": 0.7,
+      "Internal": 1.6,
+      "Other": 14.5,
+      "Symbol": 39.9,
+      "Native Memory Tracking": 16.2,
+      "Shared class space": 11.8,
+      "Arena Chunk": 11.0,
+      "Tracing": 0.0,
+      "Module": 0.9,
+      "Safepoint": 0.0,
+      "Synchronization": 0.3,
+      "Serviceability": 0.0,
+      "Metaspace": 163.9,
+      "String Deduplication": 0.0,
+      "Object Monitors": 0.0
+     }
+    },
+    {
+     "when": "near-end",
+     "t": "2026-12-16T21:24:08.066Z",
+     "committed_mib": {
+      "Total": 1111.2,
+      "mmap": 979.0,
+      "Java Heap": 589.0,
+      "Class": 27.5,
+      "Thread": 28.9,
+      "Code": 116.3,
+      "GC": 89.9,
+      "Compiler": 0.8,
+      "Internal": 1.7,
+      "Other": 14.5,
+      "Symbol": 40.0,
+      "Native Memory Tracking": 16.5,
+      "Shared class space": 11.8,
+      "Arena Chunk": 7.6,
+      "Tracing": 0.0,
+      "Module": 0.9,
+      "Safepoint": 0.0,
+      "Synchronization": 0.3,
+      "Serviceability": 0.0,
+      "Metaspace": 165.4,
+      "String Deduplication": 0.0,
+      "Object Monitors": 0.1
+     }
+    }
+   ],
+   "jvm_mappings": {
+    "half": {
+     "arena_like_blocks": 157,
+     "arena_rss_mib": 636.8,
+     "unnamed_mappings_rss_mib": 1308.1,
+     "all_mappings_rss_mib": 1354.2,
+     "rocksdb_library_rss_mib": 9.8
+    },
+    "near-end": {
+     "arena_like_blocks": 157,
+     "arena_rss_mib": 647.7,
+     "unnamed_mappings_rss_mib": 1477.9,
+     "all_mappings_rss_mib": 1524.0,
+     "rocksdb_library_rss_mib": 9.8
+    }
+   }
+  },
+  "st20": {
+   "session": "s4b-a",
+   "run_id": "p6-p7c-st20-a",
+   "rows_per_batch_target": 136,
+   "instrumented": true,
+   "batch": {
+    "batches": 163,
+    "used": 162,
+    "rows_median": 129.0,
+    "ms_median": 3733.5,
+    "ms_p95": 5036,
+    "ms_median_first_50": 3902.0,
+    "phase_ms_median": {
+     "triggerExecution": 3733.5,
+     "addBatch": 3425.0,
+     "queryPlanning": 11.0,
+     "latestOffset": 6.0,
+     "getBatch": 0.0,
+     "walCommit": 23.0,
+     "commitOffsets": 16.0
+    },
+    "add_batch_share_of_trigger": 0.917,
+    "state_operator": {
+     "tasks_per_batch": 12.0,
+     "all_updates_ms_summed_over_tasks_median": 1619.5,
+     "commit_ms_summed_over_tasks_median": 3192.0,
+     "num_rows_total_last": 12,
+     "memory_used_bytes_max": 0,
+     "rocksdb_custom_median": {
+      "rocksdbCommitCheckpointLatency": 32.0,
+      "rocksdbCommitFlushLatency": 1.0,
+      "rocksdbCommitFileSyncLatencyMs": 3148.0,
+      "rocksdbCommitCompactLatency": 0.0,
+      "rocksdbSstFileSize": 77429.5,
+      "rocksdbPinnedBlocksMemoryUsage": 3196144.0,
+      "rocksdbTotalBytesWritten": 58593.0,
+      "rocksdbFilesCopied": 6.0,
+      "rocksdbBytesCopied": 29822.0
+     }
+    }
+   },
+   "memory": {
+    "samples": 157,
+    "peak_mib": 1860.6,
+    "first_mib": 219.2,
+    "other_containers_peak_mib": {
+     "seismic-kafka-1": 561.7,
+     "seismic-datanode-1": 319.5,
+     "seismic-namenode-1": 400.1
+    },
+    "jvm_anon_at_native_summary_mib": {
+     "half": 1318.2,
+     "near-end": 1350.2
+    },
+    "at_peak": {
+     "total_mib": 1864.1,
+     "jvm_anon_mib": 1524.6,
+     "python_anon_mib": 263.9,
+     "jvm_pss_mib": 1555.0,
+     "python_pss_mib": 312.3,
+     "tmpfs_shmem_mib": 64.8,
+     "active_file_mib": 0.0,
+     "kernel_mib": 18.9,
+     "anon_mib": 1777.4,
+     "tmp_du_mib": 64.6,
+     "python_processes": 4,
+     "python_worker_rss_mib": 322.8,
+     "sum_of_parts_mib": 1872.2,
+     "unattributed_percent": -0.4
+    },
+    "first_reading_with_the_job_up": {
+     "total_mib": 229.8,
+     "jvm_anon_mib": 192.6,
+     "python_anon_mib": 26.5,
+     "jvm_pss_mib": 212.5,
+     "python_pss_mib": 39.3,
+     "tmpfs_shmem_mib": 0.0,
+     "active_file_mib": 0.0,
+     "kernel_mib": 4.6,
+     "anon_mib": 222.8,
+     "tmp_du_mib": 0.0,
+     "python_processes": 1,
+     "python_worker_rss_mib": 0.0,
+     "sum_of_parts_mib": 223.7,
+     "unattributed_percent": 2.7
+    },
+    "idle_before_the_first_batch": {
+     "total_mib": 334.5,
+     "jvm_anon_mib": 257.7,
+     "python_anon_mib": 63.9,
+     "jvm_pss_mib": 277.9,
+     "python_pss_mib": 119.2,
+     "tmpfs_shmem_mib": 0.0,
+     "active_file_mib": 0.0,
+     "kernel_mib": 7.0,
+     "anon_mib": 325.0,
+     "tmp_du_mib": 0.0,
+     "python_processes": 1,
+     "python_worker_rss_mib": 0.0,
+     "sum_of_parts_mib": 328.6,
+     "unattributed_percent": 1.8
+    },
+    "median_by_fifth": [
+     {
+      "total_mib": 1558.9,
+      "jvm_anon_mib": 1220.1,
+      "python_anon_mib": 265.2,
+      "tmpfs_shmem_mib": 64.3,
+      "active_file_mib": 0.0
+     },
+     {
+      "total_mib": 1682.1,
+      "jvm_anon_mib": 1343.0,
+      "python_anon_mib": 262.8,
+      "tmpfs_shmem_mib": 66.0,
+      "active_file_mib": 0.0
+     },
+     {
+      "total_mib": 1658.5,
+      "jvm_anon_mib": 1320.2,
+      "python_anon_mib": 263.2,
+      "tmpfs_shmem_mib": 64.5,
+      "active_file_mib": 0.0
+     },
+     {
+      "total_mib": 1663.8,
+      "jvm_anon_mib": 1326.3,
+      "python_anon_mib": 263.7,
+      "tmpfs_shmem_mib": 64.0,
+      "active_file_mib": 0.0
+     },
+     {
+      "total_mib": 1697.4,
+      "jvm_anon_mib": 1359.1,
+      "python_anon_mib": 264.3,
+      "tmpfs_shmem_mib": 63.9,
+      "active_file_mib": 0.0
+     }
+    ],
+    "max_of": {
+     "jvm_anon_mib": 1524.8,
+     "python_anon_mib": 265.2,
+     "tmpfs_shmem_mib": 67.4,
+     "tmp_du_mib": 67.4,
+     "active_file_mib": 0.0,
+     "python_worker_rss_mib": 325.3
+    }
+   },
+   "gc": {
+    "collections": 642,
+    "full_collections": 0,
+    "heap_after_gc_floor_mib_by_fifth": [
+     18,
+     124,
+     132,
+     137,
+     138
+    ],
+    "heap_after_gc_median_mib_by_fifth": [
+     112.5,
+     141,
+     136.0,
+     149,
+     141.0
+    ],
+    "heap_committed_max_mib_by_fifth": [
+     594,
+     594,
+     494,
+     672,
+     672
+    ]
+   },
+   "native_memory": [
+    {
+     "when": "half",
+     "t": "2026-12-16T21:34:27.326Z",
+     "committed_mib": {
+      "Total": 996.9,
+      "mmap": 860.4,
+      "Java Heap": 480.0,
+      "Class": 27.2,
+      "Thread": 31.0,
+      "Code": 109.8,
+      "GC": 85.2,
+      "Compiler": 0.8,
+      "Internal": 1.6,
+      "Other": 17.6,
+      "Symbol": 39.9,
+      "Native Memory Tracking": 16.2,
+      "Shared class space": 11.8,
+      "Arena Chunk": 10.1,
+      "Tracing": 0.0,
+      "Module": 0.9,
+      "Safepoint": 0.0,
+      "Synchronization": 0.3,
+      "Serviceability": 0.0,
+      "Metaspace": 163.8,
+      "String Deduplication": 0.0,
+      "Object Monitors": 0.6
+     }
+    },
+    {
+     "when": "near-end",
+     "t": "2026-12-16T21:38:56.558Z",
+     "committed_mib": {
+      "Total": 1009.5,
+      "mmap": 876.2,
+      "Java Heap": 490.0,
+      "Class": 27.5,
+      "Thread": 28.4,
+      "Code": 116.5,
+      "GC": 86.3,
+      "Compiler": 0.8,
+      "Internal": 1.7,
+      "Other": 22.5,
+      "Symbol": 40.0,
+      "Native Memory Tracking": 16.5,
+      "Shared class space": 11.8,
+      "Arena Chunk": 0.3,
+      "Tracing": 0.0,
+      "Module": 0.9,
+      "Safepoint": 0.0,
+      "Synchronization": 0.3,
+      "Serviceability": 0.0,
+      "Metaspace": 165.6,
+      "String Deduplication": 0.0,
+      "Object Monitors": 0.4
+     }
+    }
+   ],
+   "jvm_mappings": {
+    "half": {
+     "arena_like_blocks": 160,
+     "arena_rss_mib": 592.8,
+     "unnamed_mappings_rss_mib": 1303.9,
+     "all_mappings_rss_mib": 1351.8,
+     "rocksdb_library_rss_mib": 9.8
+    },
+    "near-end": {
+     "arena_like_blocks": 160,
+     "arena_rss_mib": 609.2,
+     "unnamed_mappings_rss_mib": 1335.9,
+     "all_mappings_rss_mib": 1383.8,
+     "rocksdb_library_rss_mib": 9.8
+    }
+   }
+  }
+ },
+ "cost_per_message": {
+  "points_messages_ms": [
+   [
+    17.0,
+    3761.5
+   ],
+   [
+    136,
+    2708
+   ],
+   [
+    493,
+    4036
+   ],
+   [
+    993.5,
+    3736.0
+   ]
+  ],
+  "fit_ms_per_message": 0.514,
+  "steepest_pairwise_ms_per_message": 3.72,
+  "messages_per_second_at_40_stations_measured_by_dry_run": 49.5,
+  "stability_limit_ms_per_message_at_that_rate": 20.2,
+  "stability_limit_ms_per_message_at_136": 7.35,
+  "below_both_limits": true
+ },
+ "job_times_from_event_log": {
+  "events_1_local-1797452702733.zstd": {
+   "batches": 76,
+   "whole_foreach_batch_ms_median": 3294.5,
+   "ms_per_batch_median": {
+    "Kafka publish of triggers and clocks": 40.5,
+    "first count: stateful operator and state commit": 2669.5,
+    "later counts, one per table": 170.0,
+    "table file write": 0.0
+   },
+   "ms_per_batch_mean": {
+    "Kafka publish of triggers and clocks": 46,
+    "first count: stateful operator and state commit": 2788,
+    "later counts, one per table": 189,
+    "table file write": 27
+   }
+  },
+  "events_1_local-1797453014826.zstd": {
+   "batches": 61,
+   "whole_foreach_batch_ms_median": 3481,
+   "ms_per_batch_median": {
+    "Kafka publish of triggers and clocks": 44,
+    "first count: stateful operator and state commit": 2406,
+    "later counts, one per table": 196,
+    "table file write": 497
+   },
+   "ms_per_batch_mean": {
+    "Kafka publish of triggers and clocks": 47,
+    "first count: stateful operator and state commit": 2546,
+    "later counts, one per table": 207,
+    "table file write": 416
+   }
+  }
+ },
+ "hypotheses": {
+  "H1_tmpfs": {
+   "verdict": "RULED OUT",
+   "shmem_growth_from_idle_mib": 8.1,
+   "tmp_at_peak_max_mib": 70.6,
+   "shmem_max_mib": 70.7
+  },
+  "H2_jvm_heap": {
+   "verdict": "OPEN",
+   "heap_after_gc_floor_rise_mib_second_to_last_fifth": {
+    "r17": 14,
+    "r136": 29,
+    "r500": 35,
+    "r1000": 39,
+    "r17-ev": 12,
+    "r1000-ev": -6,
+    "live5": -9,
+    "st10": 37,
+    "st20": 14
+   },
+   "live_run_rise_mib": -9,
+   "heap_committed_max_mib": 721
+  },
+  "H3_python": {
+   "verdict": "OPEN",
+   "python_worker_rss_max_mib": 325.9,
+   "python_anon_max_mib": 266.3,
+   "python_anon_growth_live_second_to_last_fifth_mib": 3.0,
+   "python_anon_by_fifth_live_mib": [
+    105.7,
+    263.0,
+    264.0,
+    265.0,
+    266.0
+   ],
+   "python_processes_at_peak": 4
+  },
+  "H4_rocksdb_native": {
+   "verdict": "CONFIRMED",
+   "state_memory_used_max_mib": 0.0,
+   "rocksdb_pinned_blocks_mib": 3.0,
+   "jvm_anon_not_in_nmt_max_mib": 404.4,
+   "native_memory": {
+    "r17 half": {
+     "nmt_total_committed_mib": 1190.8,
+     "jvm_anon_mib": 1475.9,
+     "not_in_nmt_at_least_mib": 285.1
+    },
+    "r17 near-end": {
+     "nmt_total_committed_mib": 1013.8,
+     "jvm_anon_mib": 1324.8,
+     "not_in_nmt_at_least_mib": 311.0
+    },
+    "r136 half": {
+     "nmt_total_committed_mib": 943.0,
+     "jvm_anon_mib": 1240.1,
+     "not_in_nmt_at_least_mib": 297.1
+    },
+    "r136 near-end": {
+     "nmt_total_committed_mib": 1046.9,
+     "jvm_anon_mib": 1375.0,
+     "not_in_nmt_at_least_mib": 328.1
+    },
+    "r500 half": {
+     "nmt_total_committed_mib": 963.6,
+     "jvm_anon_mib": 1267.4,
+     "not_in_nmt_at_least_mib": 303.8
+    },
+    "r500 near-end": {
+     "nmt_total_committed_mib": 1177.1,
+     "jvm_anon_mib": 1501.1,
+     "not_in_nmt_at_least_mib": 324.0
+    },
+    "r1000 half": {
+     "nmt_total_committed_mib": 1120.9,
+     "jvm_anon_mib": 1331.1,
+     "not_in_nmt_at_least_mib": 210.2
+    },
+    "r1000 near-end": {
+     "nmt_total_committed_mib": 1125.8,
+     "jvm_anon_mib": 1347.4,
+     "not_in_nmt_at_least_mib": 221.6
+    },
+    "r17-ev half": {
+     "nmt_total_committed_mib": 878.9,
+     "jvm_anon_mib": 1079.2,
+     "not_in_nmt_at_least_mib": 200.3
+    },
+    "r17-ev near-end": {
+     "nmt_total_committed_mib": 889.9,
+     "jvm_anon_mib": 1129.7,
+     "not_in_nmt_at_least_mib": 239.8
+    },
+    "r1000-ev half": {
+     "nmt_total_committed_mib": 931.6,
+     "jvm_anon_mib": 1051.3,
+     "not_in_nmt_at_least_mib": 119.7
+    },
+    "r1000-ev near-end": {
+     "nmt_total_committed_mib": 1107.0,
+     "jvm_anon_mib": 1051.3,
+     "not_in_nmt_at_least_mib": -55.7
+    },
+    "live5 half": {
+     "nmt_total_committed_mib": 901.9,
+     "jvm_anon_mib": 1292.7,
+     "not_in_nmt_at_least_mib": 390.8
+    },
+    "live5 near-end": {
+     "nmt_total_committed_mib": 1058.7,
+     "jvm_anon_mib": 1463.1,
+     "not_in_nmt_at_least_mib": 404.4
+    },
+    "st10 half": {
+     "nmt_total_committed_mib": 949.2,
+     "jvm_anon_mib": 1320.4,
+     "not_in_nmt_at_least_mib": 371.2
+    },
+    "st10 near-end": {
+     "nmt_total_committed_mib": 1111.2,
+     "jvm_anon_mib": 1490.2,
+     "not_in_nmt_at_least_mib": 379.0
+    },
+    "st20 half": {
+     "nmt_total_committed_mib": 996.9,
+     "jvm_anon_mib": 1318.2,
+     "not_in_nmt_at_least_mib": 321.3
+    },
+    "st20 near-end": {
+     "nmt_total_committed_mib": 1009.5,
+     "jvm_anon_mib": 1350.2,
+     "not_in_nmt_at_least_mib": 340.7
+    }
+   },
+   "glibc_arena_blocks": {
+    "live5 half": {
+     "arena_like_blocks": 159,
+     "arena_rss_mib": 665.6,
+     "unnamed_mappings_rss_mib": 1280.1,
+     "all_mappings_rss_mib": 1326.6,
+     "rocksdb_library_rss_mib": 9.8
+    },
+    "live5 near-end": {
+     "arena_like_blocks": 159,
+     "arena_rss_mib": 682.8,
+     "unnamed_mappings_rss_mib": 1450.3,
+     "all_mappings_rss_mib": 1496.8,
+     "rocksdb_library_rss_mib": 9.8
+    },
+    "st10 half": {
+     "arena_like_blocks": 157,
+     "arena_rss_mib": 636.8,
+     "unnamed_mappings_rss_mib": 1308.1,
+     "all_mappings_rss_mib": 1354.2,
+     "rocksdb_library_rss_mib": 9.8
+    },
+    "st10 near-end": {
+     "arena_like_blocks": 157,
+     "arena_rss_mib": 647.7,
+     "unnamed_mappings_rss_mib": 1477.9,
+     "all_mappings_rss_mib": 1524.0,
+     "rocksdb_library_rss_mib": 9.8
+    },
+    "st20 half": {
+     "arena_like_blocks": 160,
+     "arena_rss_mib": 592.8,
+     "unnamed_mappings_rss_mib": 1303.9,
+     "all_mappings_rss_mib": 1351.8,
+     "rocksdb_library_rss_mib": 9.8
+    },
+    "st20 near-end": {
+     "arena_like_blocks": 160,
+     "arena_rss_mib": 609.2,
+     "unnamed_mappings_rss_mib": 1335.9,
+     "all_mappings_rss_mib": 1383.8,
+     "rocksdb_library_rss_mib": 9.8
+    }
+   },
+   "rocksdb_library_rss_max_mib": 9.8,
+   "note": "the reading of the design (at least 200 MiB unexplained) is met, but it does not point at RocksDB: the state store reports 0 bytes of memory and a few MiB of pinned blocks, its library holds a few MiB, and the mappings show the untracked memory in glibc allocator arenas"
+  },
+  "H5_page_cache": {
+   "verdict": "RULED OUT",
+   "active_file_max_mib": 0.1
+  },
+  "H6_fixed_cost_per_batch": {
+   "verdict": "CONFIRMED",
+   "ms_median_at_17_136_500_1000": [
+    3761.5,
+    2708,
+    4036,
+    3736.0
+   ],
+   "change_from_17_to_1000_messages": 0.007,
+   "spread_over_the_four_runs": 0.49,
+   "add_batch_share_min": 0.896,
+   "fit_ms_per_message": 0.514
+  },
+  "H7_state_per_station": {
+   "verdict": "RULED OUT",
+   "python_phase_growth_from_5_to_20_stations": -0.016,
+   "by_stations": {
+    "5": {
+     "all_updates_ms_summed_over_tasks_median": 1645,
+     "commit_ms_summed_over_tasks_median": 1635,
+     "memory_used_bytes_max": 0,
+     "ms_median": 2708,
+     "peak_mib": 1947.6,
+     "python_anon_max_mib": 265.3
+    },
+    "10": {
+     "all_updates_ms_summed_over_tasks_median": 1608.5,
+     "commit_ms_summed_over_tasks_median": 3171.5,
+     "memory_used_bytes_max": 0,
+     "ms_median": 3634.0,
+     "peak_mib": 1968.1,
+     "python_anon_max_mib": 263.6
+    },
+    "20": {
+     "all_updates_ms_summed_over_tasks_median": 1619.5,
+     "commit_ms_summed_over_tasks_median": 3192.0,
+     "memory_used_bytes_max": 0,
+     "ms_median": 3733.5,
+     "peak_mib": 1860.6,
+     "python_anon_max_mib": 265.2
+    }
+   },
+   "note": "memoryUsedBytes is reported as 0 by the state store with bounded memory, so the Python phase is the reading"
+  }
+ }
+}

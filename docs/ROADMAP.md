@@ -845,7 +845,7 @@ Grading weights (§8.3): UC1 15, UC2 15, UC3 15, UC4 10, Kappa 15, Robustness 20
 
 ### Phase 7: Scorer integration and evaluation
 
-- **Status:** In progress. Plan approved 2026-12-16 (conditional); 7a and 7b done, 7c not started.
+- **Status:** In progress. Plan approved 2026-12-16 (conditional); 7a, 7b and 7c done, 7d not started.
 - **Steps** (approved 2026-12-16): 7a wording fix; 7b UC1 analysis of existing logs; 7c UC1 probe (measure); 7d UC1 fix candidates; 7e full-tier readiness;
   7f gate runs at 5 and 40 stations; 7g Experiment 1 with Experiment 6; 7h Experiment 5; 7i Experiment 4; 7j Experiment 2; 7k Experiment 3; 7l evidence.
   7a, 7b and 7l are host only; the others run the cluster and stop before git. If the 7f gate has not passed by 2026-12-20 evening, cut in this order:
@@ -856,15 +856,36 @@ Grading weights (§8.3): UC1 15, UC2 15, UC3 15, UC4 10, Kappa 15, Robustness 20
   - Batch duration, median: 5,274.5 ms (M7.1) and 6,094 ms (M6.4) at a median of 90 and 102 messages per batch; 5,626 ms and 6,090 ms in the two day runs at 49,997
     messages per batch. It falls over the hour (by thirds 5,842, 5,085, 5,016 ms and 6,684, 6,098, 5,521 ms). Lag over batch duration: 1.35 (median) and 1.46 (p95) for M7.1, 1.06 and 1.24 for M6.4.
   - Cost per message: the day runs bound it at 0.113 and 0.122 ms (all of the duration counted as per message); the fit inside the live runs gives 14.1 and 15.9 ms with r2 0.088 and
-    0.104. That fit is confounded: the correlation of a batch's messages with the duration of the previous batch is 0.84 and 0.87. At 40 stations (136 messages/s against 17.0 now) the
-    queue is stable only below 7.35 ms per message, so the two values decide opposite things; these logs cannot decide between them.
+    0.104. That fit is confounded: the correlation of a batch's messages with the duration of the previous batch is 0.84 and 0.87. At 40 stations (136 messages/s against 17.0 now if every
+    message scaled; corrected by 7c to 49.5 messages/s, since heartbeats do not scale) the queue is stable only below 7.35 ms per message (20.2 ms at 49.5), so the two values decide opposite things; these logs cannot decide between them.
   - Memory: idle before the data 850 and 933 MiB (median); mean by thirds of the data period 1,653, 1,839, 1,892 MiB (M7.1) and 1,623, 1,839, 1,855 MiB (M6.4); peak 2,014.2 MiB at minute 49.3 and
-    2,004.0 MiB at minute 53.6; sawtooth (maximum minus minimum within a tenth of the period) 280 and 216 MiB; floor slope after the first 30 %: 1.07 and 1.11 MiB per minute with r2 0.008 and 0.010, so no trend can be read from it.
+    2,004.0 MiB at minute 53.6; sawtooth (maximum minus minimum within a tenth of the period) 280 and 216 MiB; floor slope after the first 30 %: 1.07 and 1.11 MiB per minute with r2 0.008 and 0.010, so no trend can be read from it (the Phase 7 plan had read a late growth from the late peak; that reading is withdrawn).
     Day runs: peak within the batches 1,741 MiB with the UC4 flag and 1,652 MiB without; overall 1,876 and 1,757 MiB, both after the last batch.
   - Not answerable from these logs: which component holds the memory, where the seconds of a batch go, how the cost grows with the stations, anything about 40-station memory.
   - 7c probe (in the result, `probe_design_7c`): hypotheses H1 tmpfs `/tmp`, H2 driver heap retention, H3 Python workers, H4 RocksDB native memory, H5 page cache, H6 a fixed cost per batch,
     H7 state per station, each with the reading that confirms or rules it out; sessions of at most 40 minutes: S0 download (35 station files of 2019-07-06), S1 and S2 batch sizes 17, 136, 500, 1,000,
     S3 30 minutes at speed 1, S4a and S4b 10 and 20 stations only if H6 or H7 stay open.
+- **Phase 7c results** (`docs/results/p7c-probe.json`, computed by `scripts/p7c_report.py` from the local logs; `p6-p7c-*` run ids, scratch `/spike/phase7` and `p6.p7c-*` topics only; `/seismic`
+  listing identical in every session, no `seis.*` topic, 0 OOM events, no service restart, `rules.v1.json` hash unchanged before and after each; code `279b7ec` plus the uncommitted instrumentation; the numbers below are from that file, apart from the 2,048 MiB limit and the 61,200 messages of the kept topic):
+  - Instrumentation is off by default: `--progress-log` (`launch.py`), `SPARK_EXTRA_JAVA_OPTIONS` (`spark-submit.ps1`). Flag-off proof: the same bounded replay (61,200 messages) on `279b7ec` and on the new
+    code gives identical rows and topic messages (460 triggers, 295 health rows, 230 feature records, 24 clocks; run id and wall-clock columns left out, raw files cannot be equal between two runs). Sampler overhead: median batch +4.1 % (limit 10 %).
+  - Data: the 35 other station files of 2019-07-06 (516,358,144 bytes, SCEDC bucket), all opened with ObsPy. The M7.1 hour at 40 stations is 135,000 chunks and 178,200 messages: 49.5 messages/s (17.0 at 5 stations).
+  - Batch duration (median) does not follow the batch size: 3,762, 2,708, 4,036 and 3,736 ms at 17, 136, 500 and 1,000 messages (separate runs differ by up to 49 %); the fit gives 0.51 ms per message (steepest pair 3.72 ms), below the
+    20.2 ms limit at 49.5 messages/s and below 7.35 ms. At real speed (5 stations, `live5`) the median is 6,828 ms (p95 8,299 ms), slower than the prefilled runs; why is not explained by these readings.
+  - Where a batch goes (`addBatch` is 90 % of it): in the event-log runs the whole `foreachBatch` takes 3,295 and 3,481 ms (17 and 1,000 messages), of which the first count of the persisted batch, which runs the
+    stateful operator and commits the state, 2,670 and 2,406 ms, later per-table counts 170 and 196 ms, table file writes 0 and 497 ms (median), Kafka publish 41 and 44 ms. Summed over the 12 tasks of a batch the Python work
+    is about 1.6-1.7 s and the state commit 1.6-3.6 s, almost all of it RocksDB file sync to HDFS.
+  - Memory at the peak of the live run (1,804 MiB): JVM anonymous 1,464, Python 266, tmpfs 64, kernel 18, page cache 0; idle before the data 885 MiB; by fifths of the run 886, 1,510, 1,582, 1,633, 1,664 MiB. Java heap after GC stays
+    near 100 MiB while the heap the JVM has committed reaches 721 MiB (`-Xmx896m`). The JVM's anonymous memory exceeds what its native memory tracking lists by up to 404 MiB, and 157-160 blocks of 64 MiB (glibc allocator arenas; the limit is
+    8 x 20 CPUs = 160) hold 593-683 MiB resident; the RocksDB library holds 9.8 MiB and its state store reports 0 bytes.
+  - Container peaks: 1,691-1,968 MiB of 2,048 (highest: 10 stations, 1,968; 20 stations 1,861; live 5 stations 1,801), NameNode 377-425 MiB, Kafka 533-582 MiB; HiveServer2 was not started.
+  - Hypotheses (thresholds of the 7b probe design): H1 tmpfs RULED OUT (+8 MiB from idle, 71 MiB at most); H2 driver heap OPEN (floor after GC -9 to +39 MiB over the runs, -9 in the live run; confirm at 100, rule out at 30);
+    H3 Python workers OPEN (worker RSS up to 326 MiB but flat, +3 MiB); H4 RocksDB native CONFIRMED by its reading (at least 200 MiB unexplained), which does not point at RocksDB but at the allocator arenas; H5 page cache RULED OUT (0.1 MiB);
+    H6 fixed cost per batch CONFIRMED (0.7 % between 17 and 1,000 messages, `addBatch` 89.6 % or more); H7 state per station RULED OUT (Python work per batch 1,645, 1,609, 1,620 ms at 5, 10, 20 stations).
+  - Candidates for 7d, by the strength of the evidence (not tried): cap the allocator arenas (`MALLOC_ARENA_MAX`); a smaller driver heap (`-Xmx`, the live set is near 100 MiB); cheaper state commits (RocksDB changelog
+    checkpointing, fewer shuffle partitions). Not supported by the readings: tmpfs, page cache, RocksDB memory settings, per-message work, state size per station, a longer trigger interval (duration does not depend on batch size).
+  - Deviations: the first baseline run `base-a` stopped at start (runner path error), repeated as `base-b`; a short session `s2b` with the Spark event log was added for the job times; the JVM mappings were read from S3 on;
+    batch counts exceed the targets by the stop's granularity.
 - **Goal:** run the full tier, score it with the course scorer, and carry out the required experiments (§5).
 - **Prerequisites:** Phases 2-6; Phase 4 tooling.
 - **Deliverables:**
@@ -991,3 +1012,4 @@ Grading weights (§8.3): UC1 15, UC2 15, UC3 15, UC4 10, Kappa 15, Robustness 20
 | 2026-12-16 | 6 | 6e done: `p6-lat-m71-a` and `p6-lat-m64-b` at `--speed 1` into `/seismic` (reconcile 0 differences, alert 18.6 s after the origin for both events, blind zone Ridgecrest and Trona), Hive; UC1 container peak 2,014 / 2,004 MiB measured limit; `p6-lat-m64-a` aborted by host power loss | Power watchdog added after the abort; the 1,950 MiB gate was breached and accepted as run |
 | 2026-12-16 | 6 | 6f done, Phase 6 done: four figures (estimate against catalog magnitude, error and alerts by magnitude bin, latency by run) from the committed results, README results table, underestimation stated as measured, open items carried to Phases 7 and 9 | No run, no cluster, no new number |
 | 2026-12-16 | 7 | Phase 7 plan approved (7a-7l, UC1 memory and lag first); 7a: provenance of the Kafka 137 line corrected; 7b: analysis of the existing UC1 logs and the 7c probe design | Fixes wait for a measurement; no run, no cluster |
+| 2026-12-17 | 7 | 7c UC1 probe: instrumentation off by default, sweeps, a real-speed run and station runs on scratch; batch cost is per batch, native allocator arenas hold most of the unexplained memory; 40-station rate corrected to 49.5 messages/s | Measure before changing; no fix applied |

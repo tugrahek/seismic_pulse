@@ -40,6 +40,8 @@ def parse_args(description: str, extra=None):
     ap.add_argument("--live-trigger-seconds", type=int,
                     help="live runs: seconds between two micro-batches, i.e. how often files are rolled "
                          "(default: sink.live_trigger_seconds of the config file, 10)")
+    ap.add_argument("--progress-log", action="store_true",
+                    help="also print each micro-batch's full StreamingQueryProgress as a PROGRESS line (time per phase, state store metrics)")
     if extra:
         extra(ap)
     return ap.parse_args()
@@ -50,7 +52,12 @@ def trigger_for(mode: str, cfg, live_seconds: int = None) -> dict:
 
 
 class _ProgressPrinter(StreamingQueryListener):
-    """One JSON line per finished micro-batch on stdout, so a run's batches and watermarks can be read from its log."""
+    """One JSON line per finished micro-batch on stdout, so a run's batches and watermarks can be read from its log. With full=True a
+    second line, PROGRESS, carries the whole progress record of the batch."""
+
+    def __init__(self, full: bool = False):
+        super().__init__()
+        self.full = full
 
     def onQueryStarted(self, event):
         print(f"QUERY_STARTED id={event.id} runId={event.runId}", flush=True)
@@ -62,6 +69,8 @@ class _ProgressPrinter(StreamingQueryListener):
             "batch": p.batchId, "rows": p.numInputRows, "watermark": (p.eventTime or {}).get("watermark"),
             "ts": p.timestamp, "ms": (p.durationMs or {}).get("triggerExecution"),
             "start": src.startOffset if src else None, "end": src.endOffset if src else None}), flush=True)
+        if self.full:
+            print("PROGRESS " + json.dumps(json.loads(p.json), separators=(",", ":")), flush=True)
 
     def onQueryIdle(self, event):
         pass
@@ -125,7 +134,7 @@ def run_streaming_job(job: str, args, build_df, sink_format_for_mode, table_dir:
         cfg.raw["kafka"]["max_offsets_per_trigger"] = args.max_offsets_per_trigger
     run_id = args.run_id or runs.new_run_id(job, args.mode)
     spark = build_spark(f"{job}-{args.mode}-{run_id}", spark_conf)
-    spark.streams.addListener(_ProgressPrinter())
+    spark.streams.addListener(_ProgressPrinter(getattr(args, "progress_log", False)))
     start = runs.utcnow()
     path = f"{cfg.output_root}/{args.mode}/{table_dir}" + (f"/run_id={run_id}" if per_run_path else "")
     checkpoint = f"{cfg.checkpoint_root}/{job}/{run_id}"
@@ -186,7 +195,7 @@ def run_table_job(job: str, args, build_df, split, *, tables: list, checkpoint_r
     if checkpoint.startswith("/seismic/"):
         raise SystemExit("the checkpoint root must lie outside /seismic")
     spark = build_spark(f"{job}-{args.mode}-{run_id}", spark_conf)
-    spark.streams.addListener(_ProgressPrinter())
+    spark.streams.addListener(_ProgressPrinter(getattr(args, "progress_log", False)))
     start = runs.utcnow()
     fmt = "avro" if args.mode == "live" else "parquet"
     base = f"{output_root.rstrip('/')}/{args.mode}"

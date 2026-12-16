@@ -15,10 +15,13 @@ $rest = @($args | Select-Object -Skip 1)
 $commit = (& git -C $root rev-parse --short HEAD).Trim()
 if (& git -C $root status --porcelain) { $commit = "$commit-dirty" }
 $driverMemory = if ($env:SPARK_DRIVER_MEMORY) { $env:SPARK_DRIVER_MEMORY } else { '896m' }
+# SPARK_EXTRA_JAVA_OPTIONS (probes only, e.g. a GC log) is appended to the JVM options; unset, the command is the same as without it.
+$javaOptions = '-Duser.language=en -Duser.country=US'
+if ($env:SPARK_EXTRA_JAVA_OPTIONS) { $javaOptions = "$javaOptions $($env:SPARK_EXTRA_JAVA_OPTIONS)" }
 $nameArgs = @()
 if ($env:SPARK_RUN_NAME) { $nameArgs = @('--name', $env:SPARK_RUN_NAME) }
 & "$PSScriptRoot\compose.ps1" run --rm -T @nameArgs -e "CODE_COMMIT=$commit" spark /opt/spark/bin/spark-submit `
     --master 'local[2]' --driver-memory $driverMemory `
-    --driver-java-options '-Duser.language=en -Duser.country=US' `
+    --driver-java-options $javaOptions `
     "/work/src/jobs/$job.py" @rest
 exit $LASTEXITCODE
