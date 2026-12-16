@@ -704,7 +704,7 @@ Grading weights (§8.3): UC1 15, UC2 15, UC3 15, UC4 10, Kappa 15, Robustness 20
 
 ### Phase 6: UC4 early magnitude
 
-- **Status:** Plan approved 2026-12-14 (conditional go); 6a, 6b, 6c, 6d and 6e done, 6f not started.
+- **Status:** Plan approved 2026-12-14 (conditional go); 6a-6f done, Phase 6 done.
 - **Steps:**
   - 6a: the UC4 core without a cluster (`src/seismic/uc4.py`, `conf/uc4.v1.json`), an additive and default-off hook in the UC1 core,
     tests, the offline Dev-day feature table. Done.
@@ -715,7 +715,7 @@ Grading weights (§8.3): UC1 15, UC2 15, UC3 15, UC4 10, Kappa 15, Robustness 20
   - 6d: Dev-day acceptance run into `/seismic` under a new run id (UC1, UC2 and UC4 under one run id), the same chain bounded as a scratch run in `/spike`, scorer, reconcile, Hive; the UC4 member rule fixed first. Done; `p6-val2018-a` of the plan was not run (decision).
   - 6e: the two `--speed 1` latency windows (M7.1 and M6.4, needs the 2019-07-04 files of the five Dev stations), lead times, latency
     budget for L = 1 s and 5 s (analytic). Done: `p6-lat-m71-a` and `p6-lat-m64-b` (the first M6.4 attempt `p6-lat-m64-a` was aborted by host power loss and is not evidence).
-  - 6f: figures and docs.
+  - 6f: figures and docs. Done: four figures from the committed result files, README results table, the open items carried to Phases 7 and 9.
 - **Phase 6a results** (evidence `docs/results/p6a-uc4-core-check.json`, an offline check with no run id; 474 new tests, 793 in all):
   - Features: `uc4.FeatureTracker` collects the 300 samples of raw velocity from each `TRIGGER_ON` sample on and applies `dsp.pd_tauc`; a window with
     a missing chunk is `gap`, one whose data never comes is `incomplete`, a constant one `flat`: a number is only ever given for a whole,
@@ -805,6 +805,20 @@ Grading weights (§8.3): UC1 15, UC2 15, UC3 15, UC4 10, Kappa 15, Robustness 20
   - Aborted attempt `p6-lat-m64-a` (not used as evidence): the host went on battery and slept during the replay (suspensions of about 1,081, 9,716 and 21,594 s), UC1 then failed with a Kafka timeout. It left 86 files in `/seismic` (65 live, 15 candidate transitions, 5 UC4 features, 1 run segment), no `experiment_runs` row and no finalize. In Hive its rows show in the data tables (triggers 50, health 135, candidates 19, history 19, predictions 5) and `experiment_runs` has no row for it. It stays as an append-only aborted run.
   - Watchdog (`scripts/p6e-watchdog.ps1`, added after the abort): every waiting loop polls once a second and reads the power line every 30 s; Offline or a gap above 60 s between two polls aborts the stage (producers and jobs killed, `/seismic` listing and topic offsets recorded, `compose stop`). Tested on simulated input (unit tests, and `p6e.ps1 -Stage selftest` with Offline and with a gap: both abort). It did not fire in the accepted M6.4 run. The producer lookup of the abort path had a quoting defect (found in the run, fixed afterwards, tested); the accepted runs used the earlier text.
   - Not done in 6e: figures beyond the two of this phase (6f), the L = 5 s measured run (analytic by decision).
+- **Phase 6f results** (figures `docs/figures/uc4/fig3_estimate_vs_catalog.png`, `fig4_error_by_magnitude_bin.png`, `fig5_alerts_by_magnitude_bin.png`, `fig6_latency_by_run.png`, drawn by `scripts/p6f_plots.py` from the committed result files only; no run, no cluster, no new number; `tests/test_p6f_plots.py`; every number below is a value of the named file):
+  - Files read: `p6c-uc4-training-c1.json` (2018 validation rows, tag c1), `p6d-dev-day-bias-a.json` and `p6d-scorer-uc4-p6-live-dev-a.json` (run `p6-live-dev-a`), `p6e-m71-a-latency.json` and `p6e-scorer-p6-lat-m71-a.json` (run `p6-lat-m71-a`), `p6e-m64-b-latency.json` and `p6e-scorer-p6-lat-m64-b.json` (run `p6-lat-m64-b`). Figures 1 and 2 (lead time per city, latency parts) are those of 6e.
+  - Estimate against catalog magnitude (fig3): 2018 validation, 32 rows, MAE 0.251, bias -0.020 (`p6c-uc4-training-c1.json`; training magnitudes 2.5 to 4.45). M >= 5 events of `p6-live-dev-a` (`p6d-dev-day-bias-a.json`): M7.1 estimated 4.76, M5.5 4.45, M5.44 4.83, all three alerted. `p6-lat-m71-a`: M7.1 estimated 4.76 (alerted); `p6-lat-m64-b`: M6.4 estimated 4.84 (alerted) (`p6e-*-latency.json`). The highest estimate of any M >= 5 event in these files is 4.84.
+  - Error by catalog magnitude bin (fig4; bias = estimate - catalog; n, bias, MAE). 2018 validation (`p6c-uc4-training-c1.json`): 2.5-3.0 18, +0.154, 0.216; 3.0-3.5 9, -0.171, 0.255; 3.5-4.0 4, -0.317, 0.317; 4.0+ 1, -0.591, 0.591; residual against magnitude: slope -0.52, correlation -0.75. `p6-live-dev-a`, 637 rows matched to a catalog event (`p6d-dev-day-bias-a.json`): 0.0-3.0 464, +0.59, 0.59; 3.0-3.5 92, +0.04, 0.12; 3.5-4.0 60, -0.10, 0.16; 4.0-4.5 10, -0.30, 0.31; 4.5-5.0 8, -0.57, 0.57; 5.0+ 3, -1.34, 1.34.
+  - Alerts by catalog magnitude bin (fig5, `p6-live-dev-a`, alerted of matched rows): 0.0-3.0 0 of 464, 3.0-3.5 0 of 92, 3.5-4.0 3 of 60, 4.0-4.5 4 of 10, 4.5-5.0 5 of 8, 5.0+ 3 of 3 (`p6d-dev-day-bias-a.json`); scorer: 12 hits, 60 misses, 5 false alarms (`p6d-scorer-uc4-p6-live-dev-a.json`). The two live windows: `p6-lat-m71-a` 5 hits, 35 misses, 4 false alarms, MAE 0.598 (40 predictions); `p6-lat-m64-b` 1 hit, 4 misses, 0 false alarms, MAE 0.435 (26 predictions) (`p6e-scorer-p6-lat-*.json`).
+  - Latency by run (fig6; scoring median / p95, end to end median / p95, seconds): `p6-live-dev-a` 9.16 / 14.10 and 9.62 / 14.70 (max-speed replay, not a latency); `p6-lat-m71-a` 2.94 / 7.49 and 7.58 / 10.33; `p6-lat-m64-b` 3.14 / 8.63 and 3.84 / 9.56 (scorer JSONs above).
+  - Underestimation, as measured and not corrected: the bias is negative from the 3.5-4.0 bin up in `p6-live-dev-a` and grows with magnitude (-0.10, -0.30, -0.57, -1.34), as in the 2018 rows from the 3.0-3.5 bin up (-0.171, -0.317, -0.591); the three M >= 5 events of `p6-live-dev-a`, the M7.1 and the M6.4 of the live windows are all estimated between 4.45 and 4.84, above the training maximum of M4.45. The model v1 stays as trained.
+  - Not drawn: a per-row scatter of the 637 Dev-day rows (the rows are in the exports, not in a committed result file); the Dev day is shown by bin and by its M >= 5 events.
+- **Open items from Phase 6:**
+  - UC1 memory (to Phase 7, first): the UC1 container with the UC4 flag reached 2,014 MiB (`p6-lat-m71-a`) and 2,004 MiB (`p6-lat-m64-b`) of 2,048 MiB at 5 stations (6d day run: 1,876 MiB), with 1 s micro-batches of 5.3 and 6.1 s median; the chunk-sent-to-UC1-ready lag has a median of 7.1 s and 6.4 s (`p6e-memory-limit.json`, `p6e-*-latency.json`). The cause is not confirmed and not investigated; the full tier has more stations.
+  - Model (Phase 7, v2 question, as for UC3): the underestimation above; the 6c training magnitudes end at 4.45, no tuning was done.
+  - HiveServer2 (Phase 9): its raw cgroup reached the 1,536 MiB limit during the 6e Hive stage (12 `max` events, 0 OOM; usage 1,382 MiB, gate 1,450; numbers of the Phase 6e results block above, the raw cgroup read is in the stage log and in no result file).
+  - Kafka exit code 137 on `compose stop` (Phase 9): reported by the owner after 6e; no committed result file records it, to be measured.
+  - `p6-lat-m64-a` stays an aborted run (86 files in `/seismic`, no `experiment_runs` row), not evidence; both 6e runs record `code_commit` `2afd895-dirty`; `p6-val2018-a` was not run.
 - **Goal:** estimate magnitude from the first 3 s of P wave, decide whether to alert, and measure the latency of doing so
   (§4 UC4).
 - **Prerequisites:** Phases 2 and 3 (candidates, `PRELIMINARY` events); model format and registry from Phase 5; static files and
@@ -851,6 +865,9 @@ Grading weights (§8.3): UC1 15, UC2 15, UC3 15, UC4 10, Kappa 15, Robustness 20
 - **Option from Phase 3:** a derived latest-row snapshot under a separate `run_id` (each candidate's latest row, taken
   from the history side table after the run), scored next to the history run, to show the 4 matches that the scorer's rank
   rule hides (Phase 9 lists them). It must be labelled as derived; the live job is not changed for it.
+- **Open items from Phase 6:**
+  - UC1 memory first: the UC1 container with the UC4 flag peaked at 2,014 of 2,048 MiB at 5 stations, and the chunk-sent-to-ready lag is about 7 s (median 7.1 s and 6.4 s); measure and decide before the full tier (details under Phase 6f results).
+  - Whether v2 of `eew_magnitude` is wanted (the model underestimates above the training maximum of M4.45).
 - **Open items from Phase 2:**
   - UC1 v2 candidates from the 2d diagnosis: a shorter long-term window or a higher pass band, and ON threshold 3.5. The
     official pick window stays 2 s.
@@ -891,6 +908,7 @@ Grading weights (§8.3): UC1 15, UC2 15, UC3 15, UC4 10, Kappa 15, Robustness 20
   written beside the originals, which are never deleted. The copy keeps the table folder names, so an export holds either
   `/seismic` or `/seismic_compact`, never both (the scorer reads every folder named like a table). Not needed for the
   Phase 4 exit criterion (at most 60 files in a folder today).
+- **Open items from Phase 6:** HiveServer2's raw cgroup reached its 1,536 MiB limit (12 `max` events, 0 OOM) in the 6e Hive stage; Kafka's exit code 137 on `compose stop` (reported, not yet measured); `p6-lat-m64-a` aborted by host power loss and not evidence (86 files in `/seismic`, no `experiment_runs` row); `p6-val2018-a` not run; both 6e runs record `2afd895-dirty`.
 - **Report item from Phase 3:** the scorer keeps the highest `(state rank, catalog_version)` row of a candidate
   (`scorer.py` lines 129-138), not the latest one. On the Dev day (offline reference of 3a, confirmed by run `p3-live-dev-a`)
   4 candidates show a replaced match: each replacing event has a single version, published 28 hours to 3 days late, which
@@ -952,3 +970,4 @@ Grading weights (§8.3): UC1 15, UC2 15, UC3 15, UC4 10, Kappa 15, Robustness 20
 | 2026-12-14 | 6 | 6c done: training rows from the 7,962 windows through the unchanged 6a core (533 usable), MLlib OLS fit, 2018 validation MAE 0.251; model `eew_magnitude.v1` | Scratch only; 3 membership mismatches to fix in 6d |
 | 2026-12-14 | 6 | 6d done: UC4 member triggers taken from UC2's own group, Dev-day run `p6-live-dev-a` in `/seismic` with `eew_magnitude` v1 (986 of 986, reconcile 0 differences, scorer MAE 0.481), Hive | `p6-val2018-a` not run; 6c exclusion counts corrected (269 / 8 / 1 / 0) |
 | 2026-12-16 | 6 | 6e done: `p6-lat-m71-a` and `p6-lat-m64-b` at `--speed 1` into `/seismic` (reconcile 0 differences, alert 18.6 s after the origin for both events, blind zone Ridgecrest and Trona), Hive; UC1 container peak 2,014 / 2,004 MiB measured limit; `p6-lat-m64-a` aborted by host power loss | Power watchdog added after the abort; the 1,950 MiB gate was breached and accepted as run |
+| 2026-12-16 | 6 | 6f done, Phase 6 done: four figures (estimate against catalog magnitude, error and alerts by magnitude bin, latency by run) from the committed results, README results table, underestimation stated as measured, open items carried to Phases 7 and 9 | No run, no cluster, no new number |

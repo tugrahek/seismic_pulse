@@ -4,9 +4,9 @@ A Kappa pipeline for earthquake detection, forecasting and early magnitude estim
 High Performance Data Processing term project. Two weeks of 2019 Ridgecrest seismometer data are replayed through
 Kafka; results are written to HDFS and queried through Hive.
 
-Status: Phases 0-5 are done (cluster, replay and Spark runtime, UC1 station triggers and UC2 event candidates on the Dev
-tier, the batch and serving layer in Hive, UC3 7-day forecasts with a trained model, scored for 2018 and 2019); `eew_magnitude`
-rows wait for Phase 6, and `region_profiles_pq` has so far been written only by scratch runs. Results and what is left are in
+Status: Phases 0-6 are done (cluster, replay and Spark runtime, UC1 station triggers and UC2 event candidates on the Dev
+tier, the batch and serving layer in Hive, UC3 7-day forecasts with a trained model, scored for 2018 and 2019, UC4 early magnitude
+with `eew_magnitude` v1 on the Dev day and two real-speed hours), and `region_profiles_pq` has so far been written only by scratch runs. Results and what is left are in
 `docs/ROADMAP.md`.
 
 ## Prerequisites
@@ -349,6 +349,35 @@ that every number in a figure text is a value of those files):
 | [`fig3_roc_2019.png`](docs/figures/uc3/fig3_roc_2019.png) | ROC curve 2019, model and base rate |
 | [`fig4_ridgecrest_cell_2019.png`](docs/figures/uc3/fig4_ridgecrest_cell_2019.png) | Forecast and base rate of the Ridgecrest cell `35.5_-118.0` in 2019, with a zoom on 27 June to 18 July |
 | [`fig5_map_after_m64.png`](docs/figures/uc3/fig5_map_after_m64.png) | Forecast of the 140 cells at the first slot after the M6.4 (2019-07-04 18:00 UTC) |
+
+## Phase 6f: UC4 results and figures
+
+Scorer output of the three UC4 runs (`--uc 2,4`, model `eew_magnitude` v1: a linear model of three P-wave features, alert at an estimate of 4.0 or more, fitted in
+Phase 6c with no tuning; files `docs/results/p6d-scorer-uc4-p6-live-dev-a.json`, `p6e-scorer-p6-lat-m71-a.json`, `p6e-scorer-p6-lat-m64-b.json`). The first run is a
+max-speed day, so its latencies mean nothing; the other two are real-speed (`--speed 1`) hours.
+
+| Run | Window | Predictions | MAE | Hits | Misses | False alarms | Scoring latency, median / p95 (s) | End to end, median / p95 (s) |
+|---|---|---|---|---|---|---|---|---|
+| `p6-live-dev-a` | 2019-07-06, max speed | 986 | 0.481 | 12 | 60 | 5 | 9.16 / 14.10 | 9.62 / 14.70 |
+| `p6-lat-m71-a` | 2019-07-06 02:45-03:45, speed 1 | 40 | 0.598 | 5 | 35 | 4 | 2.94 / 7.49 | 7.58 / 10.33 |
+| `p6-lat-m64-b` | 2019-07-04 17:00-18:00, speed 1 | 26 | 0.435 | 1 | 4 | 0 | 3.14 / 8.63 | 3.84 / 9.56 |
+
+On the 2018 validation rows (32 rows, `docs/results/p6c-uc4-training-c1.json`) the MAE is 0.251 and the bias -0.020. The model underestimates large events: the
+bias of `p6-live-dev-a` is -0.10, -0.30, -0.57 and -1.34 in the catalog bins 3.5-4.0, 4.0-4.5, 4.5-5.0 and 5.0+ (`p6d-dev-day-bias-a.json`), and the M7.1 and the
+M6.4 are estimated 4.76 and 4.84 (the training magnitudes end at 4.45). It is reported as measured and not corrected. In the two live windows the alert row of the
+M7.1 and of the M6.4 was written 18.56 s and 18.58 s after the origin; Ridgecrest and Trona were inside the blind zone for both, the best lead time is Las Vegas
+(45.98 s and 44.07 s) (`p6e-m71-a-latency.json`, `p6e-m64-b-latency.json`). Open items (UC1 memory, HiveServer2's cgroup, the exit code of Kafka on stop) are in
+`docs/ROADMAP.md`. Figures (`python -B scripts/p6e_plots.py` and `python -B scripts/p6f_plots.py`, which read only the committed result files;
+`tests/test_p6e_plots.py` and `tests/test_p6f_plots.py`):
+
+| Figure | Content |
+|---|---|
+| [`fig1_lead_time_per_city.png`](docs/figures/uc4/fig1_lead_time_per_city.png) | Lead time per city for the M7.1 and the M6.4, L = 1 s measured and L = 5 s analytic |
+| [`fig2_latency_breakdown.png`](docs/figures/uc4/fig2_latency_breakdown.png) | Where the time goes between the third trigger and the alert, both windows |
+| [`fig3_estimate_vs_catalog.png`](docs/figures/uc4/fig3_estimate_vs_catalog.png) | Estimate against catalog magnitude: the 2018 validation rows; the M 4+ events of the live windows and the M 5+ events of the Dev day |
+| [`fig4_error_by_magnitude_bin.png`](docs/figures/uc4/fig4_error_by_magnitude_bin.png) | Bias and mean absolute error by catalog magnitude bin, 2018 validation and Dev day |
+| [`fig5_alerts_by_magnitude_bin.png`](docs/figures/uc4/fig5_alerts_by_magnitude_bin.png) | Alerted and not alerted predictions by catalog magnitude bin, Dev day |
+| [`fig6_latency_by_run.png`](docs/figures/uc4/fig6_latency_by_run.png) | Scoring and end-to-end latency of the three runs |
 
 ## Live against bounded
 
