@@ -1,0 +1,695 @@
+{
+ "phase": "7e",
+ "code_head": "1ad7c5739acfd49d41f74411a466a89d1a827196",
+ "code_files_sha256_uncommitted": {
+  "src/jobs/uc1_triggers.py": "3c7c58d0a1e9641a5eab4e2084a8c5da161efadcdf4e72f7c721ca804d54fcfe",
+  "scripts/p7e.ps1": "fcdd168f82b52e7556e0c044a868c399f4c71118800df683a92dc3a078b4c8f4",
+  "scripts/p7e_report.py": "48bc3c673185aeec2eb9b6a504a3b2bffcce5962b68ae4767d2f21bb5d051c2e",
+  "tests/test_p7e_fetch_wait.py": "eced163687525aed6d3d5245b9b786ae726e9a82f8dfc0b3e52eb58abadb0d7b",
+  "tests/test_p7e_report.py": "59fc13a0c0c8dc3c71dfdcfef5b46f09e578e820bc9e59c59701cc82a8101317"
+ },
+ "gate": {
+  "peak_mib": 1800,
+  "minima_slope_mib_per_10_min_abs": 20,
+  "lag_s_median": 3.0,
+  "lag_s_p95": 5.0,
+  "uc4_peak_mib": 1900,
+  "stack_mib": 5632.0
+ },
+ "sessions": {
+  "ok-a": {
+   "kind": "correct",
+   "window_from": null,
+   "window_hours": null,
+   "start_local": "13:33:46",
+   "minutes_whole_script": 2.4,
+   "done": true,
+   "power_and_head": "session ok tag a kind correct (defaults of the code, no switch; minutes=30); keep-awake: True; power: Online; HEAD 1ad7c57; origin/main 1ad7c57; C: free 10.9 GB",
+   "powercfg_ac": "powercfg AC: Current AC Power Setting Index: 0x00000000 | Current AC Power Setting Index: 0x00000000",
+   "foreign_containers": "foreign containers (listed, not touched): 1 [agitated_brown hello-world exited]",
+   "rules_hash_before_and_after": true,
+   "seismic_listing_identical": true,
+   "no_service_restart": true,
+   "oom_events_zero": true,
+   "cluster_time_line": "cluster time of the session so far: 1.4 min after the services were healthy",
+   "rows_equal_to_279b7ec": {
+    "ignored_columns": [
+     "run_id",
+     "emitted_wall_ms",
+     "emitted_wall_ts",
+     "third_chunk_arrival_wall_ms",
+     "ready_wall_ms"
+    ],
+    "parts": {
+     "triggers_avro": {
+      "base": {
+       "rows": 460,
+       "sha256": "0cbbb34e3bc9aac47aea17189bb8db435f9e1dd533aefdfc38a61bb82d87b58b"
+      },
+      "flag_off": {
+       "rows": 460,
+       "sha256": "0cbbb34e3bc9aac47aea17189bb8db435f9e1dd533aefdfc38a61bb82d87b58b"
+      },
+      "equal": true
+     },
+     "station_health_avro": {
+      "base": {
+       "rows": 295,
+       "sha256": "47d8c4a8616250c75c7d2b18718910c55e84f90a98b74be9092bdc761b8dd52d"
+      },
+      "flag_off": {
+       "rows": 295,
+       "sha256": "47d8c4a8616250c75c7d2b18718910c55e84f90a98b74be9092bdc761b8dd52d"
+      },
+      "equal": true
+     },
+     "late_chunks": {
+      "base": {
+       "rows": 0,
+       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "flag_off": {
+       "rows": 0,
+       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "equal": true
+     },
+     "topic_trigger": {
+      "base": {
+       "rows": 460,
+       "sha256": "237ba74ddbef4a86ed4c0560fc2532743372bc7fe81a08824ff5a243be1a11c7"
+      },
+      "flag_off": {
+       "rows": 460,
+       "sha256": "237ba74ddbef4a86ed4c0560fc2532743372bc7fe81a08824ff5a243be1a11c7"
+      },
+      "equal": true
+     },
+     "topic_trigger_features": {
+      "base": {
+       "rows": 230,
+       "sha256": "dc0b442e1800914dcc6f37a3267e8d1db61120b0d9e427fd92a503f605bf4cbe"
+      },
+      "flag_off": {
+       "rows": 230,
+       "sha256": "dc0b442e1800914dcc6f37a3267e8d1db61120b0d9e427fd92a503f605bf4cbe"
+      },
+      "equal": true
+     },
+     "topic_progress": {
+      "base": {
+       "rows": 24,
+       "sha256": "06d35b9bad62da3842aa92e2a37a0d30d5a43bb0303102490cd080227b4d6445"
+      },
+      "flag_off": {
+       "rows": 24,
+       "sha256": "06d35b9bad62da3842aa92e2a37a0d30d5a43bb0303102490cd080227b4d6445"
+      },
+      "equal": true
+     }
+    },
+    "equal": true
+   },
+   "switches_passed": "none (the defaults of the code)"
+  },
+  "tp-a": {
+   "kind": "tp",
+   "window_from": null,
+   "window_hours": null,
+   "start_local": "13:36:22",
+   "minutes_whole_script": 4.8,
+   "done": true,
+   "power_and_head": "session tp tag a kind tp (defaults of the code, no switch; minutes=30); keep-awake: True; power: Online; HEAD 1ad7c57; origin/main 1ad7c57; C: free 10.9 GB",
+   "powercfg_ac": "powercfg AC: Current AC Power Setting Index: 0x00000000 | Current AC Power Setting Index: 0x00000000",
+   "foreign_containers": "foreign containers (listed, not touched): 1 [agitated_brown hello-world exited]",
+   "rules_hash_before_and_after": true,
+   "seismic_listing_identical": true,
+   "no_service_restart": true,
+   "oom_events_zero": true,
+   "cluster_time_line": "cluster time of the session so far: 4 min after the services were healthy",
+   "producers_max_speed": {
+    "waveform_exit": 0,
+    "catalog_exit": 0,
+    "seconds": 85,
+    "wave_messages": 178200,
+    "catalog_messages": 681,
+    "wave_msg_per_s": 2096.5
+   },
+   "uc1_bounded": {
+    "batches": 3,
+    "rows_median": 49995,
+    "batch_ms_median": 4249,
+    "batch_ms_p95": 4283,
+    "add_batch_ms_median": 3913,
+    "state_commit_ms_summed_over_tasks_median": 474,
+    "state_updates_ms_summed_over_tasks_median": 3384,
+    "rocksdb_file_sync_ms_median": 473,
+    "tasks_per_batch": 4,
+    "peak_mib": 1279.0,
+    "idle_before_data_mib": 298.6,
+    "at_peak": {
+     "total_mib": 1281.0,
+     "jvm_anon_mib": 916.9,
+     "python_anon_mib": 274.3,
+     "jvm_pss_mib": 947.6,
+     "python_pss_mib": 323.1,
+     "tmpfs_shmem_mib": 81.9,
+     "active_file_mib": 0.2,
+     "kernel_mib": 16.4,
+     "anon_mib": 1180.1,
+     "tmp_du_mib": 81.9,
+     "python_processes": 4,
+     "python_worker_rss_mib": 334.9,
+     "sum_of_parts_mib": 1289.7,
+     "unattributed_percent": -0.7
+    },
+    "arenas": {},
+    "gc_pause_ms_total": 346.8,
+    "gc_collections": 72,
+    "heap_after_gc_floor_mib_by_fifth": [
+     18,
+     53,
+     83,
+     132,
+     150
+    ],
+    "heap_committed_max_mib_by_fifth": [
+     126,
+     310,
+     310,
+     428,
+     428
+    ],
+    "rates": {
+     "all_batches": {
+      "messages": 178200,
+      "batches": 4,
+      "busy_seconds": 26.8,
+      "msg_per_s": 6638.1
+     },
+     "span_seconds": 26.9,
+     "msg_per_s_over_span": 6632.9,
+     "steady_batches_without_batch_0": {
+      "messages": 128205,
+      "batches": 3,
+      "busy_seconds": 12.5,
+      "msg_per_s": 10222.1
+     },
+     "batch_ms_median": 4249,
+     "rows_per_batch_median": 49995
+    },
+    "stack": {
+     "stack_peak_mib": 2596.9,
+     "all_containers_peak_mib": 2596.9,
+     "container_peaks_mib": {
+      "seismic-datanode-1": 342.6,
+      "seismic-kafka-1": 589.7,
+      "seismic-namenode-1": 386.3,
+      "seismic-uc1-p7e-tp-bounded-a": 1279.0
+     }
+    }
+   },
+   "uc1_live": {
+    "batches": 3,
+    "rows_median": 49995,
+    "batch_ms_median": 3994,
+    "batch_ms_p95": 4144,
+    "add_batch_ms_median": 3482,
+    "state_commit_ms_summed_over_tasks_median": 863,
+    "state_updates_ms_summed_over_tasks_median": 3370,
+    "rocksdb_file_sync_ms_median": 862,
+    "tasks_per_batch": 4,
+    "peak_mib": 1212.4,
+    "idle_before_data_mib": 332.9,
+    "at_peak": {
+     "total_mib": 1216.1,
+     "jvm_anon_mib": 852.4,
+     "python_anon_mib": 273.9,
+     "jvm_pss_mib": 882.7,
+     "python_pss_mib": 322.6,
+     "tmpfs_shmem_mib": 81.9,
+     "active_file_mib": 0.0,
+     "kernel_mib": 16.1,
+     "anon_mib": 1115.2,
+     "tmp_du_mib": 81.9,
+     "python_processes": 4,
+     "python_worker_rss_mib": 334.5,
+     "sum_of_parts_mib": 1224.3,
+     "unattributed_percent": -0.7
+    },
+    "arenas": {},
+    "gc_pause_ms_total": 358.0,
+    "gc_collections": 87,
+    "heap_after_gc_floor_mib_by_fifth": [
+     19,
+     54,
+     102,
+     134,
+     153
+    ],
+    "heap_committed_max_mib_by_fifth": [
+     110,
+     355,
+     287,
+     373,
+     373
+    ],
+    "rates": {
+     "all_batches": {
+      "messages": 178200,
+      "batches": 4,
+      "busy_seconds": 25.1,
+      "msg_per_s": 7100.2
+     },
+     "span_seconds": 25.1,
+     "msg_per_s_over_span": 7091.4,
+     "steady_batches_without_batch_0": {
+      "messages": 128205,
+      "batches": 3,
+      "busy_seconds": 11.1,
+      "msg_per_s": 11522.0
+     },
+     "batch_ms_median": 3994,
+     "rows_per_batch_median": 49995
+    },
+    "stack": {
+     "stack_peak_mib": 2577.9,
+     "all_containers_peak_mib": 2577.9,
+     "container_peaks_mib": {
+      "seismic-datanode-1": 343.1,
+      "seismic-kafka-1": 636.5,
+      "seismic-namenode-1": 386.3,
+      "seismic-uc1-p7e-tp-live-a": 1212.4
+     }
+    }
+   },
+   "uc4_bounded": {
+    "peak_mib": 935.5,
+    "stack": {
+     "stack_peak_mib": 2248.1,
+     "all_containers_peak_mib": 2248.1,
+     "container_peaks_mib": {
+      "seismic-datanode-1": 342.1,
+      "seismic-kafka-1": 587.9,
+      "seismic-namenode-1": 385.9,
+      "seismic-uc4-p7e-tp-a": 935.5
+     }
+    },
+    "rates": {
+     "all_batches": {
+      "messages": 5439,
+      "batches": 1,
+      "busy_seconds": 11.9,
+      "msg_per_s": 456.0
+     },
+     "span_seconds": 11.9,
+     "msg_per_s_over_span": 456.0
+    },
+    "batches": 1
+   }
+  },
+  "gate-a": {
+   "kind": "gate",
+   "window_from": null,
+   "window_hours": 1,
+   "start_local": "13:42:24",
+   "minutes_whole_script": 37.0,
+   "done": true,
+   "power_and_head": "session gate tag a kind gate (defaults of the code, no switch; minutes=30; from='' hours=1); keep-awake: True; power: Online; HEAD 1ad7c57; origin/main 1ad7c57; C: free 10.9 GB",
+   "powercfg_ac": "powercfg AC: Current AC Power Setting Index: 0x00000000 | Current AC Power Setting Index: 0x00000000",
+   "foreign_containers": "foreign containers (listed, not touched): 1 [agitated_brown hello-world exited]",
+   "rules_hash_before_and_after": true,
+   "seismic_listing_identical": true,
+   "no_service_restart": true,
+   "oom_events_zero": true,
+   "cluster_time_line": "cluster time of the session so far: 36.2 min after the services were healthy",
+   "uc1_live": {
+    "batches": 1156,
+    "rows_median": 87.0,
+    "batch_ms_median": 1443.5,
+    "batch_ms_p95": 2301,
+    "add_batch_ms_median": 1231.0,
+    "state_commit_ms_summed_over_tasks_median": 447.0,
+    "state_updates_ms_summed_over_tasks_median": 620.0,
+    "rocksdb_file_sync_ms_median": 445.0,
+    "tasks_per_batch": 4.0,
+    "peak_mib": 1475.6,
+    "idle_before_data_mib": 629.6500000000001,
+    "at_peak": {
+     "total_mib": 1479.0,
+     "jvm_anon_mib": 1165.1,
+     "python_anon_mib": 273.3,
+     "jvm_pss_mib": 1185.6,
+     "python_pss_mib": 295.8,
+     "tmpfs_shmem_mib": 32.2,
+     "active_file_mib": 0.3,
+     "kernel_mib": 17.2,
+     "anon_mib": 1427.2,
+     "tmp_du_mib": 32.3,
+     "python_processes": 4,
+     "python_worker_rss_mib": 323.5,
+     "sum_of_parts_mib": 1488.1,
+     "unattributed_percent": -0.6
+    },
+    "arenas": {
+     "after-replay": {
+      "arena_like_blocks": 5,
+      "arena_rss_mib": 282.0,
+      "unnamed_mappings_rss_mib": 891.6,
+      "all_mappings_rss_mib": 1029.8,
+      "rocksdb_library_rss_mib": 9.8
+     }
+    },
+    "gc_pause_ms_total": 19873.6,
+    "gc_collections": 3178,
+    "heap_after_gc_floor_mib_by_fifth": [
+     18,
+     112,
+     112,
+     114,
+     100
+    ],
+    "heap_committed_max_mib_by_fifth": [
+     492,
+     605,
+     591,
+     625,
+     609
+    ],
+    "data_minutes": 30,
+    "stations": 40,
+    "messages": 89100,
+    "lag_s": {
+     "n": 599,
+     "median": 1.541,
+     "p95": 2.883,
+     "max": 9.662
+    },
+    "slope_mib_per_10_min_over_last_minutes": {
+     "minutes": 20,
+     "value": -34.1
+    },
+    "floor_of_3_minute_buckets_over_last_minutes": {
+     "bucket_minutes": 3.0,
+     "minima_mib": [
+      1453,
+      1260,
+      1278,
+      1266,
+      1293,
+      1240
+     ],
+     "slope_mib_per_10_min": -93.2
+    },
+    "floor_of_3_minute_buckets_over_last_15_minutes_after_the_warm_up": {
+     "bucket_minutes": 3.0,
+     "minima_mib": [
+      1265,
+      1317,
+      1266,
+      1240,
+      1306
+     ],
+     "slope_mib_per_10_min": 1.7
+    }
+   },
+   "stack": {
+    "stack_peak_mib": 4619.2,
+    "all_containers_peak_mib": 5012.3,
+    "container_peaks_mib": {
+     "optimistic_taussig": 20.0,
+     "seismic-datanode-1": 379.5,
+     "seismic-kafka-1": 825.4,
+     "seismic-namenode-1": 428.1,
+     "seismic-uc1-p7e-gate-live-a": 1475.6,
+     "seismic-uc4-p7e-gate-a": 1714.2,
+     "sharp_ganguly": 512.0
+    }
+   },
+   "uc4_peak_mib": 1714.2,
+   "uc4_batches": 1064,
+   "producers": null,
+   "idle_gaps_of_uc1": [
+    {
+     "batch": 173,
+     "pause_s": 37.2,
+     "rows_read_after": 1933,
+     "pause_began_s_after_wall_zero": 302
+    }
+   ],
+   "native_memory_probe_s_after_wall_zero": {
+    "after-replay": 1805
+   },
+   "gate": {
+    "uc1_peak_at_most_1800_mib": true,
+    "minima_slope_flat_abs_at_most_20_mib_per_10_min": false,
+    "lag_median_at_most_3_s": true,
+    "lag_p95_at_most_5_s": true,
+    "uc2_uc4_peak_at_most_1900_mib": true,
+    "stack_below_5_5_gib": true,
+    "pass": false,
+    "minima_slope_no_growth_at_most_plus_20": true,
+    "pass_with_the_one_sided_slope": true
+   }
+  },
+  "tp4-a": {
+   "kind": "tp",
+   "window_from": "2019-07-04T17:00:00Z",
+   "window_hours": 4,
+   "start_local": "14:19:52",
+   "minutes_whole_script": 8.0,
+   "done": true,
+   "power_and_head": "session tp4 tag a kind tp (defaults of the code, no switch; minutes=30; from='2019-07-04T17:00:00Z' hours=4); keep-awake: True; power: Online; HEAD 1ad7c57; origin/main 1ad7c57; C: free 10.9 GB",
+   "powercfg_ac": "powercfg AC: Current AC Power Setting Index: 0x00000000 | Current AC Power Setting Index: 0x00000000",
+   "foreign_containers": "foreign containers (listed, not touched): 1 [agitated_brown hello-world exited]",
+   "rules_hash_before_and_after": true,
+   "seismic_listing_identical": true,
+   "no_service_restart": true,
+   "oom_events_zero": true,
+   "cluster_time_line": "cluster time of the session so far: 7 min after the services were healthy",
+   "producers_max_speed": {
+    "waveform_exit": 0,
+    "catalog_exit": 0,
+    "seconds": 160,
+    "wave_messages": 712607,
+    "catalog_messages": 814,
+    "wave_msg_per_s": 4453.8
+   },
+   "uc1_bounded": {
+    "batches": 14,
+    "rows_median": 49994.5,
+    "batch_ms_median": 4466.0,
+    "batch_ms_p95": 5199,
+    "add_batch_ms_median": 4088.0,
+    "state_commit_ms_summed_over_tasks_median": 874.5,
+    "state_updates_ms_summed_over_tasks_median": 3469.0,
+    "rocksdb_file_sync_ms_median": 871.5,
+    "tasks_per_batch": 4.0,
+    "peak_mib": 1462.3,
+    "idle_before_data_mib": 263.6,
+    "at_peak": {
+     "total_mib": 1466.1,
+     "jvm_anon_mib": 953.9,
+     "python_anon_mib": 273.4,
+     "jvm_pss_mib": 984.3,
+     "python_pss_mib": 322.3,
+     "tmpfs_shmem_mib": 226.4,
+     "active_file_mib": 0.0,
+     "kernel_mib": 17.3,
+     "anon_mib": 1216.5,
+     "tmp_du_mib": 226.4,
+     "python_processes": 4,
+     "python_worker_rss_mib": 334.0,
+     "sum_of_parts_mib": 1471.0,
+     "unattributed_percent": -0.3
+    },
+    "arenas": {},
+    "gc_pause_ms_total": 995.6,
+    "gc_collections": 203,
+    "heap_after_gc_floor_mib_by_fifth": [
+     18,
+     117,
+     185,
+     196,
+     202
+    ],
+    "heap_committed_max_mib_by_fifth": [
+     267,
+     425,
+     425,
+     425,
+     425
+    ],
+    "rates": {
+     "all_batches": {
+      "messages": 712607,
+      "batches": 15,
+      "busy_seconds": 77.5,
+      "msg_per_s": 9193.6
+     },
+     "span_seconds": 77.6,
+     "msg_per_s_over_span": 9188.6,
+     "steady_batches_without_batch_0": {
+      "messages": 662613,
+      "batches": 14,
+      "busy_seconds": 62.9,
+      "msg_per_s": 10532.2
+     },
+     "batch_ms_median": 4466.0,
+     "rows_per_batch_median": 49994.5
+    },
+    "stack": {
+     "stack_peak_mib": 2828.2,
+     "all_containers_peak_mib": 2828.2,
+     "container_peaks_mib": {
+      "seismic-datanode-1": 313.1,
+      "seismic-kafka-1": 640.8,
+      "seismic-namenode-1": 412.9,
+      "seismic-uc1-p7e-tp4-bounded-a": 1462.3
+     }
+    }
+   },
+   "uc1_live": {
+    "batches": 14,
+    "rows_median": 49994.5,
+    "batch_ms_median": 4294.5,
+    "batch_ms_p95": 4970,
+    "add_batch_ms_median": 3987.5,
+    "state_commit_ms_summed_over_tasks_median": 877.5,
+    "state_updates_ms_summed_over_tasks_median": 3391.5,
+    "rocksdb_file_sync_ms_median": 876.0,
+    "tasks_per_batch": 4.0,
+    "peak_mib": 1410.0,
+    "idle_before_data_mib": 323.9,
+    "at_peak": {
+     "total_mib": 1413.2,
+     "jvm_anon_mib": 993.2,
+     "python_anon_mib": 278.5,
+     "jvm_pss_mib": 1023.6,
+     "python_pss_mib": 327.0,
+     "tmpfs_shmem_mib": 129.2,
+     "active_file_mib": 0.0,
+     "kernel_mib": 16.8,
+     "anon_mib": 1260.7,
+     "tmp_du_mib": 129.2,
+     "python_processes": 4,
+     "python_worker_rss_mib": 338.7,
+     "sum_of_parts_mib": 1417.8,
+     "unattributed_percent": -0.3
+    },
+    "arenas": {},
+    "gc_pause_ms_total": 800.0,
+    "gc_collections": 163,
+    "heap_after_gc_floor_mib_by_fifth": [
+     19,
+     114,
+     132,
+     130,
+     128
+    ],
+    "heap_committed_max_mib_by_fifth": [
+     265,
+     481,
+     481,
+     481,
+     481
+    ],
+    "rates": {
+     "all_batches": {
+      "messages": 712607,
+      "batches": 15,
+      "busy_seconds": 74.3,
+      "msg_per_s": 9590.9
+     },
+     "span_seconds": 74.4,
+     "msg_per_s_over_span": 9582.4,
+     "steady_batches_without_batch_0": {
+      "messages": 662613,
+      "batches": 14,
+      "busy_seconds": 61.3,
+      "msg_per_s": 10809.9
+     },
+     "batch_ms_median": 4294.5,
+     "rows_per_batch_median": 49994.5
+    },
+    "stack": {
+     "stack_peak_mib": 2937.9,
+     "all_containers_peak_mib": 2937.9,
+     "container_peaks_mib": {
+      "seismic-datanode-1": 322.6,
+      "seismic-kafka-1": 818.9,
+      "seismic-namenode-1": 413.1,
+      "seismic-uc1-p7e-tp4-live-a": 1410.0
+     }
+    }
+   },
+   "uc4_bounded": {
+    "peak_mib": 962.6,
+    "stack": {
+     "stack_peak_mib": 2330.7,
+     "all_containers_peak_mib": 2330.7,
+     "container_peaks_mib": {
+      "seismic-datanode-1": 313.9,
+      "seismic-kafka-1": 642.9,
+      "seismic-namenode-1": 413.1,
+      "seismic-uc4-p7e-tp4-a": 962.6
+     }
+    },
+    "rates": {
+     "all_batches": {
+      "messages": 19202,
+      "batches": 1,
+      "busy_seconds": 12.8,
+      "msg_per_s": 1498.8
+     },
+     "span_seconds": 12.8,
+     "msg_per_s_over_span": 1498.8
+    },
+    "batches": 1
+   }
+  }
+ },
+ "outlier_7d_24_9_s": {
+  "g40a": {
+   "idle_gaps": [
+    {
+     "batch": 204,
+     "pause_s": 32.3,
+     "rows_read_after": 1062,
+     "pause_began_s_after_wall_zero": 905
+    }
+   ],
+   "lag_s": {
+    "n": 621,
+    "median": 5.855,
+    "p95": 7.939,
+    "max": 16.194
+   },
+   "native_memory_probes_s_after_wall_zero": {
+    "half": 901,
+    "near-end": 1741
+   }
+  },
+  "g40b": {
+   "idle_gaps": [
+    {
+     "batch": 525,
+     "pause_s": 52.1,
+     "rows_read_after": 2725,
+     "pause_began_s_after_wall_zero": 902
+    }
+   ],
+   "lag_s": {
+    "n": 621,
+    "median": 1.528,
+    "p95": 2.887,
+    "max": 24.876
+   },
+   "native_memory_probes_s_after_wall_zero": {
+    "half": 901,
+    "near-end": 1741
+   }
+  }
+ },
+ "hour_boundary_of_the_input": "the reference waveform producer loads the next hour of all stations when the replay reaches a full hour (03:00:00 UTC in these windows)"
+}

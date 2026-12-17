@@ -27,6 +27,9 @@ JOB = "uc1"
 # Phase 7d: UC1 keeps its state in 4 shuffle partitions (the 12 Kafka partitions are its keys), not the 12 of conf/rules.v1.json, which stays as it
 # is; --shuffle-partitions 12 restores the old layout. A resumed run keeps the number of its checkpoint.
 STATE_PARTITIONS = 4
+# The source consumers' fetch.max.wait.ms. Kafka's default of 500 ms is paid by every task of the read stage when the topic holds no more
+# data than the batch (real speed): 2.8 s of a batch in 7d, 0.1 s at 10 ms. --kafka-fetch-max-wait-ms 500 restores Kafka's default.
+FETCH_MAX_WAIT_MS = 10
 AVRO_DIR = "/contract/avro"
 STATIONS_CSV = "/assets/data/stations.csv"
 TABLES = ["triggers_avro", "station_health_avro", "late_chunks"]
@@ -46,7 +49,7 @@ def build_df(topic: str, params: uc1.Params, sensitivity: dict, progress: bool =
     def build(spark, cfg, run_id):
         raw = (
             spark.readStream.format("kafka")
-            .options(**(kafka_options or {}))  # extra source options of a diagnostic run; none by default
+            .options(**(kafka_options or {}))  # the source options of the job: the fetch wait (FETCH_MAX_WAIT_MS unless a switch sets another)
             .option("kafka.bootstrap.servers", cfg.kafka["bootstrap"])
             .option("subscribe", topic)
             .option("startingOffsets", "earliest")
@@ -148,7 +151,8 @@ def main():
                         help="RocksDB changelog checkpointing (default on): a batch commit uploads the changes, not a snapshot of the state; "
                              "--no-changelog-checkpointing restores the snapshot commit")
         ap.add_argument("--kafka-fetch-max-wait-ms", type=int,
-                        help="diagnostic: the source consumers' fetch.max.wait.ms (Kafka's default 500)")
+                        default=FETCH_MAX_WAIT_MS,
+                        help=f"the source consumers' fetch.max.wait.ms (default {FETCH_MAX_WAIT_MS}; --kafka-fetch-max-wait-ms 500 is Kafka's own default)")
         ap.add_argument("--fail-after-publishes", type=int, default=0,
                         help="TEST ONLY: raise after this many files have been renamed into the tables")
         ap.set_defaults(replay_log="")
