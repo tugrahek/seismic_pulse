@@ -20,6 +20,10 @@ $javaOptions = '-Duser.language=en -Duser.country=US'
 if ($env:SPARK_EXTRA_JAVA_OPTIONS) { $javaOptions = "$javaOptions $($env:SPARK_EXTRA_JAVA_OPTIONS)" }
 $nameArgs = @()
 if ($env:SPARK_RUN_NAME) { $nameArgs = @('--name', $env:SPARK_RUN_NAME) }
+# Phase 7d: UC1 runs with 2 glibc allocator arenas (MALLOC_ARENA_MAX=2; glibc's own limit is 8 per CPU, 160 here, and filled 600-680 MiB of the container).
+# SPARK_MALLOC_ARENA_MAX sets another number for any job; the value "default" restores glibc's limit.
+$arena = if ($env:SPARK_MALLOC_ARENA_MAX) { $env:SPARK_MALLOC_ARENA_MAX } elseif ($job -eq 'uc1_triggers') { '2' } else { '' }
+if ($arena -and $arena -ne 'default') { $nameArgs += @('-e', "MALLOC_ARENA_MAX=$arena") }
 & "$PSScriptRoot\compose.ps1" run --rm -T @nameArgs -e "CODE_COMMIT=$commit" spark /opt/spark/bin/spark-submit `
     --master 'local[2]' --driver-memory $driverMemory `
     --driver-java-options $javaOptions `

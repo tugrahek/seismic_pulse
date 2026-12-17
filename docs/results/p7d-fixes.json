@@ -1,0 +1,1671 @@
+{
+ "phase": "7d",
+ "code_head": "0922dd6edcbaa65eaeea4b837cfdb85f9c9e5479",
+ "code_files_sha256_uncommitted": {
+  "src/jobs/uc1_triggers.py": "48ab707b69a4a6f405731b85cf4c35243a9788906c7076fcf45204e82af8a128",
+  "scripts/spark-submit.ps1": "69e1bd9a56cbd41698fec0aedcdea9b57be2cfe494054396102a42883d133137",
+  "scripts/p7d.ps1": "5779c378ab3a7b4e78b7618eff7c8e031db071035ecd99a64f8684569e88f375",
+  "scripts/p7d_report.py": "9dc739d3372519e7da10f8457f11866fe428ea9246a47d932104a77584502262"
+ },
+ "gate": {
+  "peak_mib": 1800,
+  "slope_mib_per_10_min": 5,
+  "lag_s_median": 3.0,
+  "lag_s_p95": 5.0
+ },
+ "baselines_7c": {
+  "sweep_r136_7c_s1": {
+   "batches": 187,
+   "rows_median": 136,
+   "batch_ms_median": 2708,
+   "batch_ms_p95": 3831,
+   "add_batch_ms_median": 2473,
+   "state_commit_ms_summed_over_tasks_median": 1635,
+   "state_updates_ms_summed_over_tasks_median": 1645,
+   "rocksdb_file_sync_ms_median": 1587,
+   "tasks_per_batch": 12,
+   "peak_mib": 1947.6,
+   "idle_before_data_mib": 256.2,
+   "at_peak": {
+    "total_mib": 1951.8,
+    "jvm_anon_mib": 1608.7,
+    "python_anon_mib": 264.2,
+    "jvm_pss_mib": 1639.4,
+    "python_pss_mib": 313.0,
+    "tmpfs_shmem_mib": 66.0,
+    "active_file_mib": 0.0,
+    "kernel_mib": 19.9,
+    "anon_mib": 1862.1,
+    "tmp_du_mib": 66.0,
+    "python_processes": 4,
+    "python_worker_rss_mib": 322.7,
+    "sum_of_parts_mib": 1958.8,
+    "unattributed_percent": -0.4
+   },
+   "arenas": {},
+   "gc_pause_ms_total": 5205.6,
+   "gc_collections": 728,
+   "heap_after_gc_floor_mib_by_fifth": [
+    18,
+    115,
+    127,
+    127,
+    144
+   ],
+   "heap_committed_max_mib_by_fifth": [
+    648,
+    408,
+    570,
+    604,
+    721
+   ]
+  },
+  "live_30_min_7c_s3": {
+   "batches": 266,
+   "rows_median": 114.0,
+   "batch_ms_median": 6828.0,
+   "batch_ms_p95": 8299,
+   "add_batch_ms_median": 6300.0,
+   "state_commit_ms_summed_over_tasks_median": 3617.5,
+   "state_updates_ms_summed_over_tasks_median": 1655.5,
+   "rocksdb_file_sync_ms_median": 3570.0,
+   "tasks_per_batch": 12.0,
+   "peak_mib": 1801.2,
+   "idle_before_data_mib": 885.0,
+   "at_peak": {
+    "total_mib": 1804.1,
+    "jvm_anon_mib": 1463.5,
+    "python_anon_mib": 266.3,
+    "jvm_pss_mib": 1493.9,
+    "python_pss_mib": 313.3,
+    "tmpfs_shmem_mib": 63.6,
+    "active_file_mib": 0.1,
+    "kernel_mib": 18.2,
+    "anon_mib": 1718.9,
+    "tmp_du_mib": 63.6,
+    "python_processes": 4,
+    "python_worker_rss_mib": 321.6,
+    "sum_of_parts_mib": 1811.6,
+    "unattributed_percent": -0.4
+   },
+   "arenas": {
+    "half": {
+     "arena_like_blocks": 159,
+     "arena_rss_mib": 665.6,
+     "unnamed_mappings_rss_mib": 1280.1,
+     "all_mappings_rss_mib": 1326.6,
+     "rocksdb_library_rss_mib": 9.8
+    },
+    "near-end": {
+     "arena_like_blocks": 159,
+     "arena_rss_mib": 682.8,
+     "unnamed_mappings_rss_mib": 1450.3,
+     "all_mappings_rss_mib": 1496.8,
+     "rocksdb_library_rss_mib": 9.8
+    }
+   },
+   "gc_pause_ms_total": 11704.5,
+   "gc_collections": 1363,
+   "heap_after_gc_floor_mib_by_fifth": [
+    18,
+    99,
+    105,
+    109,
+    90
+   ],
+   "heap_committed_max_mib_by_fifth": [
+    586,
+    586,
+    581,
+    592,
+    548
+   ],
+   "data_minutes": 30,
+   "stations": 5,
+   "messages": 30600,
+   "lag_s": {
+    "n": 97,
+    "median": 7.142,
+    "p95": 10.97,
+    "max": 12.482
+   },
+   "slope_mib_per_10_min_over_last_minutes": {
+    "minutes": 20,
+    "value": 68.9
+   },
+   "floor_of_3_minute_buckets_over_last_minutes": {
+    "bucket_minutes": 3.0,
+    "minima_mib": [
+     1546,
+     1598,
+     1622,
+     1622,
+     1639,
+     1579
+    ],
+    "slope_mib_per_10_min": 27.3
+   }
+  }
+ },
+ "sessions": {
+  "l0-a": {
+   "kind": "live",
+   "config": {
+    "malloc_arena_max": "glibc default",
+    "changelog_checkpointing": false,
+    "shuffle_partitions": 12,
+    "driver_memory": "896m",
+    "stations": "dev",
+    "kafka_fetch_max_wait_ms": "default (500)"
+   },
+   "start_local": "00:51:03",
+   "minutes": 16.6,
+   "done": true,
+   "rules_hash_before_and_after": true,
+   "seismic_listing_identical": true,
+   "no_service_restart": true,
+   "oom_events_zero": true,
+   "live": {
+    "batches": 115,
+    "rows_median": 102,
+    "batch_ms_median": 6125,
+    "batch_ms_p95": 8045,
+    "add_batch_ms_median": 5831,
+    "state_commit_ms_summed_over_tasks_median": 2810,
+    "state_updates_ms_summed_over_tasks_median": 1611,
+    "rocksdb_file_sync_ms_median": 2765,
+    "tasks_per_batch": 12,
+    "peak_mib": 1767.4,
+    "idle_before_data_mib": 906.35,
+    "at_peak": {
+     "total_mib": 1771.9,
+     "jvm_anon_mib": 1303.0,
+     "python_anon_mib": 264.0,
+     "jvm_pss_mib": 1333.9,
+     "python_pss_mib": 312.3,
+     "tmpfs_shmem_mib": 66.0,
+     "active_file_mib": 124.6,
+     "kernel_mib": 22.4,
+     "anon_mib": 1555.8,
+     "tmp_du_mib": 65.0,
+     "python_processes": 4,
+     "python_worker_rss_mib": 323.1,
+     "sum_of_parts_mib": 1779.9,
+     "unattributed_percent": -0.5
+    },
+    "arenas": {
+     "half": {
+      "arena_like_blocks": 159,
+      "arena_rss_mib": 471.7,
+      "unnamed_mappings_rss_mib": 1048.9,
+      "all_mappings_rss_mib": 1095.8,
+      "rocksdb_library_rss_mib": 9.8
+     }
+    },
+    "gc_pause_ms_total": 3483.3,
+    "gc_collections": 552,
+    "heap_after_gc_floor_mib_by_fifth": [
+     18,
+     98,
+     105,
+     117,
+     128
+    ],
+    "heap_committed_max_mib_by_fifth": [
+     348,
+     452,
+     571,
+     571,
+     579
+    ],
+    "data_minutes": 12,
+    "stations": 5,
+    "messages": 12240,
+    "lag_s": {
+     "n": 41,
+     "median": 7.998,
+     "p95": 11.089,
+     "max": 13.353
+    },
+    "slope_mib_per_10_min_over_last_minutes": {
+     "minutes": 10,
+     "value": 345.1
+    },
+    "floor_of_3_minute_buckets_over_last_minutes": {
+     "bucket_minutes": 3.0,
+     "minima_mib": [
+      1460,
+      1499,
+      1656
+     ],
+     "slope_mib_per_10_min": 326.0
+    }
+   }
+  },
+  "a2-a": {
+   "kind": "screen",
+   "config": {
+    "malloc_arena_max": "2",
+    "changelog_checkpointing": false,
+    "shuffle_partitions": 12,
+    "driver_memory": "896m",
+    "stations": "dev",
+    "kafka_fetch_max_wait_ms": "default (500)"
+   },
+   "start_local": "01:08:31",
+   "minutes": 27.4,
+   "done": true,
+   "rules_hash_before_and_after": true,
+   "seismic_listing_identical": true,
+   "no_service_restart": true,
+   "oom_events_zero": true,
+   "sweep_r136": {
+    "batches": 177,
+    "rows_median": 136,
+    "batch_ms_median": 3506,
+    "batch_ms_p95": 5030,
+    "add_batch_ms_median": 3068,
+    "state_commit_ms_summed_over_tasks_median": 3160,
+    "state_updates_ms_summed_over_tasks_median": 1580,
+    "rocksdb_file_sync_ms_median": 3116,
+    "tasks_per_batch": 12,
+    "peak_mib": 1492.0,
+    "idle_before_data_mib": 274.3,
+    "at_peak": {
+     "total_mib": 1506.8,
+     "jvm_anon_mib": 1168.2,
+     "python_anon_mib": 264.4,
+     "jvm_pss_mib": 1198.7,
+     "python_pss_mib": 312.5,
+     "tmpfs_shmem_mib": 65.1,
+     "active_file_mib": 0.1,
+     "kernel_mib": 17.4,
+     "anon_mib": 1421.6,
+     "tmp_du_mib": 65.1,
+     "python_processes": 4,
+     "python_worker_rss_mib": 322.0,
+     "sum_of_parts_mib": 1515.2,
+     "unattributed_percent": -0.6
+    },
+    "arenas": {
+     "half": {
+      "arena_like_blocks": 5,
+      "arena_rss_mib": 179.7,
+      "unnamed_mappings_rss_mib": 1029.9,
+      "all_mappings_rss_mib": 1146.6,
+      "rocksdb_library_rss_mib": 9.8
+     },
+     "near-end": {
+      "arena_like_blocks": 5,
+      "arena_rss_mib": 180.7,
+      "unnamed_mappings_rss_mib": 925.5,
+      "all_mappings_rss_mib": 1042.2,
+      "rocksdb_library_rss_mib": 9.8
+     }
+    },
+    "gc_pause_ms_total": 4503.0,
+    "gc_collections": 729,
+    "heap_after_gc_floor_mib_by_fifth": [
+     18,
+     114,
+     135,
+     128,
+     129
+    ],
+    "heap_committed_max_mib_by_fifth": [
+     425,
+     574,
+     590,
+     679,
+     622
+    ]
+   },
+   "live": {
+    "batches": 133,
+    "rows_median": 90,
+    "batch_ms_median": 5391,
+    "batch_ms_p95": 6493,
+    "add_batch_ms_median": 5226,
+    "state_commit_ms_summed_over_tasks_median": 1946,
+    "state_updates_ms_summed_over_tasks_median": 1583,
+    "rocksdb_file_sync_ms_median": 1903,
+    "tasks_per_batch": 12,
+    "peak_mib": 1524.7,
+    "idle_before_data_mib": 705.9,
+    "at_peak": {
+     "total_mib": 1528.5,
+     "jvm_anon_mib": 1192.9,
+     "python_anon_mib": 263.4,
+     "jvm_pss_mib": 1223.4,
+     "python_pss_mib": 312.6,
+     "tmpfs_shmem_mib": 63.9,
+     "active_file_mib": 0.0,
+     "kernel_mib": 17.1,
+     "anon_mib": 1445.0,
+     "tmp_du_mib": 63.9,
+     "python_processes": 4,
+     "python_worker_rss_mib": 322.1,
+     "sum_of_parts_mib": 1537.4,
+     "unattributed_percent": -0.6
+    },
+    "arenas": {
+     "half": {
+      "arena_like_blocks": 3,
+      "arena_rss_mib": 143.6,
+      "unnamed_mappings_rss_mib": 859.1,
+      "all_mappings_rss_mib": 958.2,
+      "rocksdb_library_rss_mib": 9.8
+     },
+     "near-end": {
+      "arena_like_blocks": 3,
+      "arena_rss_mib": 143.1,
+      "unnamed_mappings_rss_mib": 860.8,
+      "all_mappings_rss_mib": 959.9,
+      "rocksdb_library_rss_mib": 9.8
+     }
+    },
+    "gc_pause_ms_total": 4599.9,
+    "gc_collections": 647,
+    "heap_after_gc_floor_mib_by_fifth": [
+     18,
+     94,
+     105,
+     112,
+     111
+    ],
+    "heap_committed_max_mib_by_fifth": [
+     298,
+     563,
+     497,
+     577,
+     657
+    ],
+    "data_minutes": 12,
+    "stations": 5,
+    "messages": 12240,
+    "lag_s": {
+     "n": 41,
+     "median": 6.501,
+     "p95": 9.979,
+     "max": 10.508
+    },
+    "slope_mib_per_10_min_over_last_minutes": {
+     "minutes": 10,
+     "value": 28.2
+    },
+    "floor_of_3_minute_buckets_over_last_minutes": {
+     "bucket_minutes": 3.0,
+     "minima_mib": [
+      1213,
+      1248,
+      1253
+     ],
+     "slope_mib_per_10_min": 66.7
+    }
+   }
+  },
+  "a4-a": {
+   "kind": "screen",
+   "config": {
+    "malloc_arena_max": "4",
+    "changelog_checkpointing": false,
+    "shuffle_partitions": 12,
+    "driver_memory": "896m",
+    "stations": "dev",
+    "kafka_fetch_max_wait_ms": "default (500)"
+   },
+   "start_local": "01:36:03",
+   "minutes": 26.5,
+   "done": true,
+   "rules_hash_before_and_after": true,
+   "seismic_listing_identical": true,
+   "no_service_restart": true,
+   "oom_events_zero": true,
+   "sweep_r136": {
+    "batches": 161,
+    "rows_median": 136,
+    "batch_ms_median": 3443,
+    "batch_ms_p95": 5114,
+    "add_batch_ms_median": 3106,
+    "state_commit_ms_summed_over_tasks_median": 3171,
+    "state_updates_ms_summed_over_tasks_median": 1600,
+    "rocksdb_file_sync_ms_median": 3126,
+    "tasks_per_batch": 12,
+    "peak_mib": 1528.8,
+    "idle_before_data_mib": 363.6,
+    "at_peak": {
+     "total_mib": 1533.5,
+     "jvm_anon_mib": 1194.2,
+     "python_anon_mib": 263.7,
+     "jvm_pss_mib": 1224.7,
+     "python_pss_mib": 311.9,
+     "tmpfs_shmem_mib": 66.1,
+     "active_file_mib": 0.0,
+     "kernel_mib": 18.3,
+     "anon_mib": 1446.6,
+     "tmp_du_mib": 66.1,
+     "python_processes": 4,
+     "python_worker_rss_mib": 322.8,
+     "sum_of_parts_mib": 1542.3,
+     "unattributed_percent": -0.6
+    },
+    "arenas": {
+     "half": {
+      "arena_like_blocks": 6,
+      "arena_rss_mib": 212.7,
+      "unnamed_mappings_rss_mib": 1001.0,
+      "all_mappings_rss_mib": 1104.0,
+      "rocksdb_library_rss_mib": 9.8
+     },
+     "near-end": {
+      "arena_like_blocks": 6,
+      "arena_rss_mib": 218.1,
+      "unnamed_mappings_rss_mib": 985.5,
+      "all_mappings_rss_mib": 1088.5,
+      "rocksdb_library_rss_mib": 9.8
+     }
+    },
+    "gc_pause_ms_total": 4496.2,
+    "gc_collections": 680,
+    "heap_after_gc_floor_mib_by_fifth": [
+     18,
+     113,
+     123,
+     126,
+     130
+    ],
+    "heap_committed_max_mib_by_fifth": [
+     509,
+     509,
+     645,
+     619,
+     619
+    ]
+   },
+   "live": {
+    "batches": 129,
+    "rows_median": 102,
+    "batch_ms_median": 5666,
+    "batch_ms_p95": 6706,
+    "add_batch_ms_median": 5379,
+    "state_commit_ms_summed_over_tasks_median": 2339,
+    "state_updates_ms_summed_over_tasks_median": 1588,
+    "rocksdb_file_sync_ms_median": 2296,
+    "tasks_per_batch": 12,
+    "peak_mib": 1572.9,
+    "idle_before_data_mib": 779.9,
+    "at_peak": {
+     "total_mib": 1577.4,
+     "jvm_anon_mib": 1238.1,
+     "python_anon_mib": 263.7,
+     "jvm_pss_mib": 1268.4,
+     "python_pss_mib": 310.3,
+     "tmpfs_shmem_mib": 65.7,
+     "active_file_mib": 0.0,
+     "kernel_mib": 17.6,
+     "anon_mib": 1490.8,
+     "tmp_du_mib": 65.7,
+     "python_processes": 4,
+     "python_worker_rss_mib": 322.7,
+     "sum_of_parts_mib": 1585.2,
+     "unattributed_percent": -0.5
+    },
+    "arenas": {
+     "half": {
+      "arena_like_blocks": 4,
+      "arena_rss_mib": 146.5,
+      "unnamed_mappings_rss_mib": 800.5,
+      "all_mappings_rss_mib": 913.6,
+      "rocksdb_library_rss_mib": 9.8
+     },
+     "near-end": {
+      "arena_like_blocks": 4,
+      "arena_rss_mib": 140.2,
+      "unnamed_mappings_rss_mib": 874.5,
+      "all_mappings_rss_mib": 989.8,
+      "rocksdb_library_rss_mib": 9.8
+     }
+    },
+    "gc_pause_ms_total": 4320.7,
+    "gc_collections": 603,
+    "heap_after_gc_floor_mib_by_fifth": [
+     18,
+     90,
+     100,
+     109,
+     109
+    ],
+    "heap_committed_max_mib_by_fifth": [
+     417,
+     417,
+     334,
+     626,
+     719
+    ],
+    "data_minutes": 12,
+    "stations": 5,
+    "messages": 12240,
+    "lag_s": {
+     "n": 41,
+     "median": 5.65,
+     "p95": 9.245,
+     "max": 9.78
+    },
+    "slope_mib_per_10_min_over_last_minutes": {
+     "minutes": 10,
+     "value": 309.5
+    },
+    "floor_of_3_minute_buckets_over_last_minutes": {
+     "bucket_minutes": 3.0,
+     "minima_mib": [
+      1172,
+      1209,
+      1287
+     ],
+     "slope_mib_per_10_min": 192.8
+    }
+   }
+  },
+  "cl-a": {
+   "kind": "screen",
+   "config": {
+    "malloc_arena_max": "2",
+    "changelog_checkpointing": true,
+    "shuffle_partitions": 12,
+    "driver_memory": "896m",
+    "stations": "dev",
+    "kafka_fetch_max_wait_ms": "default (500)"
+   },
+   "start_local": "02:02:44",
+   "minutes": 28.9,
+   "done": true,
+   "rules_hash_before_and_after": true,
+   "seismic_listing_identical": true,
+   "no_service_restart": true,
+   "oom_events_zero": true,
+   "sweep_r136": {
+    "batches": 250,
+    "rows_median": 136.0,
+    "batch_ms_median": 2879.5,
+    "batch_ms_p95": 3992,
+    "add_batch_ms_median": 2559.0,
+    "state_commit_ms_summed_over_tasks_median": 2150.5,
+    "state_updates_ms_summed_over_tasks_median": 1587.0,
+    "rocksdb_file_sync_ms_median": 2147.0,
+    "tasks_per_batch": 12.0,
+    "peak_mib": 1658.9,
+    "idle_before_data_mib": 313.5,
+    "at_peak": {
+     "total_mib": 1662.9,
+     "jvm_anon_mib": 1316.9,
+     "python_anon_mib": 264.3,
+     "jvm_pss_mib": 1347.6,
+     "python_pss_mib": 312.4,
+     "tmpfs_shmem_mib": 71.0,
+     "active_file_mib": 0.0,
+     "kernel_mib": 19.3,
+     "anon_mib": 1570.3,
+     "tmp_du_mib": 71.0,
+     "python_processes": 4,
+     "python_worker_rss_mib": 322.7,
+     "sum_of_parts_mib": 1671.5,
+     "unattributed_percent": -0.5
+    },
+    "arenas": {
+     "half": {
+      "arena_like_blocks": 4,
+      "arena_rss_mib": 188.8,
+      "unnamed_mappings_rss_mib": 996.5,
+      "all_mappings_rss_mib": 1105.5,
+      "rocksdb_library_rss_mib": 9.8
+     },
+     "near-end": {
+      "arena_like_blocks": 4,
+      "arena_rss_mib": 190.2,
+      "unnamed_mappings_rss_mib": 1163.6,
+      "all_mappings_rss_mib": 1272.5,
+      "rocksdb_library_rss_mib": 9.8
+     }
+    },
+    "gc_pause_ms_total": 5497.9,
+    "gc_collections": 924,
+    "heap_after_gc_floor_mib_by_fifth": [
+     18,
+     120,
+     138,
+     156,
+     146
+    ],
+    "heap_committed_max_mib_by_fifth": [
+     465,
+     602,
+     669,
+     741,
+     741
+    ]
+   },
+   "live": {
+    "batches": 138,
+    "rows_median": 90.0,
+    "batch_ms_median": 5217.5,
+    "batch_ms_p95": 6238,
+    "add_batch_ms_median": 4966.0,
+    "state_commit_ms_summed_over_tasks_median": 1361.5,
+    "state_updates_ms_summed_over_tasks_median": 1585.0,
+    "rocksdb_file_sync_ms_median": 1359.0,
+    "tasks_per_batch": 12.0,
+    "peak_mib": 1460.2,
+    "idle_before_data_mib": 683.2,
+    "at_peak": {
+     "total_mib": 1464.6,
+     "jvm_anon_mib": 1129.3,
+     "python_anon_mib": 262.9,
+     "jvm_pss_mib": 1159.6,
+     "python_pss_mib": 307.9,
+     "tmpfs_shmem_mib": 63.8,
+     "active_file_mib": 0.0,
+     "kernel_mib": 17.0,
+     "anon_mib": 1381.0,
+     "tmp_du_mib": 63.8,
+     "python_processes": 4,
+     "python_worker_rss_mib": 322.3,
+     "sum_of_parts_mib": 1473.1,
+     "unattributed_percent": -0.6
+    },
+    "arenas": {
+     "half": {
+      "arena_like_blocks": 4,
+      "arena_rss_mib": 231.5,
+      "unnamed_mappings_rss_mib": 855.7,
+      "all_mappings_rss_mib": 1009.5,
+      "rocksdb_library_rss_mib": 9.8
+     },
+     "near-end": {
+      "arena_like_blocks": 4,
+      "arena_rss_mib": 231.5,
+      "unnamed_mappings_rss_mib": 822.6,
+      "all_mappings_rss_mib": 976.4,
+      "rocksdb_library_rss_mib": 9.8
+     }
+    },
+    "gc_pause_ms_total": 4788.2,
+    "gc_collections": 663,
+    "heap_after_gc_floor_mib_by_fifth": [
+     18,
+     94,
+     107,
+     111,
+     112
+    ],
+    "heap_committed_max_mib_by_fifth": [
+     232,
+     416,
+     543,
+     607,
+     407
+    ],
+    "data_minutes": 12,
+    "stations": 5,
+    "messages": 12240,
+    "lag_s": {
+     "n": 41,
+     "median": 6.645,
+     "p95": 9.014,
+     "max": 9.777
+    },
+    "slope_mib_per_10_min_over_last_minutes": {
+     "minutes": 10,
+     "value": 69.1
+    },
+    "floor_of_3_minute_buckets_over_last_minutes": {
+     "bucket_minutes": 3.0,
+     "minima_mib": [
+      1213,
+      1237,
+      1272
+     ],
+     "slope_mib_per_10_min": 97.3
+    }
+   }
+  },
+  "p4-a": {
+   "kind": "screen",
+   "config": {
+    "malloc_arena_max": "2",
+    "changelog_checkpointing": true,
+    "shuffle_partitions": 4,
+    "driver_memory": "896m",
+    "stations": "dev",
+    "kafka_fetch_max_wait_ms": "default (500)"
+   },
+   "start_local": "02:31:50",
+   "minutes": 21.6,
+   "done": true,
+   "rules_hash_before_and_after": true,
+   "seismic_listing_identical": true,
+   "no_service_restart": true,
+   "oom_events_zero": true,
+   "sweep_r136": {
+    "batches": 174,
+    "rows_median": 136.0,
+    "batch_ms_median": 1571.5,
+    "batch_ms_p95": 2616,
+    "add_batch_ms_median": 1221.5,
+    "state_commit_ms_summed_over_tasks_median": 469.5,
+    "state_updates_ms_summed_over_tasks_median": 588.0,
+    "rocksdb_file_sync_ms_median": 465.0,
+    "tasks_per_batch": 4.0,
+    "peak_mib": 1457.2,
+    "idle_before_data_mib": 324.8,
+    "at_peak": {
+     "total_mib": 1450.5,
+     "jvm_anon_mib": 1143.8,
+     "python_anon_mib": 263.9,
+     "jvm_pss_mib": 1174.3,
+     "python_pss_mib": 313.2,
+     "tmpfs_shmem_mib": 33.4,
+     "active_file_mib": 0.0,
+     "kernel_mib": 17.4,
+     "anon_mib": 1396.7,
+     "tmp_du_mib": 33.4,
+     "python_processes": 4,
+     "python_worker_rss_mib": 322.5,
+     "sum_of_parts_mib": 1458.5,
+     "unattributed_percent": -0.6
+    },
+    "arenas": {
+     "half": {
+      "arena_like_blocks": 4,
+      "arena_rss_mib": 173.5,
+      "unnamed_mappings_rss_mib": 920.6,
+      "all_mappings_rss_mib": 1023.6,
+      "rocksdb_library_rss_mib": 9.8
+     },
+     "near-end": {
+      "arena_like_blocks": 4,
+      "arena_rss_mib": 176.5,
+      "unnamed_mappings_rss_mib": 1058.3,
+      "all_mappings_rss_mib": 1161.8,
+      "rocksdb_library_rss_mib": 9.8
+     }
+    },
+    "gc_pause_ms_total": 2972.8,
+    "gc_collections": 521,
+    "heap_after_gc_floor_mib_by_fifth": [
+     18,
+     115,
+     124,
+     127,
+     134
+    ],
+    "heap_committed_max_mib_by_fifth": [
+     498,
+     498,
+     498,
+     447,
+     592
+    ]
+   },
+   "live": {
+    "batches": 175,
+    "rows_median": 68,
+    "batch_ms_median": 4098,
+    "batch_ms_p95": 5012,
+    "add_batch_ms_median": 3862,
+    "state_commit_ms_summed_over_tasks_median": 464,
+    "state_updates_ms_summed_over_tasks_median": 596,
+    "rocksdb_file_sync_ms_median": 459,
+    "tasks_per_batch": 4,
+    "peak_mib": 1339.4,
+    "idle_before_data_mib": 632.1,
+    "at_peak": {
+     "total_mib": 1345.4,
+     "jvm_anon_mib": 1018.3,
+     "python_anon_mib": 262.8,
+     "jvm_pss_mib": 1040.5,
+     "python_pss_mib": 309.0,
+     "tmpfs_shmem_mib": 34.5,
+     "active_file_mib": 0.0,
+     "kernel_mib": 18.1,
+     "anon_mib": 1290.2,
+     "tmp_du_mib": 34.5,
+     "python_processes": 4,
+     "python_worker_rss_mib": 322.5,
+     "sum_of_parts_mib": 1333.8,
+     "unattributed_percent": 0.9
+    },
+    "arenas": {
+     "half": {
+      "arena_like_blocks": 3,
+      "arena_rss_mib": 171.8,
+      "unnamed_mappings_rss_mib": 916.0,
+      "all_mappings_rss_mib": 1052.1,
+      "rocksdb_library_rss_mib": 9.8
+     },
+     "near-end": {
+      "arena_like_blocks": 3,
+      "arena_rss_mib": 171.8,
+      "unnamed_mappings_rss_mib": 921.4,
+      "all_mappings_rss_mib": 1057.8,
+      "rocksdb_library_rss_mib": 9.8
+     }
+    },
+    "gc_pause_ms_total": 2765.4,
+    "gc_collections": 419,
+    "heap_after_gc_floor_mib_by_fifth": [
+     18,
+     90,
+     109,
+     119,
+     127
+    ],
+    "heap_committed_max_mib_by_fifth": [
+     270,
+     487,
+     487,
+     487,
+     487
+    ],
+    "data_minutes": 12,
+    "stations": 5,
+    "messages": 12240,
+    "lag_s": {
+     "n": 41,
+     "median": 4.857,
+     "p95": 6.869,
+     "max": 7.856
+    },
+    "slope_mib_per_10_min_over_last_minutes": {
+     "minutes": 10,
+     "value": 101.3
+    },
+    "floor_of_3_minute_buckets_over_last_minutes": {
+     "bucket_minutes": 3.0,
+     "minima_mib": [
+      1094,
+      1319,
+      1324
+     ],
+     "slope_mib_per_10_min": 384.0
+    }
+   }
+  },
+  "dg-a": {
+   "kind": "live",
+   "config": {
+    "malloc_arena_max": "2",
+    "changelog_checkpointing": true,
+    "shuffle_partitions": 4,
+    "driver_memory": "896m",
+    "stations": "dev",
+    "kafka_fetch_max_wait_ms": 10
+   },
+   "start_local": "02:53:39",
+   "minutes": 16.4,
+   "done": true,
+   "rules_hash_before_and_after": true,
+   "seismic_listing_identical": true,
+   "no_service_restart": true,
+   "oom_events_zero": true,
+   "live": {
+    "batches": 418,
+    "rows_median": 34.0,
+    "batch_ms_median": 1689.0,
+    "batch_ms_p95": 2564,
+    "add_batch_ms_median": 1273.0,
+    "state_commit_ms_summed_over_tasks_median": 850.0,
+    "state_updates_ms_summed_over_tasks_median": 592.0,
+    "rocksdb_file_sync_ms_median": 849.0,
+    "tasks_per_batch": 4.0,
+    "peak_mib": 1556.5,
+    "idle_before_data_mib": 707.75,
+    "at_peak": {
+     "total_mib": 1560.3,
+     "jvm_anon_mib": 1248.1,
+     "python_anon_mib": 268.8,
+     "jvm_pss_mib": 1279.0,
+     "python_pss_mib": 317.7,
+     "tmpfs_shmem_mib": 34.4,
+     "active_file_mib": 0.0,
+     "kernel_mib": 17.7,
+     "anon_mib": 1505.6,
+     "tmp_du_mib": 33.4,
+     "python_processes": 4,
+     "python_worker_rss_mib": 323.6,
+     "sum_of_parts_mib": 1569.0,
+     "unattributed_percent": -0.6
+    },
+    "arenas": {
+     "half": {
+      "arena_like_blocks": 4,
+      "arena_rss_mib": 208.1,
+      "unnamed_mappings_rss_mib": 1082.1,
+      "all_mappings_rss_mib": 1186.6,
+      "rocksdb_library_rss_mib": 9.8
+     },
+     "near-end": {
+      "arena_like_blocks": 4,
+      "arena_rss_mib": 208.2,
+      "unnamed_mappings_rss_mib": 1176.2,
+      "all_mappings_rss_mib": 1280.8,
+      "rocksdb_library_rss_mib": 9.8
+     }
+    },
+    "gc_pause_ms_total": 6929.6,
+    "gc_collections": 1075,
+    "heap_after_gc_floor_mib_by_fifth": [
+     18,
+     100,
+     116,
+     118,
+     120
+    ],
+    "heap_committed_max_mib_by_fifth": [
+     332,
+     544,
+     617,
+     617,
+     675
+    ],
+    "data_minutes": 12,
+    "stations": 5,
+    "messages": 12240,
+    "lag_s": {
+     "n": 41,
+     "median": 1.966,
+     "p95": 3.139,
+     "max": 3.69
+    },
+    "slope_mib_per_10_min_over_last_minutes": {
+     "minutes": 10,
+     "value": 141.6
+    },
+    "floor_of_3_minute_buckets_over_last_minutes": {
+     "bucket_minutes": 3.0,
+     "minima_mib": [
+      1244,
+      1291,
+      1289
+     ],
+     "slope_mib_per_10_min": 75.0
+    }
+   }
+  },
+  "g5a-a": {
+   "kind": "gate",
+   "config": {
+    "malloc_arena_max": "2",
+    "changelog_checkpointing": true,
+    "shuffle_partitions": 4,
+    "driver_memory": "896m",
+    "stations": "dev",
+    "kafka_fetch_max_wait_ms": "default (500)"
+   },
+   "start_local": "03:10:40",
+   "minutes": 37.3,
+   "done": true,
+   "rules_hash_before_and_after": true,
+   "seismic_listing_identical": true,
+   "no_service_restart": true,
+   "oom_events_zero": true,
+   "live": {
+    "batches": 415,
+    "rows_median": 68,
+    "batch_ms_median": 4340,
+    "batch_ms_p95": 5154,
+    "add_batch_ms_median": 4008,
+    "state_commit_ms_summed_over_tasks_median": 853,
+    "state_updates_ms_summed_over_tasks_median": 592,
+    "rocksdb_file_sync_ms_median": 852,
+    "tasks_per_batch": 4,
+    "peak_mib": 1544.2,
+    "idle_before_data_mib": 696.6,
+    "at_peak": {
+     "total_mib": 1549.0,
+     "jvm_anon_mib": 1241.5,
+     "python_anon_mib": 266.2,
+     "jvm_pss_mib": 1271.7,
+     "python_pss_mib": 311.5,
+     "tmpfs_shmem_mib": 31.9,
+     "active_file_mib": 0.0,
+     "kernel_mib": 17.2,
+     "anon_mib": 1496.8,
+     "tmp_du_mib": 31.9,
+     "python_processes": 4,
+     "python_worker_rss_mib": 322.8,
+     "sum_of_parts_mib": 1556.8,
+     "unattributed_percent": -0.5
+    },
+    "arenas": {
+     "half": {
+      "arena_like_blocks": 2,
+      "arena_rss_mib": 124.7,
+      "unnamed_mappings_rss_mib": 979.6,
+      "all_mappings_rss_mib": 1133.9,
+      "rocksdb_library_rss_mib": 9.8
+     },
+     "near-end": {
+      "arena_like_blocks": 2,
+      "arena_rss_mib": 124.7,
+      "unnamed_mappings_rss_mib": 1066.0,
+      "all_mappings_rss_mib": 1220.4,
+      "rocksdb_library_rss_mib": 9.8
+     }
+    },
+    "gc_pause_ms_total": 8171.9,
+    "gc_collections": 1105,
+    "heap_after_gc_floor_mib_by_fifth": [
+     18,
+     98,
+     110,
+     111,
+     88
+    ],
+    "heap_committed_max_mib_by_fifth": [
+     540,
+     540,
+     597,
+     694,
+     644
+    ],
+    "data_minutes": 30,
+    "stations": 5,
+    "messages": 30600,
+    "lag_s": {
+     "n": 97,
+     "median": 5.856,
+     "p95": 8.055,
+     "max": 8.778
+    },
+    "slope_mib_per_10_min_over_last_minutes": {
+     "minutes": 20,
+     "value": -34.7
+    },
+    "floor_of_3_minute_buckets_over_last_minutes": {
+     "bucket_minutes": 3.0,
+     "minima_mib": [
+      1219,
+      1397,
+      1401,
+      1255,
+      1148,
+      1148
+     ],
+     "slope_mib_per_10_min": -118.6
+    }
+   },
+   "gate": {
+    "peak_at_most_1800_mib": true,
+    "flat_at_most_5_mib_per_10_min": true,
+    "lag_median_at_most_3_s": false,
+    "lag_p95_at_most_5_s": false,
+    "pass": false
+   }
+  },
+  "g40a-a": {
+   "kind": "gate",
+   "config": {
+    "malloc_arena_max": "2",
+    "changelog_checkpointing": true,
+    "shuffle_partitions": 4,
+    "driver_memory": "896m",
+    "stations": "all",
+    "kafka_fetch_max_wait_ms": "default (500)"
+   },
+   "start_local": "03:48:09",
+   "minutes": 37.5,
+   "done": true,
+   "rules_hash_before_and_after": true,
+   "seismic_listing_identical": true,
+   "no_service_restart": true,
+   "oom_events_zero": true,
+   "live": {
+    "batches": 395,
+    "rows_median": 198,
+    "batch_ms_median": 4440,
+    "batch_ms_p95": 5403,
+    "add_batch_ms_median": 4089,
+    "state_commit_ms_summed_over_tasks_median": 853,
+    "state_updates_ms_summed_over_tasks_median": 613,
+    "rocksdb_file_sync_ms_median": 850,
+    "tasks_per_batch": 4,
+    "peak_mib": 1557.5,
+    "idle_before_data_mib": 638.4,
+    "at_peak": {
+     "total_mib": 1562.0,
+     "jvm_anon_mib": 1253.9,
+     "python_anon_mib": 267.7,
+     "jvm_pss_mib": 1284.5,
+     "python_pss_mib": 314.1,
+     "tmpfs_shmem_mib": 31.9,
+     "active_file_mib": 0.0,
+     "kernel_mib": 16.9,
+     "anon_mib": 1506.8,
+     "tmp_du_mib": 31.9,
+     "python_processes": 4,
+     "python_worker_rss_mib": 323.9,
+     "sum_of_parts_mib": 1570.5,
+     "unattributed_percent": -0.5
+    },
+    "arenas": {
+     "half": {
+      "arena_like_blocks": 4,
+      "arena_rss_mib": 161.9,
+      "unnamed_mappings_rss_mib": 1166.2,
+      "all_mappings_rss_mib": 1274.4,
+      "rocksdb_library_rss_mib": 9.8
+     },
+     "near-end": {
+      "arena_like_blocks": 4,
+      "arena_rss_mib": 170.3,
+      "unnamed_mappings_rss_mib": 948.8,
+      "all_mappings_rss_mib": 1057.1,
+      "rocksdb_library_rss_mib": 9.8
+     }
+    },
+    "gc_pause_ms_total": 6964.4,
+    "gc_collections": 1032,
+    "heap_after_gc_floor_mib_by_fifth": [
+     19,
+     113,
+     125,
+     143,
+     89
+    ],
+    "heap_committed_max_mib_by_fifth": [
+     521,
+     521,
+     700,
+     700,
+     700
+    ],
+    "data_minutes": 30,
+    "stations": 40,
+    "messages": 89100,
+    "lag_s": {
+     "n": 621,
+     "median": 5.855,
+     "p95": 7.939,
+     "max": 16.194
+    },
+    "slope_mib_per_10_min_over_last_minutes": {
+     "minutes": 20,
+     "value": -148.3
+    },
+    "floor_of_3_minute_buckets_over_last_minutes": {
+     "bucket_minutes": 3.0,
+     "minima_mib": [
+      1286,
+      1540,
+      1543,
+      1548,
+      1169,
+      1176
+     ],
+     "slope_mib_per_10_min": -158.0
+    }
+   },
+   "gate": {
+    "peak_at_most_1800_mib": true,
+    "flat_at_most_5_mib_per_10_min": true,
+    "lag_median_at_most_3_s": false,
+    "lag_p95_at_most_5_s": false,
+    "pass": false
+   }
+  },
+  "g5b-a": {
+   "kind": "gate",
+   "config": {
+    "malloc_arena_max": "2",
+    "changelog_checkpointing": true,
+    "shuffle_partitions": 4,
+    "driver_memory": "896m",
+    "stations": "dev",
+    "kafka_fetch_max_wait_ms": 10
+   },
+   "start_local": "04:25:58",
+   "minutes": 37.2,
+   "done": true,
+   "rules_hash_before_and_after": true,
+   "seismic_listing_identical": true,
+   "no_service_restart": true,
+   "oom_events_zero": true,
+   "live": {
+    "batches": 1208,
+    "rows_median": 22.0,
+    "batch_ms_median": 1431.0,
+    "batch_ms_p95": 2282,
+    "add_batch_ms_median": 1176,
+    "state_commit_ms_summed_over_tasks_median": 457,
+    "state_updates_ms_summed_over_tasks_median": 583,
+    "rocksdb_file_sync_ms_median": 453,
+    "tasks_per_batch": 4,
+    "peak_mib": 1668.1,
+    "idle_before_data_mib": 645.9,
+    "at_peak": {
+     "total_mib": 1673.2,
+     "jvm_anon_mib": 1353.7,
+     "python_anon_mib": 277.5,
+     "jvm_pss_mib": 1384.0,
+     "python_pss_mib": 323.1,
+     "tmpfs_shmem_mib": 32.9,
+     "active_file_mib": 0.0,
+     "kernel_mib": 17.8,
+     "anon_mib": 1619.9,
+     "tmp_du_mib": 32.9,
+     "python_processes": 4,
+     "python_worker_rss_mib": 323.5,
+     "sum_of_parts_mib": 1681.9,
+     "unattributed_percent": -0.5
+    },
+    "arenas": {
+     "half": {
+      "arena_like_blocks": 2,
+      "arena_rss_mib": 117.3,
+      "unnamed_mappings_rss_mib": 975.6,
+      "all_mappings_rss_mib": 1112.3,
+      "rocksdb_library_rss_mib": 9.8
+     },
+     "near-end": {
+      "arena_like_blocks": 2,
+      "arena_rss_mib": 122.6,
+      "unnamed_mappings_rss_mib": 923.9,
+      "all_mappings_rss_mib": 1060.6,
+      "rocksdb_library_rss_mib": 9.8
+     }
+    },
+    "gc_pause_ms_total": 18495.0,
+    "gc_collections": 2978,
+    "heap_after_gc_floor_mib_by_fifth": [
+     18,
+     110,
+     111,
+     139,
+     92
+    ],
+    "heap_committed_max_mib_by_fifth": [
+     454,
+     712,
+     572,
+     761,
+     761
+    ],
+    "data_minutes": 30,
+    "stations": 5,
+    "messages": 30600,
+    "lag_s": {
+     "n": 97,
+     "median": 1.552,
+     "p95": 2.97,
+     "max": 4.049
+    },
+    "slope_mib_per_10_min_over_last_minutes": {
+     "minutes": 20,
+     "value": 45.7
+    },
+    "floor_of_3_minute_buckets_over_last_minutes": {
+     "bucket_minutes": 3.0,
+     "minima_mib": [
+      1281,
+      1283,
+      1388,
+      1566,
+      1225,
+      1312
+     ],
+     "slope_mib_per_10_min": 14.9
+    }
+   },
+   "gate": {
+    "peak_at_most_1800_mib": true,
+    "flat_at_most_5_mib_per_10_min": false,
+    "lag_median_at_most_3_s": true,
+    "lag_p95_at_most_5_s": true,
+    "pass": false
+   }
+  },
+  "g40b-a": {
+   "kind": "gate",
+   "config": {
+    "malloc_arena_max": "2",
+    "changelog_checkpointing": true,
+    "shuffle_partitions": 4,
+    "driver_memory": "896m",
+    "stations": "all",
+    "kafka_fetch_max_wait_ms": 10
+   },
+   "start_local": "05:03:25",
+   "minutes": 37.4,
+   "done": true,
+   "rules_hash_before_and_after": true,
+   "seismic_listing_identical": true,
+   "no_service_restart": true,
+   "oom_events_zero": true,
+   "live": {
+    "batches": 1120,
+    "rows_median": 93.0,
+    "batch_ms_median": 1537.0,
+    "batch_ms_p95": 2499,
+    "add_batch_ms_median": 1228.5,
+    "state_commit_ms_summed_over_tasks_median": 459.0,
+    "state_updates_ms_summed_over_tasks_median": 597.0,
+    "rocksdb_file_sync_ms_median": 455.0,
+    "tasks_per_batch": 4.0,
+    "peak_mib": 1653.8,
+    "idle_before_data_mib": 689.3499999999999,
+    "at_peak": {
+     "total_mib": 1658.1,
+     "jvm_anon_mib": 1344.2,
+     "python_anon_mib": 270.4,
+     "jvm_pss_mib": 1374.7,
+     "python_pss_mib": 315.7,
+     "tmpfs_shmem_mib": 33.8,
+     "active_file_mib": 0.0,
+     "kernel_mib": 17.7,
+     "anon_mib": 1603.4,
+     "tmp_du_mib": 33.8,
+     "python_processes": 4,
+     "python_worker_rss_mib": 320.4,
+     "sum_of_parts_mib": 1666.1,
+     "unattributed_percent": -0.5
+    },
+    "arenas": {
+     "half": {
+      "arena_like_blocks": 1,
+      "arena_rss_mib": 59.1,
+      "unnamed_mappings_rss_mib": 1060.0,
+      "all_mappings_rss_mib": 1210.6,
+      "rocksdb_library_rss_mib": 9.8
+     },
+     "near-end": {
+      "arena_like_blocks": 1,
+      "arena_rss_mib": 59.1,
+      "unnamed_mappings_rss_mib": 1060.0,
+      "all_mappings_rss_mib": 1213.3,
+      "rocksdb_library_rss_mib": 9.8
+     }
+    },
+    "gc_pause_ms_total": 17085.1,
+    "gc_collections": 2730,
+    "heap_after_gc_floor_mib_by_fifth": [
+     18,
+     106,
+     112,
+     113,
+     91
+    ],
+    "heap_committed_max_mib_by_fifth": [
+     366,
+     771,
+     771,
+     681,
+     681
+    ],
+    "data_minutes": 30,
+    "stations": 40,
+    "messages": 89100,
+    "lag_s": {
+     "n": 621,
+     "median": 1.528,
+     "p95": 2.887,
+     "max": 24.876
+    },
+    "slope_mib_per_10_min_over_last_minutes": {
+     "minutes": 20,
+     "value": -57.9
+    },
+    "floor_of_3_minute_buckets_over_last_minutes": {
+     "bucket_minutes": 3.0,
+     "minima_mib": [
+      1646,
+      1288,
+      1276,
+      1412,
+      1204,
+      1206
+     ],
+     "slope_mib_per_10_min": -220.2
+    }
+   },
+   "gate": {
+    "peak_at_most_1800_mib": true,
+    "flat_at_most_5_mib_per_10_min": true,
+    "lag_median_at_most_3_s": true,
+    "lag_p95_at_most_5_s": true,
+    "pass": true
+   }
+  },
+  "ok1-a": {
+   "kind": "correct",
+   "config": {
+    "malloc_arena_max": "2 (default of uc1_triggers in spark-submit.ps1)",
+    "changelog_checkpointing": true,
+    "shuffle_partitions": 4,
+    "driver_memory": "896m",
+    "stations": "dev",
+    "kafka_fetch_max_wait_ms": "default (500)",
+    "note": "effective: the adopted defaults; the switches passed were none"
+   },
+   "start_local": "05:41:05",
+   "minutes": 2.4,
+   "done": true,
+   "rules_hash_before_and_after": true,
+   "seismic_listing_identical": true,
+   "no_service_restart": true,
+   "oom_events_zero": true,
+   "rows_equal_to_279b7ec": {
+    "ignored_columns": [
+     "run_id",
+     "emitted_wall_ms",
+     "emitted_wall_ts",
+     "third_chunk_arrival_wall_ms",
+     "ready_wall_ms"
+    ],
+    "parts": {
+     "triggers_avro": {
+      "base": {
+       "rows": 460,
+       "sha256": "0cbbb34e3bc9aac47aea17189bb8db435f9e1dd533aefdfc38a61bb82d87b58b"
+      },
+      "flag_off": {
+       "rows": 460,
+       "sha256": "0cbbb34e3bc9aac47aea17189bb8db435f9e1dd533aefdfc38a61bb82d87b58b"
+      },
+      "equal": true
+     },
+     "station_health_avro": {
+      "base": {
+       "rows": 295,
+       "sha256": "47d8c4a8616250c75c7d2b18718910c55e84f90a98b74be9092bdc761b8dd52d"
+      },
+      "flag_off": {
+       "rows": 295,
+       "sha256": "47d8c4a8616250c75c7d2b18718910c55e84f90a98b74be9092bdc761b8dd52d"
+      },
+      "equal": true
+     },
+     "late_chunks": {
+      "base": {
+       "rows": 0,
+       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "flag_off": {
+       "rows": 0,
+       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "equal": true
+     },
+     "topic_trigger": {
+      "base": {
+       "rows": 460,
+       "sha256": "237ba74ddbef4a86ed4c0560fc2532743372bc7fe81a08824ff5a243be1a11c7"
+      },
+      "flag_off": {
+       "rows": 460,
+       "sha256": "237ba74ddbef4a86ed4c0560fc2532743372bc7fe81a08824ff5a243be1a11c7"
+      },
+      "equal": true
+     },
+     "topic_trigger_features": {
+      "base": {
+       "rows": 230,
+       "sha256": "dc0b442e1800914dcc6f37a3267e8d1db61120b0d9e427fd92a503f605bf4cbe"
+      },
+      "flag_off": {
+       "rows": 230,
+       "sha256": "dc0b442e1800914dcc6f37a3267e8d1db61120b0d9e427fd92a503f605bf4cbe"
+      },
+      "equal": true
+     },
+     "topic_progress": {
+      "base": {
+       "rows": 24,
+       "sha256": "06d35b9bad62da3842aa92e2a37a0d30d5a43bb0303102490cd080227b4d6445"
+      },
+      "flag_off": {
+       "rows": 24,
+       "sha256": "06d35b9bad62da3842aa92e2a37a0d30d5a43bb0303102490cd080227b4d6445"
+      },
+      "equal": true
+     }
+    },
+    "equal": true
+   }
+  },
+  "ok2-a": {
+   "kind": "correct",
+   "config": {
+    "malloc_arena_max": "2 (default of uc1_triggers in spark-submit.ps1)",
+    "changelog_checkpointing": true,
+    "shuffle_partitions": 4,
+    "driver_memory": "896m",
+    "stations": "dev",
+    "kafka_fetch_max_wait_ms": 10,
+    "note": "effective: the adopted defaults; the switches passed were none"
+   },
+   "start_local": "05:43:39",
+   "minutes": 2.2,
+   "done": true,
+   "rules_hash_before_and_after": true,
+   "seismic_listing_identical": true,
+   "no_service_restart": true,
+   "oom_events_zero": true,
+   "rows_equal_to_279b7ec": {
+    "ignored_columns": [
+     "run_id",
+     "emitted_wall_ms",
+     "emitted_wall_ts",
+     "third_chunk_arrival_wall_ms",
+     "ready_wall_ms"
+    ],
+    "parts": {
+     "triggers_avro": {
+      "base": {
+       "rows": 460,
+       "sha256": "0cbbb34e3bc9aac47aea17189bb8db435f9e1dd533aefdfc38a61bb82d87b58b"
+      },
+      "flag_off": {
+       "rows": 460,
+       "sha256": "0cbbb34e3bc9aac47aea17189bb8db435f9e1dd533aefdfc38a61bb82d87b58b"
+      },
+      "equal": true
+     },
+     "station_health_avro": {
+      "base": {
+       "rows": 295,
+       "sha256": "47d8c4a8616250c75c7d2b18718910c55e84f90a98b74be9092bdc761b8dd52d"
+      },
+      "flag_off": {
+       "rows": 295,
+       "sha256": "47d8c4a8616250c75c7d2b18718910c55e84f90a98b74be9092bdc761b8dd52d"
+      },
+      "equal": true
+     },
+     "late_chunks": {
+      "base": {
+       "rows": 0,
+       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "flag_off": {
+       "rows": 0,
+       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "equal": true
+     },
+     "topic_trigger": {
+      "base": {
+       "rows": 460,
+       "sha256": "237ba74ddbef4a86ed4c0560fc2532743372bc7fe81a08824ff5a243be1a11c7"
+      },
+      "flag_off": {
+       "rows": 460,
+       "sha256": "237ba74ddbef4a86ed4c0560fc2532743372bc7fe81a08824ff5a243be1a11c7"
+      },
+      "equal": true
+     },
+     "topic_trigger_features": {
+      "base": {
+       "rows": 230,
+       "sha256": "dc0b442e1800914dcc6f37a3267e8d1db61120b0d9e427fd92a503f605bf4cbe"
+      },
+      "flag_off": {
+       "rows": 230,
+       "sha256": "dc0b442e1800914dcc6f37a3267e8d1db61120b0d9e427fd92a503f605bf4cbe"
+      },
+      "equal": true
+     },
+     "topic_progress": {
+      "base": {
+       "rows": 24,
+       "sha256": "06d35b9bad62da3842aa92e2a37a0d30d5a43bb0303102490cd080227b4d6445"
+      },
+      "flag_off": {
+       "rows": 24,
+       "sha256": "06d35b9bad62da3842aa92e2a37a0d30d5a43bb0303102490cd080227b4d6445"
+      },
+      "equal": true
+     }
+    },
+    "equal": true
+   }
+  }
+ },
+ "job_times_real_speed_baseline": {
+  "events_1_local-1797457949358.zstd": {
+   "batches": 115,
+   "whole_foreach_batch_ms_median": 5831,
+   "ms_per_batch_median": {
+    "Kafka publish of triggers and clocks": 33,
+    "first count: stateful operator and state commit": 5344,
+    "later counts, one per table": 143,
+    "table file write": 0
+   },
+   "ms_per_batch_mean": {
+    "Kafka publish of triggers and clocks": 38,
+    "first count: stateful operator and state commit": 5425,
+    "later counts, one per table": 156,
+    "table file write": 103
+   }
+  }
+ },
+ "first_job_stage_times": {
+  "real_speed_baseline_l0": {
+   "stage_0_ms_median": 2779,
+   "stage_1_ms_median": 2538,
+   "stage_2_ms_median": 7,
+   "batches": 115
+  },
+  "prefilled_7c_s2b": {
+   "stage_0_ms_median": 45,
+   "stage_1_ms_median": 2417,
+   "stage_2_ms_median": 7,
+   "batches": 137
+  },
+  "real_speed_with_fetch_wait_10_ms_dg": {
+   "stage_0_ms_median": 111,
+   "stage_1_ms_median": 777.0,
+   "stage_2_ms_median": 6.0,
+   "batches": 419
+  }
+ }
+}

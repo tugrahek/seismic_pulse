@@ -13,6 +13,7 @@ publishes them to the same topic as "trigger_features" messages, after the trigg
 the tables are the same rows as without the flag.
 
   spark-submit uc1_triggers.py --mode live --topic p3.<name> --triggers-topic p6.<name>.triggers --uc4-features"""
+import argparse
 import json
 
 from pyspark.sql import functions as F
@@ -23,6 +24,9 @@ from seismic import launch, mlplatform, timecols, uc1, uc4
 from seismic.uc1_stateful import OUTPUT, PROGRESS, Uc1Processor
 
 JOB = "uc1"
+# Phase 7d: UC1 keeps its state in 4 shuffle partitions (the 12 Kafka partitions are its keys), not the 12 of conf/rules.v1.json, which stays as it
+# is; --shuffle-partitions 12 restores the old layout. A resumed run keeps the number of its checkpoint.
+STATE_PARTITIONS = 4
 AVRO_DIR = "/contract/avro"
 STATIONS_CSV = "/assets/data/stations.csv"
 TABLES = ["triggers_avro", "station_health_avro", "late_chunks"]
@@ -37,10 +41,12 @@ MESSAGE = T.StructType([
 ])
 
 
-def build_df(topic: str, params: uc1.Params, sensitivity: dict, progress: bool = False, features: uc4.FeatureParams = None):
+def build_df(topic: str, params: uc1.Params, sensitivity: dict, progress: bool = False, features: uc4.FeatureParams = None,
+             kafka_options: dict = None):
     def build(spark, cfg, run_id):
         raw = (
             spark.readStream.format("kafka")
+            .options(**(kafka_options or {}))  # extra source options of a diagnostic run; none by default
             .option("kafka.bootstrap.servers", cfg.kafka["bootstrap"])
             .option("subscribe", topic)
             .option("startingOffsets", "earliest")
@@ -136,6 +142,13 @@ def main():
                         help="with --uc4-features: the model file of the run (read for its name and version only, for the provenance row)")
         ap.add_argument("--stop-at-offset-sum", type=int, default=0,
                         help="graceful stop once the end offsets of all partitions add up to this (end of a live test)")
+        ap.add_argument("--shuffle-partitions", type=int,
+                        help=f"state partitions (default {STATE_PARTITIONS}; the rule file's 12 is the old layout); fixed by a run's first checkpoint, so a new value needs a new run")
+        ap.add_argument("--changelog-checkpointing", action=argparse.BooleanOptionalAction, default=True,
+                        help="RocksDB changelog checkpointing (default on): a batch commit uploads the changes, not a snapshot of the state; "
+                             "--no-changelog-checkpointing restores the snapshot commit")
+        ap.add_argument("--kafka-fetch-max-wait-ms", type=int,
+                        help="diagnostic: the source consumers' fetch.max.wait.ms (Kafka's default 500)")
         ap.add_argument("--fail-after-publishes", type=int, default=0,
                         help="TEST ONLY: raise after this many files have been renamed into the tables")
         ap.set_defaults(replay_log="")
@@ -157,9 +170,11 @@ def main():
         args.max_offsets_per_trigger = int(rules["max_offsets_per_trigger"])
     conf = {"spark.sql.streaming.stateStore.providerClass":
             "org.apache.spark.sql.execution.streaming.state.RocksDBStateStoreProvider",
-            "spark.sql.shuffle.partitions": str(rules["shuffle_partitions"]),  # fixed by the first checkpoint
+            "spark.sql.shuffle.partitions": str(args.shuffle_partitions or STATE_PARTITIONS),  # fixed by the first checkpoint
             "spark.sql.streaming.stateStore.rocksdb.boundedMemoryUsage": "true",
             "spark.sql.streaming.stateStore.rocksdb.maxMemoryUsageMB": "128"}
+    if args.changelog_checkpointing:
+        conf["spark.sql.streaming.stateStore.rocksdb.changelogCheckpointing.enabled"] = "true"
     features, versions = None, None
     if args.uc4_features:
         raw4 = cfgmod.load(args.uc4_config).raw
@@ -171,7 +186,8 @@ def main():
                if args.triggers_topic else None)
     work = args.work_root.rstrip("/") if args.work_root else None
     launch.run_table_job(
-        JOB, args, build_df(args.topic, params, uc1.load_sensitivities(STATIONS_CSV), publish is not None, features), split,
+        JOB, args, build_df(args.topic, params, uc1.load_sensitivities(STATIONS_CSV), publish is not None, features,
+                            {"kafka.fetch.max.wait.ms": str(args.kafka_fetch_max_wait_ms)} if args.kafka_fetch_max_wait_ms is not None else None), split,
         tables=TABLES, publish_extra=publish,
         checkpoint_root=f"{work}/checkpoints" if work else rules["checkpoint_root"],
         output_root=args.output_root or rules["output_root"],
