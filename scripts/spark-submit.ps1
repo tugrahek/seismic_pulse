@@ -4,7 +4,8 @@
 # Set SPARK_RUN_NAME to give the container a fixed name (needed to stop or kill it from another shell:
 #   docker exec <name> touch /tmp/stop     graceful stop between two micro-batches
 #   docker kill <name>                     hard kill (SIGKILL)
-# SPARK_DRIVER_MEMORY overrides the driver heap (default 896m), for a second engine container beside the first.
+# SPARK_DRIVER_MEMORY overrides the driver heap (default 896m; 640m for uc1_triggers since Phase 7f: the heap after GC stays below 373 MiB over 60 minutes and the
+# larger heap let G1 fill up to the cap before collecting). SPARK_DRIVER_MEMORY=896m restores the earlier heap of UC1; it also serves a second engine container beside the first.
 # Driver memory and JVM options are fixed here (they cannot be set after the JVM starts); everything else is in
 # src/seismic/session.py and conf/rules.v1.json. The git commit is passed in as CODE_COMMIT for the experiment_runs row.
 $ErrorActionPreference = 'Continue'
@@ -14,7 +15,7 @@ $job = $args[0]
 $rest = @($args | Select-Object -Skip 1)
 $commit = (& git -C $root rev-parse --short HEAD).Trim()
 if (& git -C $root status --porcelain) { $commit = "$commit-dirty" }
-$driverMemory = if ($env:SPARK_DRIVER_MEMORY) { $env:SPARK_DRIVER_MEMORY } else { '896m' }
+$driverMemory = if ($env:SPARK_DRIVER_MEMORY) { $env:SPARK_DRIVER_MEMORY } elseif ($job -eq 'uc1_triggers') { '640m' } else { '896m' }
 # SPARK_EXTRA_JAVA_OPTIONS (probes only, e.g. a GC log) is appended to the JVM options; unset, the command is the same as without it.
 $javaOptions = '-Duser.language=en -Duser.country=US'
 if ($env:SPARK_EXTRA_JAVA_OPTIONS) { $javaOptions = "$javaOptions $($env:SPARK_EXTRA_JAVA_OPTIONS)" }

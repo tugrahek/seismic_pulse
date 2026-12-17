@@ -14,7 +14,10 @@ if ($args.Count -lt 1) { [Console]::Error.WriteLine('usage: replay.ps1 <run_prod
 $tool = $args[0]
 $rest = @($args | Select-Object -Skip 1)
 New-Item -ItemType Directory -Force (Join-Path $root 'out\replay') | Out-Null
-& docker run --rm --memory 512m --network seismic_default `
+# memory limit of the replay container: 768m (Phase 7f: the waveform producer peaks at 591 MiB at 40 stations; at 512m it paused the input at the hour
+# boundary for 37-255 s). REPLAY_MEMORY=512m restores the earlier limit.
+$memory = if ($env:REPLAY_MEMORY) { $env:REPLAY_MEMORY } else { '768m' }
+& docker run --rm --memory $memory --network seismic_default `
     -v "$root\course-assets-v1:/assets:ro" `
     -v "$root\data\waveforms:/cache:ro" `
     -v "$root\src:/work/src:ro" `
