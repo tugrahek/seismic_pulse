@@ -25,7 +25,7 @@ import p7e_report as e  # noqa: E402
 OUT = os.path.join(ROOT, "out", "p7f")
 # the head line of a session of 7f revision 2 or later says so: the defaults were 768m (producers) and 640m (UC1 driver heap); before: 512m and 896m
 NEW_DEFAULTS = "uc1 driver heap: default of spark-submit.ps1, producers: default of replay.ps1"
-CODE_FILES = ("scripts/p7f.ps1", "scripts/p7f-guard.ps1", "scripts/p7f_report.py", "scripts/replay.ps1", "scripts/spark-submit.ps1", "tests/test_p7f_producer_memory.py", "tests/test_p7f_defaults.py", "tests/test_p7f_harness.py", "tests/test_p7f_report.py")
+CODE_FILES = ("scripts/p7f.ps1", "scripts/p7f-guard.ps1", "scripts/p7f_report.py", "scripts/replay.ps1", "scripts/spark-submit.ps1", "tests/test_p7f_producer_memory.py", "tests/test_p7f_defaults.py", "tests/test_p7f_harness.py", "tests/test_p7f_runc.py", "tests/test_p7f_report.py")
 HASH = "83a631c1e2ae6823a228f4bf08264567c45968c11eba6e773eabe88b00586eb3"
 
 
@@ -137,6 +137,20 @@ def producers_of(samples_path: str, services_prefix: str = "seismic-") -> dict:
     return {"waveform_producer_peak_mib": ranked[0][1] if ranked else None, "catalog_producer_peak_mib": ranked[1][1] if len(ranked) > 1 else None, "names": peaks}
 
 
+def host_results(out: dict, nm: str, tag: str, out_dir: str = OUT) -> dict:
+    """The reconcile and scorer outputs of a serve stage (they run on the host, on the exports, and need neither Hive nor the cluster)."""
+    for k in ("chain", "uc3"):
+        p = os.path.join(out_dir, f"{nm}-{tag}-reconcile_{k}.json")
+        if os.path.exists(p):
+            rec = json.loads(r.read(p))
+            out[f"reconcile_{k}"] = {kk: vv for kk, vv in rec.items() if kk != "tables"} | {"tables": rec.get("tables", rec.get("summary"))}
+    for k in ("chain", "uc3"):
+        p = os.path.join(out_dir, f"{nm}-{tag}-scorer_{k}.json")
+        if os.path.exists(p) and os.path.getsize(p) > 5:
+            out[f"scorer_{k}"] = json.loads(r.read(p))
+    return out
+
+
 def session(path: str) -> dict:
     name = os.path.basename(path)[: -len("_events.txt")]
     nm, tag, kind = name.rsplit("-", 2)
@@ -154,6 +168,9 @@ def session(path: str) -> dict:
            "cluster_time_line": next((x[9:] for x in lines if "cluster time of the session" in x), None), "stage_seconds": stage_seconds(lines)}
     if "STOPPED" in text:
         out["aborted"] = next(x for x in lines if "STOPPED" in x)[9:]
+        if kind == "serve":
+            out["hive_queries_ok"] = [x[9:] for x in lines if " ok: " in x]
+            host_results(out, nm, tag)   # run by hand on the exports after the abort
         return out
     if not out["done"]:
         out["incomplete"] = "no done marker"
@@ -206,15 +223,7 @@ def session(path: str) -> dict:
         out["hs2_raw_cgroup_mib"] = cgroup(f"{base}_cgroup_hs2.txt")
         out["metastore_raw_cgroup_mib"] = cgroup(f"{base}_cgroup_metastore.txt")
         out["stack"] = e.stack_total(f"{base}_serve_samples.jsonl")
-        for k in ("chain", "uc3"):
-            p = os.path.join(OUT, f"{nm}-{tag}-reconcile_{k}.json")
-            if os.path.exists(p):
-                rec = json.loads(r.read(p))
-                out[f"reconcile_{k}"] = {kk: (vv if not isinstance(vv, (dict, list)) else None) for kk, vv in rec.items() if kk != "differences"} | {"tables": rec.get("tables", rec.get("summary"))}
-        for k in ("chain", "uc3"):
-            p = os.path.join(OUT, f"{nm}-{tag}-scorer_{k}.json")
-            if os.path.exists(p) and os.path.getsize(p) > 5:
-                out[f"scorer_{k}"] = json.loads(r.read(p))
+        host_results(out, nm, tag)
     return out
 
 

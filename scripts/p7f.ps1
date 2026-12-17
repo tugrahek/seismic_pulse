@@ -16,7 +16,7 @@
 #   .\scripts\p7f.ps1 -Name a -Tag a -Kind gate -From 2019-07-06T02:45:00Z -Minutes 60 -Hive
 param([Parameter(Mandatory)][string]$Name, [Parameter(Mandatory)][string]$Tag,
       [Parameter(Mandatory)][ValidateSet('gate', 'day1', 'day2', 'uc3', 'serve')][string]$Kind,
-      [int]$Minutes = 30, [int]$LeadSeconds = 300, [string]$From = '', [string]$Day = '2019-07-04', [switch]$Hive, [string]$ProducerMemory = '', [string]$ExpectedHead = 'a3398ad')
+      [int]$Minutes = 30, [int]$LeadSeconds = 300, [string]$From = '', [string]$Day = '2019-07-04', [switch]$Hive, [string]$ProducerMemory = '', [string]$ExpectedHead = 'a3398ad', [switch]$SkipExport)
 $ErrorActionPreference = 'Continue'
 $root = Split-Path -Parent $PSScriptRoot
 Set-Location $root
@@ -391,20 +391,37 @@ if ($Kind -eq 'uc3') {
 
 if ($Kind -eq 'serve') {
     $py = Join-Path $root '.venv\Scripts\python.exe'
-    $hive = Join-Path $PSScriptRoot 'hive.ps1'
+    $hiveClient = Join-Path $PSScriptRoot 'hive.ps1'
     $exp = "p7f-$Name-$Tag"
     $t = Get-Date
-    & "$PSScriptRoot\export-hdfs.ps1" -Path "$out/tables" -Name "$exp-chain"; Must 'export of the chain output'
-    Stage-Seconds 'export chain' $t; $t = Get-Date
-    & "$PSScriptRoot\export-hdfs.ps1" -Path "$out/uc3tables" -Name "$exp-uc3"; Must 'export of the UC3 output'
-    Stage-Seconds 'export uc3' $t; $t = Get-Date
+    if ($SkipExport) {
+        # a repeat of the stage after the exports of an earlier pass were complete (7f run C, serve pass 3): they are used as they are
+        foreach ($d in "out\export\$exp-chain\tables", "out\export\$exp-uc3\uc3tables") { if (-not (Test-Path -LiteralPath $d)) { Stop-All "-SkipExport: $d does not exist" } }
+        Say 'exports of an earlier pass used (-SkipExport)'
+    } else {
+        & "$PSScriptRoot\export-hdfs.ps1" -Path "$out/tables" -Name "$exp-chain"; Must 'export of the chain output'
+        Stage-Seconds 'export chain' $t; $t = Get-Date
+        & "$PSScriptRoot\export-hdfs.ps1" -Path "$out/uc3tables" -Name "$exp-uc3"; Must 'export of the UC3 output'
+        Stage-Seconds 'export uc3' $t; $t = Get-Date
+    }
     Start-Sampler 'serve' ''
-    function Query([string]$tag, [string]$sql) {
-        $rows = & $hive -Query $sql
+    # -RepeatOnce: the first MSCK REPAIR of a table with hundreds of new partitions fails with a RetryException and its repeat succeeds (5d, 730 partitions);
+    # a failed MSCK is repeated exactly once, nothing else is retried. A final failure saves the FAILED lines of the HiveServer2 log (the client drops stderr).
+    function Query([string]$qtag, [string]$sql, [switch]$RepeatOnce) {
+        $rows = & $hiveClient -Query $sql
         $rc = $LASTEXITCODE
-        @("hive> $sql") + $rows | Set-Content "$log`_q_$tag.tsv" -Encoding ascii
-        if ($rc -ne 0) { Stop-All "query $tag failed (exit $rc): $sql" }
-        Say "ok: $tag"
+        if ($rc -ne 0 -and $RepeatOnce) {
+            Say "query $qtag failed (exit $rc), repeated once"
+            @(& docker logs seismic-hiveserver2-1 --since 10m 2>&1 | Where-Object { "$_" -match 'FAILED' } | Select-Object -Last 3) | Add-Content "$log`_hive_failure_first.txt" -Encoding ascii
+            $rows = & $hiveClient -Query $sql
+            $rc = $LASTEXITCODE
+        }
+        @("hive> $sql") + $rows | Set-Content "$log`_q_$qtag.tsv" -Encoding ascii
+        if ($rc -ne 0) {
+            @(& docker logs seismic-hiveserver2-1 --since 10m 2>&1 | Where-Object { "$_" -match 'FAILED' } | Select-Object -Last 3) | Set-Content "$log`_hive_failure.txt" -Encoding ascii
+            Stop-All "query $qtag failed (exit $rc): $sql"
+        }
+        Say "ok: $qtag"
     }
     $tables = [ordered]@{ chain_predictions = @('predictions_avro', "$out/tables/live/predictions_avro"); chain_candidates = @('candidates_avro', "$out/tables/live/candidates_avro");
                           chain_triggers = @('triggers_avro', "$out/tables/live/triggers_avro"); chain_health = @('station_health_avro', "$out/tables/live/station_health_avro");
@@ -413,7 +430,10 @@ if ($Kind -eq 'serve') {
     $nm = ("$Name$Tag").ToLower()
     foreach ($k in $tables.Keys) {
         Query "create_$k" "CREATE EXTERNAL TABLE IF NOT EXISTS spike.p7f_$nm`_$k LIKE default.$($tables[$k][0]) LOCATION '$($tables[$k][1])'"
-        Query "msck_$k" "SET hive.msck.path.validation=skip; MSCK REPAIR TABLE spike.p7f_$nm`_$k"
+        # partitions already registered by an earlier pass (read only; a failed MSCK may have added some before it failed)
+        Query "partitions_before_$k" "SHOW PARTITIONS spike.p7f_$nm`_$k"
+        Query "msck_$k" "SET hive.msck.path.validation=skip; MSCK REPAIR TABLE spike.p7f_$nm`_$k" -RepeatOnce
+        Query "partitions_after_$k" "SHOW PARTITIONS spike.p7f_$nm`_$k"
     }
     Query 'zone' 'SET hive.local.time.zone'
     foreach ($k in 'chain_predictions', 'chain_candidates', 'chain_triggers', 'chain_health', 'chain_transitions', 'uc3_predictions') { Query "count_$k" "SELECT run_id, count(*) FROM spike.p7f_$nm`_$k GROUP BY run_id" }

@@ -1,15 +1,16 @@
 {
  "phase": "7f",
- "code_head": "a3398ad4f6cc5bab1b5dde1e30bd8875bf4008bc",
+ "code_head": "900203bba1d987c0db266693044a563d307038e8",
  "code_files_sha256_uncommitted": {
-  "scripts/p7f.ps1": "4a6fa592bcf4c7f43e55e21fd7cba889563da3652a1bf585cc326dc6b312f312",
-  "scripts/p7f-guard.ps1": "7d9cdae8e32f4a032e95a7acb5df2de7463aedcf308eaa431a278fd3f5bd233d",
-  "scripts/p7f_report.py": "351bd2530fe97d8f114cc4676e338a493ecf243377b15ba56fb986ccb2dc6ae7",
-  "scripts/replay.ps1": "d2a9ee8a3918271a671b4658ec9d28adc5a306da876fa7969d24c120b3db2123",
-  "scripts/spark-submit.ps1": "c3107248d767f07f8e04aac4afcedb59a3fef60ffb32e1be7cd28f895e7be9ca",
+  "scripts/p7f.ps1": "78b3911ee224dc3d46e1ad823429a26f8c39f2ea6c900b6496d40eefc3ba8731",
+  "scripts/p7f-guard.ps1": "f877e5053408da60ba247f278b8de5255b9a1e928e5e558f7523e7f9a7557926",
+  "scripts/p7f_report.py": "53f91628e214292a709658b6192afa747d88589b521684b342b54611cc5904ec",
+  "scripts/replay.ps1": "1455119a0adee7ee2607217bf8b5d21092944d420bc6269b5ddf900dfaa97218",
+  "scripts/spark-submit.ps1": "2f2b7b4524041c90b6947ea3dd899b2b42f4d24c57943627395ee76899d1bc23",
   "tests/test_p7f_producer_memory.py": "1f56411e3d0c904f27f110a742811853d11b56f582eb18cfaed3be375294699d",
   "tests/test_p7f_defaults.py": "21eb8bf0eea782631ca1f122a0ff4a4a10e1af9fcda50c89674c0021d7d4a16d",
   "tests/test_p7f_harness.py": "37e47ed2ff71b51ee8099717ca5aff70386c17ada4ff5a20d1fd647117727960",
+  "tests/test_p7f_runc.py": "fd49d4fa31c841a7a8507750523b9f0c12989f91628bbdc257e5c63528291ebd",
   "tests/test_p7f_report.py": "21aad95247be6774f30a6f3e5e1d6fc67197703313f4088f4f5f90efff9a4a61"
  },
  "gate": {
@@ -2304,6 +2305,897 @@
      "psi_io_full_avg10_max": 0.32,
      "vm_cpu_percent_mean": 13.3,
      "host_cpu_percent_mean": 17.6
+    }
+   }
+  },
+  "c-a-day1": {
+   "kind": "day1",
+   "name": "c",
+   "tag": "a",
+   "minutes_param": 30,
+   "from": null,
+   "day": "2019-07-04",
+   "hive_running": false,
+   "producer_memory": "768m (default)",
+   "uc1_driver_memory": "640m (default)",
+   "start_local": "19:44:10",
+   "minutes_whole_script": 8.4,
+   "done": true,
+   "power_and_head": "session c tag a kind day1 (defaults of the code, no switch; minutes=30; from='' day=2019-07-04 hive=False producer_memory=''; uc1 driver heap: default of spark-submit.ps1, producers: default of replay.ps1); keep-awake: True; power: Online; HEAD 900203b; origin/main 900203b; C: free 10.7 GB",
+   "powercfg_ac": "powercfg AC: Current AC Power Setting Index: 0x00000000 | Current AC Power Setting Index: 0x00000000",
+   "foreign_containers": "foreign containers (listed, not touched): 1 [agitated_brown hello-world exited]",
+   "rules_hash_before_and_after": true,
+   "seismic_listing_identical": true,
+   "no_service_restart": true,
+   "oom_events_zero": true,
+   "cluster_time_line": "cluster time of the session so far: 7.4 min after the services were healthy",
+   "stage_seconds": {
+    "producers": 246,
+    "UC1 caught up": 386,
+    "live chain (producers, UC1, UC2+UC4)": 401
+   },
+   "uc1_live": {
+    "batches": 85,
+    "rows_median": 49994,
+    "batch_ms_median": 4087,
+    "batch_ms_p95": 5257,
+    "add_batch_ms_median": 3774,
+    "state_commit_ms_summed_over_tasks_median": 849,
+    "state_updates_ms_summed_over_tasks_median": 3389,
+    "rocksdb_file_sync_ms_median": 849,
+    "tasks_per_batch": 4,
+    "peak_mib": 1743.9,
+    "idle_before_data_mib": 281.1,
+    "at_peak": {
+     "total_mib": 1748.0,
+     "jvm_anon_mib": 1070.8,
+     "python_anon_mib": 274.4,
+     "jvm_pss_mib": 1091.2,
+     "python_pss_mib": 298.3,
+     "tmpfs_shmem_mib": 328.6,
+     "active_file_mib": 63.2,
+     "kernel_mib": 19.1,
+     "anon_mib": 1334.2,
+     "tmp_du_mib": 328.6,
+     "python_processes": 4,
+     "python_worker_rss_mib": 333.8,
+     "sum_of_parts_mib": 1756.1,
+     "unattributed_percent": -0.5
+    },
+    "arenas": {},
+    "gc_pause_ms_total": 4324.7,
+    "gc_collections": 777,
+    "heap_after_gc_floor_mib_by_fifth": [
+     18,
+     129,
+     131,
+     141,
+     133
+    ],
+    "heap_committed_max_mib_by_fifth": [
+     406,
+     416,
+     482,
+     519,
+     524
+    ],
+    "rates": {
+     "all_batches": {
+      "messages": 4276481,
+      "batches": 86,
+      "busy_seconds": 367.2,
+      "msg_per_s": 11647.0
+     },
+     "span_seconds": 367.3,
+     "msg_per_s_over_span": 11643.3,
+     "steady_batches_without_batch_0": {
+      "messages": 4226486,
+      "batches": 85,
+      "busy_seconds": 352.4,
+      "msg_per_s": 11993.9
+     },
+     "batch_ms_median": 4087,
+     "rows_per_batch_median": 49994
+    },
+    "stack": {
+     "stack_peak_mib": 5242.1,
+     "all_containers_peak_mib": 5551.6,
+     "container_peaks_mib": {
+      "p7f-vmmon": 6.3,
+      "seismic-datanode-1": 629.8,
+      "seismic-kafka-1": 1041.4,
+      "seismic-namenode-1": 482.8,
+      "seismic-uc1-p7f-c-live-a": 1743.9,
+      "seismic-uc4-p7f-c-live-a": 1423.4,
+      "zen_galois": 629.6
+     }
+    }
+   },
+   "uc4": {
+    "batches": 89,
+    "rates": {
+     "all_batches": {
+      "messages": 55698,
+      "batches": 89,
+      "busy_seconds": 264.6,
+      "msg_per_s": 210.5
+     },
+     "span_seconds": 374.7,
+     "msg_per_s_over_span": 148.6,
+     "steady_batches_without_batch_0": {
+      "messages": 53248,
+      "batches": 88,
+      "busy_seconds": 254.2,
+      "msg_per_s": 209.5
+     },
+     "batch_ms_median": 2828.5,
+     "rows_per_batch_median": 374.5
+    },
+    "peak_mib": 1423.4
+   },
+   "producers": {
+    "exit_codes": [
+     0,
+     0
+    ],
+    "wave_messages": 4276481,
+    "catalog_messages": 2450
+   },
+   "producer_containers_peak_mib": {
+    "waveform_producer_peak_mib": 629.6,
+    "catalog_producer_peak_mib": null,
+    "names": {
+     "zen_galois": 629.6
+    }
+   }
+  },
+  "c-a-day2": {
+   "kind": "day2",
+   "name": "c",
+   "tag": "a",
+   "minutes_param": 30,
+   "from": null,
+   "day": "2019-07-04",
+   "hive_running": false,
+   "producer_memory": "768m (default)",
+   "uc1_driver_memory": "640m (default)",
+   "start_local": "19:52:39",
+   "minutes_whole_script": 8.9,
+   "done": true,
+   "power_and_head": "session c tag a kind day2 (defaults of the code, no switch; minutes=30; from='' day=2019-07-04 hive=False producer_memory=''; uc1 driver heap: default of spark-submit.ps1, producers: default of replay.ps1); keep-awake: True; power: Online; HEAD 900203b; origin/main 900203b; C: free 10.7 GB",
+   "powercfg_ac": "powercfg AC: Current AC Power Setting Index: 0x00000000 | Current AC Power Setting Index: 0x00000000",
+   "foreign_containers": "foreign containers (listed, not touched): 1 [agitated_brown hello-world exited]",
+   "rules_hash_before_and_after": true,
+   "seismic_listing_identical": true,
+   "no_service_restart": true,
+   "oom_events_zero": true,
+   "cluster_time_line": "cluster time of the session so far: 8 min after the services were healthy",
+   "stage_seconds": {
+    "UC1 bounded": 383,
+    "UC2+UC4 bounded": 25,
+    "finalize_live": 12,
+    "finalize_bounded": 12
+   },
+   "uc1_bounded": {
+    "batches": 85,
+    "rows_median": 49992,
+    "batch_ms_median": 4160,
+    "batch_ms_p95": 5248,
+    "add_batch_ms_median": 3778,
+    "state_commit_ms_summed_over_tasks_median": 860,
+    "state_updates_ms_summed_over_tasks_median": 3328,
+    "rocksdb_file_sync_ms_median": 858,
+    "tasks_per_batch": 4,
+    "peak_mib": 1758.2,
+    "idle_before_data_mib": 268.9,
+    "at_peak": {
+     "total_mib": 1763.3,
+     "jvm_anon_mib": 1131.2,
+     "python_anon_mib": 274.3,
+     "jvm_pss_mib": 1161.7,
+     "python_pss_mib": 322.4,
+     "tmpfs_shmem_mib": 347.5,
+     "active_file_mib": 0.0,
+     "kernel_mib": 18.6,
+     "anon_mib": 1394.7,
+     "tmp_du_mib": 347.5,
+     "python_processes": 4,
+     "python_worker_rss_mib": 333.2,
+     "sum_of_parts_mib": 1771.5,
+     "unattributed_percent": -0.5
+    },
+    "arenas": {},
+    "gc_pause_ms_total": 4180.7,
+    "gc_collections": 737,
+    "heap_after_gc_floor_mib_by_fifth": [
+     18,
+     133,
+     138,
+     139,
+     145
+    ],
+    "heap_committed_max_mib_by_fifth": [
+     476,
+     490,
+     490,
+     586,
+     583
+    ],
+    "rates": {
+     "all_batches": {
+      "messages": 4276481,
+      "batches": 86,
+      "busy_seconds": 370.0,
+      "msg_per_s": 11559.0
+     },
+     "span_seconds": 370.1,
+     "msg_per_s_over_span": 11555.7,
+     "steady_batches_without_batch_0": {
+      "messages": 4226487,
+      "batches": 85,
+      "busy_seconds": 356.1,
+      "msg_per_s": 11869.4
+     },
+     "batch_ms_median": 4160,
+     "rows_per_batch_median": 49992
+    },
+    "stack": {
+     "stack_peak_mib": 3405.1,
+     "all_containers_peak_mib": 3407.5,
+     "container_peaks_mib": {
+      "p7f-vmmon": 3.1,
+      "seismic-datanode-1": 334.2,
+      "seismic-kafka-1": 958.0,
+      "seismic-namenode-1": 409.8,
+      "seismic-uc1-p7f-c-bounded-a": 1758.2,
+      "seismic-uc4-p7f-c-bounded-a": 1023.0
+     }
+    }
+   },
+   "uc4": {
+    "batches": 3,
+    "rates": {
+     "all_batches": {
+      "messages": 55698,
+      "batches": 3,
+      "busy_seconds": 15.0,
+      "msg_per_s": 3724.6
+     },
+     "span_seconds": 15.0,
+     "msg_per_s_over_span": 3719.9,
+     "steady_batches_without_batch_0": {
+      "messages": 35699,
+      "batches": 2,
+      "busy_seconds": 4.6,
+      "msg_per_s": 7693.8
+     },
+     "batch_ms_median": 2320.0,
+     "rows_per_batch_median": 17849.5
+    },
+    "peak_mib": 1023.0
+   }
+  },
+  "c-a-uc3": {
+   "kind": "uc3",
+   "name": "c",
+   "tag": "a",
+   "minutes_param": 30,
+   "from": null,
+   "day": "2019-07-04",
+   "hive_running": false,
+   "producer_memory": "768m (default)",
+   "uc1_driver_memory": "640m (default)",
+   "start_local": "20:01:44",
+   "minutes_whole_script": 18.9,
+   "done": true,
+   "power_and_head": "session c tag a kind uc3 (defaults of the code, no switch; minutes=30; from='' day=2019-07-04 hive=False producer_memory=''; uc1 driver heap: default of spark-submit.ps1, producers: default of replay.ps1); keep-awake: True; power: Online; HEAD 900203b; origin/main 900203b; C: free 10.7 GB",
+   "powercfg_ac": "powercfg AC: Current AC Power Setting Index: 0x00000000 | Current AC Power Setting Index: 0x00000000",
+   "foreign_containers": "foreign containers (listed, not touched): 1 [agitated_brown hello-world exited]",
+   "rules_hash_before_and_after": true,
+   "seismic_listing_identical": true,
+   "no_service_restart": true,
+   "oom_events_zero": true,
+   "cluster_time_line": "cluster time of the session so far: 17.9 min after the services were healthy",
+   "stage_seconds": {
+    "uc3_live": 633,
+    "uc3_finalize": 13,
+    "uc3_bounded": 381
+   },
+   "stack": {
+    "stack_peak_mib": 3175.7,
+    "all_containers_peak_mib": 3177.7,
+    "container_peaks_mib": {
+     "p7f-vmmon": 3.7,
+     "seismic-datanode-1": 372.1,
+     "seismic-kafka-1": 646.6,
+     "seismic-namenode-1": 443.5,
+     "seismic-p7f-fin-uc3-c-a": 494.5,
+     "seismic-uc3-p7f-c-bounded-a": 1716.2,
+     "seismic-uc3-p7f-c-live-a": 1528.8
+    }
+   }
+  },
+  "c-a-serve": {
+   "kind": "serve",
+   "name": "c",
+   "tag": "a",
+   "minutes_param": 30,
+   "from": null,
+   "day": "2019-07-04",
+   "hive_running": false,
+   "producer_memory": "768m (default)",
+   "uc1_driver_memory": "640m (default)",
+   "start_local": "21:07:56",
+   "minutes_whole_script": 8.1,
+   "done": true,
+   "power_and_head": "session c tag a kind serve (defaults of the code, no switch; minutes=30; from='' day=2019-07-04 hive=False producer_memory=''; uc1 driver heap: default of spark-submit.ps1, producers: default of replay.ps1); keep-awake: True; power: Online; HEAD 900203b; origin/main 900203b; C: free 10.7 GB",
+   "powercfg_ac": "powercfg AC: Current AC Power Setting Index: 0x00000000 | Current AC Power Setting Index: 0x00000000",
+   "foreign_containers": "foreign containers (listed, not touched): 1 [agitated_brown hello-world exited]",
+   "rules_hash_before_and_after": true,
+   "seismic_listing_identical": true,
+   "no_service_restart": true,
+   "oom_events_zero": true,
+   "cluster_time_line": "cluster time of the session so far: 6.7 min after the services were healthy",
+   "stage_seconds": {
+    "hive registration and counts": 148,
+    "reconcile chain": 10,
+    "reconcile uc3": 55,
+    "scorer chain": 121,
+    "scorer uc3": 27
+   },
+   "queries": {
+    "count_chain_candidates": [
+     "run_id\t_c1",
+     "p6-p7f-c-live-a\t5375"
+    ],
+    "count_chain_health": [
+     "run_id\t_c1",
+     "p6-p7f-c-live-a\t57560"
+    ],
+    "count_chain_predictions": [
+     "run_id\t_c1",
+     "p6-p7f-c-live-a\t1845"
+    ],
+    "count_chain_transitions": [
+     "run_id\t_c1",
+     "p6-p7f-c-bounded-a\t5375",
+     "p6-p7f-c-live-a\t5375"
+    ],
+    "count_chain_triggers": [
+     "run_id\t_c1",
+     "p6-p7f-c-live-a\t34810"
+    ],
+    "count_uc3_predictions": [
+     "run_id\t_c1",
+     "p5-p7f-c-live-a\t408800"
+    ]
+   },
+   "hs2_raw_cgroup_mib": {
+    "memory.current": 1311.0,
+    "memory.peak": 1396.4,
+    "memory.max": 1536.0,
+    "memory.events": {
+     "low": 0,
+     "high": 0,
+     "max": 0,
+     "oom": 0,
+     "oom_kill": 0,
+     "oom_group_kill": 0
+    }
+   },
+   "metastore_raw_cgroup_mib": {
+    "memory.current": 887.1,
+    "memory.peak": 888.5,
+    "memory.max": 1024.0,
+    "memory.events": {
+     "low": 0,
+     "high": 0,
+     "max": 0,
+     "oom": 0,
+     "oom_kill": 0,
+     "oom_group_kill": 0
+    }
+   },
+   "stack": {
+    "stack_peak_mib": 3737.9,
+    "all_containers_peak_mib": 3743.2,
+    "container_peaks_mib": {
+     "p7f-vmmon": 5.7,
+     "seismic-datanode-1": 635.0,
+     "seismic-hiveclient": 184.8,
+     "seismic-hiveserver2-1": 1249.3,
+     "seismic-kafka-1": 656.9,
+     "seismic-metastore-1": 553.0,
+     "seismic-namenode-1": 499.6
+    }
+   },
+   "reconcile_chain": {
+    "live_run_id": "p6-p7f-c-live-a",
+    "bounded_run_id": "p6-p7f-c-bounded-a",
+    "export": "out/export/p7f-c-a-chain/tables",
+    "not_compared": [
+     "run_id",
+     "*_wall_ms",
+     "*_ts"
+    ],
+    "differences": 0,
+    "equal": true,
+    "tables": {
+     "triggers": {
+      "key": [
+       "trigger_id"
+      ],
+      "live": 34810,
+      "bounded": 34810,
+      "only_live": {
+       "count": 0,
+       "examples": []
+      },
+      "only_bounded": {
+       "count": 0,
+       "examples": []
+      },
+      "value_differs": {
+       "count": 0,
+       "by_column": {},
+       "examples": []
+      },
+      "duplicate": {
+       "live": 0,
+       "bounded": 0,
+       "examples": {
+        "live": [],
+        "bounded": []
+       }
+      }
+     },
+     "station_health": {
+      "key": [
+       "seed_id",
+       "minute_event_ms"
+      ],
+      "live": 57560,
+      "bounded": 57560,
+      "only_live": {
+       "count": 0,
+       "examples": []
+      },
+      "only_bounded": {
+       "count": 0,
+       "examples": []
+      },
+      "value_differs": {
+       "count": 0,
+       "by_column": {},
+       "examples": []
+      },
+      "duplicate": {
+       "live": 0,
+       "bounded": 0,
+       "examples": {
+        "live": [],
+        "bounded": []
+       }
+      }
+     },
+     "candidates": {
+      "key": [
+       "candidate_id"
+      ],
+      "live": 1845,
+      "bounded": 1845,
+      "only_live": {
+       "count": 0,
+       "examples": []
+      },
+      "only_bounded": {
+       "count": 0,
+       "examples": []
+      },
+      "value_differs": {
+       "count": 0,
+       "by_column": {},
+       "examples": []
+      },
+      "duplicate": {
+       "live": 0,
+       "bounded": 0,
+       "examples": {
+        "live": [],
+        "bounded": []
+       }
+      }
+     },
+     "matches": {
+      "key": [
+       "catalog_event_id"
+      ],
+      "live": 413,
+      "bounded": 413,
+      "only_live": {
+       "count": 0,
+       "examples": []
+      },
+      "only_bounded": {
+       "count": 0,
+       "examples": []
+      },
+      "value_differs": {
+       "count": 0,
+       "by_column": {},
+       "examples": []
+      },
+      "duplicate": {
+       "live": 0,
+       "bounded": 0,
+       "examples": {
+        "live": [],
+        "bounded": []
+       }
+      }
+     },
+     "predictions": {
+      "key": [
+       "model_name",
+       "model_version",
+       "entity_id"
+      ],
+      "live": 1845,
+      "bounded": 1845,
+      "only_live": {
+       "count": 0,
+       "examples": []
+      },
+      "only_bounded": {
+       "count": 0,
+       "examples": []
+      },
+      "value_differs": {
+       "count": 0,
+       "by_column": {},
+       "examples": []
+      },
+      "duplicate": {
+       "live": 0,
+       "bounded": 0,
+       "examples": {
+        "live": [],
+        "bounded": []
+       }
+      }
+     },
+     "uc4_features": {
+      "key": [
+       "candidate_id"
+      ],
+      "live": 1845,
+      "bounded": 1845,
+      "only_live": {
+       "count": 0,
+       "examples": []
+      },
+      "only_bounded": {
+       "count": 0,
+       "examples": []
+      },
+      "value_differs": {
+       "count": 0,
+       "by_column": {},
+       "examples": []
+      },
+      "duplicate": {
+       "live": 0,
+       "bounded": 0,
+       "examples": {
+        "live": [],
+        "bounded": []
+       }
+      }
+     },
+     "uc4_unscored": {
+      "key": [
+       "candidate_id"
+      ],
+      "live": 0,
+      "bounded": 0,
+      "only_live": {
+       "count": 0,
+       "examples": []
+      },
+      "only_bounded": {
+       "count": 0,
+       "examples": []
+      },
+      "value_differs": {
+       "count": 0,
+       "by_column": {},
+       "examples": []
+      },
+      "duplicate": {
+       "live": 0,
+       "bounded": 0,
+       "examples": {
+        "live": [],
+        "bounded": []
+       }
+      }
+     }
+    }
+   },
+   "reconcile_uc3": {
+    "live_run_id": "p5-p7f-c-live-a",
+    "bounded_run_id": "p5-p7f-c-bounded-a",
+    "export": "out/export/p7f-c-a-uc3/uc3tables",
+    "not_compared": [
+     "run_id",
+     "*_wall_ms",
+     "*_ts"
+    ],
+    "differences": 0,
+    "equal": true,
+    "tables": {
+     "slot_features": {
+      "key": [
+       "entity_id",
+       "event_ms"
+      ],
+      "live": 408800,
+      "bounded": 408800,
+      "only_live": {
+       "count": 0,
+       "examples": []
+      },
+      "only_bounded": {
+       "count": 0,
+       "examples": []
+      },
+      "value_differs": {
+       "count": 0,
+       "by_column": {},
+       "examples": []
+      },
+      "duplicate": {
+       "live": 0,
+       "bounded": 0,
+       "examples": {
+        "live": [],
+        "bounded": []
+       }
+      }
+     },
+     "forecasts": {
+      "key": [
+       "model_name",
+       "model_version",
+       "entity_id",
+       "event_ms"
+      ],
+      "live": 408800,
+      "bounded": 408800,
+      "only_live": {
+       "count": 0,
+       "examples": []
+      },
+      "only_bounded": {
+       "count": 0,
+       "examples": []
+      },
+      "value_differs": {
+       "count": 0,
+       "by_column": {},
+       "examples": []
+      },
+      "duplicate": {
+       "live": 0,
+       "bounded": 0,
+       "examples": {
+        "live": [],
+        "bounded": []
+       }
+      }
+     }
+    }
+   },
+   "scorer_chain": {
+    "run_id": "p6-p7f-c-live-a",
+    "window": [
+     "2019-07-04T00:00:00Z",
+     "2019-07-05T00:00:00Z"
+    ],
+    "scorer_version": "1.0.0",
+    "uc1": {
+     "triggers": 17405,
+     "picks": 10316,
+     "matched": 3817,
+     "precision": 0.2193047974719908,
+     "recall": 0.37000775494377663,
+     "trigger_minus_pick_ms": {
+      "median": 160.0,
+      "p95": 1481.1999999999998
+     }
+    },
+    "station_health": {
+     "rows": 57560,
+     "duplicates": 0,
+     "chunks_too_late": 0,
+     "gap_seconds": 319.0
+    },
+    "uc2": {
+     "candidates": 1845,
+     "discarded_share": 0.3913279132791328,
+     "matched_rate": 0.37666963490650046,
+     "false_candidates_per_day": 700.0,
+     "catalog_recall_m2_5_within_100km": 0.7486033519553073,
+     "group_matches_agreeing_with_official": 0.9621749408983451,
+     "time_to_match_s": {
+      "median": 420.39,
+      "p95": 13999.928699999991
+     }
+    },
+    "uc4": {
+     "v1": {
+      "predictions": 1845,
+      "mae_magnitude": 0.7276404896357128,
+      "hits": 4,
+      "misses": 12,
+      "false_alarms": 42,
+      "scoring_latency_ms": {
+       "median": 3145.0,
+       "p95": 4396.2
+      },
+      "end_to_end_latency_ms": {
+       "median": 3584.0,
+       "p95": 5107.2
+      }
+     }
+    }
+   },
+   "scorer_uc3": {
+    "run_id": "p5-p7f-c-live-a",
+    "window": [
+     "2019-07-04T00:00:00Z",
+     "2019-07-18T00:00:00Z"
+    ],
+    "scorer_version": "1.0.0",
+    "uc3": {
+     "v1/2018": {
+      "n": 204400,
+      "pending_label": 0,
+      "brier": 0.011126393848224362,
+      "brier_base_rate": 0.015626502481046307,
+      "brier_skill": 0.28797926076421876,
+      "calibration": [
+       {
+        "bin": "0.0-0.1",
+        "n": 201435,
+        "mean_forecast": 0.010180852774657653,
+        "observed": 0.009918832377690074
+       },
+       {
+        "bin": "0.1-0.2",
+        "n": 2290,
+        "mean_forecast": 0.13163989948446275,
+        "observed": 0.1275109170305677
+       },
+       {
+        "bin": "0.2-0.3",
+        "n": 537,
+        "mean_forecast": 0.23745160006847216,
+        "observed": 0.0931098696461825
+       },
+       {
+        "bin": "0.3-0.4",
+        "n": 119,
+        "mean_forecast": 0.3352778398333406,
+        "observed": 0.17647058823529413
+       },
+       {
+        "bin": "0.4-0.5",
+        "n": 14,
+        "mean_forecast": 0.4513270656470391,
+        "observed": 0.21428571428571427
+       },
+       {
+        "bin": "0.5-0.6",
+        "n": 5,
+        "mean_forecast": 0.52046755702585,
+        "observed": 0.2
+       },
+       {
+        "bin": "0.6-0.7",
+        "n": 0,
+        "mean_forecast": null,
+        "observed": null
+       },
+       {
+        "bin": "0.7-0.8",
+        "n": 0,
+        "mean_forecast": null,
+        "observed": null
+       },
+       {
+        "bin": "0.8-0.9",
+        "n": 0,
+        "mean_forecast": null,
+        "observed": null
+       },
+       {
+        "bin": "0.9-1.0",
+        "n": 0,
+        "mean_forecast": null,
+        "observed": null
+       }
+      ]
+     },
+     "v1/2019": {
+      "n": 204400,
+      "pending_label": 0,
+      "brier": 0.01476692522303503,
+      "brier_base_rate": 0.019997868251620855,
+      "brier_skill": 0.26157503203681964,
+      "calibration": [
+       {
+        "bin": "0.0-0.1",
+        "n": 198047,
+        "mean_forecast": 0.010305404979512451,
+        "observed": 0.010926699217862426
+       },
+       {
+        "bin": "0.1-0.2",
+        "n": 3490,
+        "mean_forecast": 0.13997641813892905,
+        "observed": 0.12550143266475644
+       },
+       {
+        "bin": "0.2-0.3",
+        "n": 873,
+        "mean_forecast": 0.2377560285793727,
+        "observed": 0.18098510882016036
+       },
+       {
+        "bin": "0.3-0.4",
+        "n": 433,
+        "mean_forecast": 0.3470731086431593,
+        "observed": 0.5612009237875288
+       },
+       {
+        "bin": "0.4-0.5",
+        "n": 371,
+        "mean_forecast": 0.4478604462307872,
+        "observed": 0.660377358490566
+       },
+       {
+        "bin": "0.5-0.6",
+        "n": 406,
+        "mean_forecast": 0.5482793373514366,
+        "observed": 0.6354679802955665
+       },
+       {
+        "bin": "0.6-0.7",
+        "n": 226,
+        "mean_forecast": 0.646804953560923,
+        "observed": 0.7389380530973452
+       },
+       {
+        "bin": "0.7-0.8",
+        "n": 203,
+        "mean_forecast": 0.7548515662166743,
+        "observed": 0.8177339901477833
+       },
+       {
+        "bin": "0.8-0.9",
+        "n": 216,
+        "mean_forecast": 0.8468343262980647,
+        "observed": 0.9120370370370371
+       },
+       {
+        "bin": "0.9-1.0",
+        "n": 135,
+        "mean_forecast": 0.9458890597212134,
+        "observed": 0.9555555555555556
+       }
+      ]
+     }
     }
    }
   }
