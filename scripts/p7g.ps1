@@ -1,8 +1,11 @@
 # Phase 7g: Experiment 1 (live against bounded, 4 days of 40 stations) and Experiment 6 (one experiment_runs row per run), into /seismic. One stage per call, one session
 # per call (prerequisites, guards, /seismic listing before and after, compose stop at the end). Run ids p7-exp1-<MMDD>-live / -bounded for a day and
 # p7-exp1-uc3-live / -bounded for UC3 (the whole catalog feed once); topics p6.p7g-<Tag>-<MMDD>.* (scratch); checkpoints and staging below /spike/phase7.
-#   -Kind day     one day (-Day, 40 stations) at --speed max: both producers, UC1 and the UC2+UC4 job live at the same time (run id ...-live, into /seismic/live,
-#                 /seismic/side), then the same topics bounded (UC1, then UC2+UC4, run id ...-bounded, into /seismic/bounded), finalize_run of both
+#   -Kind live    the live session of one day (-Day, 40 stations) at --speed max: both producers, UC1 and the UC2+UC4 job live at the same time (run id
+#                 ...-live, into /seismic/live and /seismic/side), then finalize_run of the live run. It ends by writing the offsets of its topics
+#   -Kind bounded the bounded session of the same day, a session of its own after the live session has finished (7g revision: the bounded UC1 behind a live run in one
+#                 session reached 1,907 MiB, alone in a fresh container 1,758): the same topics bounded (UC1, then UC2+UC4, run id ...-bounded, into
+#                 /seismic/bounded), finalize_run. It stops at the start unless the live session of the day is done and its topics are as it left them
 #   -Kind uc3     UC3 over the whole catalog feed p5.catalog-d1.feed (read only, 797,911 messages): live backtest, finalize_run, bounded backtest, finalize_run
 #   -Kind serve   no Spark job. The export of /seismic once (unless -SkipExport), the /seismic listing diff over the whole experiment (append only: only p7-exp1-*
 #                 files may be new, every older file has the same size, time and HDFS checksum), HiveServer2 and the metastore started now, partitions registered
@@ -14,11 +17,12 @@
 # stage, VM sampler, -ExpectedHead (the commit the session must run on; required), rules hash before and after, no service restart.
 # A failure stops the session (Stop-All): the producers and jobs are killed, the /seismic listing is taken, the cluster is stopped (compose stop) and what was
 # written stays, marked aborted in the events file. Nothing is repeated and nothing is tuned.
-#   .\scripts\p7g.ps1 -Kind day -Day 2019-07-04 -ExpectedHead <hash>
-param([Parameter(Mandatory)][ValidateSet('day', 'uc3', 'serve', 'smoke')][string]$Kind,
+#   .\scripts\p7g.ps1 -Kind live -Day 2019-07-04 -Tag b -RunPrefix p7-exp1b- -ExpectedHead <hash>
+param([Parameter(Mandatory)][ValidateSet('live', 'bounded', 'uc3', 'serve', 'smoke', 'diag')][string]$Kind,
       [Parameter(Mandatory)][string]$ExpectedHead,
       [string]$Tag = 'a', [string]$Day = '2019-07-04', [string[]]$Days = @('2019-07-04', '2019-07-05', '2019-07-06', '2019-07-07'),
-      [string]$SmokeFrom = '2019-07-06T03:17:00Z', [int]$SmokeMinutes = 5, [int]$LeadSeconds = 300, [int]$MsckBatch = 100, [switch]$SkipExport)
+      [string]$SmokeFrom = '2019-07-06T03:17:00Z', [int]$SmokeMinutes = 5, [int]$LeadSeconds = 300, [int]$MsckBatch = 100, [switch]$SkipExport,
+      [string]$RunPrefix = '', [string]$Label = 'd1', [int]$BoundedMaxOffsets = 0)
 $ErrorActionPreference = 'Continue'
 $root = Split-Path -Parent $PSScriptRoot
 Set-Location $root
@@ -33,14 +37,16 @@ $rulesHash = '83a631c1e2ae6823a228f4bf08264567c45968c11eba6e773eabe88b00586eb3'
 $Days = @($Days | ForEach-Object { $_ -split ',' } | Where-Object { $_ })     # powershell -File passes 'a,b' as one string
 $smoke = ($Kind -eq 'smoke')
 $prefix = if ($smoke) { 'p7-smk-' } else { 'p7-exp1-' }                          # run ids of this session
+if ($RunPrefix) { $prefix = $RunPrefix }                                          # the rerun after the abort of day 1 uses p7-exp1b-
 $tp = if ($smoke) { "smk$Tag" } else { $Tag }                                    # topics and logs of the replay
 $outRoot = if ($smoke) { "/spike/phase7/p7g-smoke-$Tag/seismic" } else { '/seismic' }
 $workBase = "/spike/phase7/p7g-$tp"
 $model = '/work/conf/models/eew_magnitude.v1.json'
-$sessionName = if ($Kind -eq 'day') { "day-" + $Day.Substring(5).Replace('-', '') } else { $Kind }
+$sessionName = if ($Kind -in 'live', 'bounded') { "$Kind-" + $Day.Substring(5).Replace('-', '') } elseif ($Kind -eq 'diag') { "diag-$Label" } else { $Kind }
 $log = "out\p7g\$Tag-$sessionName"
 $prevListing = "out\p7g\$Tag-prev_seismic_after.txt"
 $exp = if ($smoke) { "p7g-smk-$Tag" } else { 'p7g-exp1' }
+if ($RunPrefix -and -not $smoke) { $exp = 'p7g-' + $RunPrefix.TrimEnd('-') }
 $services = 'seismic-namenode-1', 'seismic-datanode-1', 'seismic-kafka-1'
 $gcOpts = '-Xlog:gc:stdout:uptime -XX:NativeMemoryTracking=summary'
 $script:vmMarker = $null; $script:vmProc = $null; $script:job = $null; $script:jobName = $null; $script:sampler = $null; $script:marker = $null
@@ -214,8 +220,13 @@ function Listing-Diff([string]$before, [string]$after, [string]$newPrefix, [stri
     Say "/seismic listing diff ($before -> $after, new prefix $newPrefix) exit ${rc}: $line"
     return @{ rc = $rc; json = ($line | ConvertFrom-Json) }
 }
-# ---------------------------------------------------------------------------------------------- one day
-function Run-Day([string]$d, [string]$start, [string]$end, [string]$minTotal) {
+# ---------------------------------------------------------------------------------------------- one day: the live part, the bounded part, or both (smoke)
+# -stage live / bounded: one part, the session of that kind; both: the smoke, which runs the two parts in one session.
+function Stage-Stats([string]$label) {
+    $o = & $py -B scripts\p7g_session_stats.py --samples "$log`_$label`_samples.jsonl" --uc1-out "$log`_$label`_out.txt"
+    Say "session figures $label`: $o"
+}
+function Run-Day([string]$d, [string]$start, [string]$end, [string]$minTotal, [string]$stage = 'both') {
     $mmdd = $d.Substring(5).Replace('-', '')
     $script:wave = "p6.p7g-$tp-$mmdd.waveform.chunks"; $script:catalog = "p6.p7g-$tp-$mmdd.catalog.feed"
     $script:waveLog = "p7g_${tp}_${mmdd}_wave_log.jsonl"; $script:catLog = "p7g_${tp}_${mmdd}_cat_log.jsonl"
@@ -225,6 +236,7 @@ function Run-Day([string]$d, [string]$start, [string]$end, [string]$minTotal) {
     $trigLive = "p6.p7g-$tp-$mmdd.live.triggers"; $trigBounded = "p6.p7g-$tp-$mmdd.bounded.triggers"
     $uc1Live = "seismic-uc1-p7g-$mmdd-live"; $uc4Live = "seismic-uc4-p7g-$mmdd-live"
     $uc1Bounded = "seismic-uc1-p7g-$mmdd-bounded"; $uc4Bounded = "seismic-uc4-p7g-$mmdd-bounded"
+    $liveDone = "out\p7g\$Tag-live-$mmdd`_done.txt"; $liveTopics = "out\p7g\$Tag-live-$mmdd`_topics.txt"
     function Uc1Args([string]$run, [string]$mode, [string]$triggers) {
         $a = @('--topic', $script:wave, '--output-root', $outRoot, '--work-root', $script:work, '--replay-log', "/out/replay/$($script:waveLog)", '--uc4-features', '--model', $model,
                '--mode', $mode, '--run-id', $run, '--triggers-topic', $triggers, '--progress-log')
@@ -237,71 +249,146 @@ function Run-Day([string]$d, [string]$start, [string]$end, [string]$minTotal) {
         if ($mode -eq 'live') { $a += '--live-trigger-seconds', '1' }
         return $a
     }
-    foreach ($f in $script:waveLog, $script:catLog) { if (Test-Path -LiteralPath "out\replay\$f") { Stop-All "out\replay\$f exists: use a new -Tag" } }
     $listing = Get-Content "$log`_seismic_before.txt"
-    if (@($listing | Where-Object { $_ -like "*part-$prefix$mmdd-*" }).Count) { Stop-All "files of $prefix$mmdd-* exist in /seismic already: stopped, nothing is overwritten" }
-    New-Topic $trigLive
-    # ---- live
     $t0 = Get-Date
-    $wallZero = [long]([DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds())
-    if ($env:REPLAY_MEMORY) { Stop-All 'REPLAY_MEMORY is set: the producers run with the default of replay.ps1' }
-    $pw = Start-Process powershell -PassThru -WindowStyle Hidden -RedirectStandardOutput "$log`_producer_wave_out.txt" -RedirectStandardError "$log`_producer_wave_err.txt" `
-        -ArgumentList '-NoProfile', '-File', 'scripts\replay.ps1', 'run_producer', 'waveform', $script:wave, '--bootstrap', 'kafka:19092', '--stations', 'all', '--start', $start, '--end', $end,
-        '--speed', 'max', '--wall-zero', "$wallZero", '--data-dir', '/cache', '--log', "/out/replay/$($script:waveLog)"
-    $pc = Start-Process powershell -PassThru -WindowStyle Hidden -RedirectStandardOutput "$log`_producer_cat_out.txt" -RedirectStandardError "$log`_producer_cat_err.txt" `
-        -ArgumentList '-NoProfile', '-File', 'scripts\replay.ps1', 'run_producer', 'catalog', $script:catalog, '--bootstrap', 'kafka:19092', '--start', $catStart, '--end', $end,
-        '--align-at', $start, '--pace-until', $end, '--speed', 'max', '--wall-zero', "$wallZero", '--log', "/out/replay/$($script:catLog)"
-    $null = $pw.Handle; $null = $pc.Handle
-    Say "day $d live: producers started (speed max, 40 stations, $start to $end) into $($script:wave) and $($script:catalog)"
-    Wait-Until { ((Topics) -contains $script:wave) -and ((Topics) -contains $script:catalog) } 180 'the producers to create their topics'
-    Start-Sampler "$mmdd`_live" $uc1Live (Get-SamplerSeconds 'day1')
-    $job1 = Start-Uc1 $uc1Live "$mmdd`_live" (Uc1Args $liveRun 'live' $trigLive)
-    $job2 = Start-Spark $uc4Live '768m' (Uc4Args $liveRun 'live' $trigLive) "$mmdd`_live_uc4" ''
-    Wait-Until { $pw.HasExited -and $pc.HasExited } 2700 'the producers to finish the day'
-    $total = End-Offsets $script:wave
-    Say "producers exit (waveform $($pw.ExitCode), catalog $($pc.ExitCode)); $($script:wave) holds $total messages, $($script:catalog) $(End-Offsets $script:catalog)"
-    Stage-Seconds "$d producers" $t0
-    if ($pw.ExitCode -ne 0 -or $pc.ExitCode -ne 0) { Stop-All 'a producer failed' }
-    if ($total -lt [long]$minTotal) { Stop-All "$($script:wave) holds $total messages, fewer than $minTotal" }
-    Wait-Until { $job1.HasExited -or (Consumed "$log`_$mmdd`_live_out.txt") -ge $total } 900 'UC1 to consume the topic'
-    Stage-Seconds "$d UC1 caught up" $t0
-    if (-not $job1.HasExited) { & docker exec $uc1Live touch /tmp/stop | Out-Null }
-    Wait-Until { $job1.HasExited } 400 'UC1 to stop'
-    Say "UC1 exit $($job1.ExitCode), consumed $(Consumed "$log`_$mmdd`_live_out.txt") of $total, $(Batches "$log`_$mmdd`_live_out.txt") batch records"
-    if ($job1.ExitCode -ne 0) { Stop-All 'UC1 failed' }
-    Close-Topic $trigLive "$mmdd`_live"
-    $target = (End-Offsets $trigLive) + (End-Offsets $script:catalog)
-    Say "trigger topic closed ($(End-Offsets $trigLive) messages); the UC2+UC4 job has to reach offset sum $target"
-    Wait-Until { $job2.HasExited -or (Consumed "$log`_$mmdd`_live_uc4_out.txt") -ge $target } 900 'the UC2+UC4 job to read both topics'
-    & docker exec $uc4Live touch /tmp/stop | Out-Null
-    Wait-Until { $job2.HasExited } 240 'the UC2+UC4 job to stop'
-    Say "UC2+UC4 exit $($job2.ExitCode), consumed $(Consumed "$log`_$mmdd`_live_uc4_out.txt") of $target"
-    Stage-Seconds "$d live chain (producers, UC1, UC2+UC4)" $t0
-    Stop-Sampler
-    if ($job2.ExitCode -ne 0) { Stop-All 'the UC2+UC4 job failed' }
-    # ---- bounded, the same topics
-    New-Topic $trigBounded
-    $t1 = Get-Date
-    Start-Sampler "$mmdd`_bounded" $uc1Bounded (Get-SamplerSeconds 'day2')
-    $job = Start-Uc1 $uc1Bounded "$mmdd`_bounded" (Uc1Args $boundedRun 'bounded' $trigBounded)
-    Wait-Until { $job.HasExited } 1800 'UC1 bounded'
-    Say "UC1 bounded exit $($job.ExitCode), consumed $(Consumed "$log`_$mmdd`_bounded_out.txt") of $total, $(Batches "$log`_$mmdd`_bounded_out.txt") batch records"
-    Stage-Seconds "$d UC1 bounded" $t1
-    if ($job.ExitCode -ne 0) { Stop-All 'UC1 bounded failed' }
-    Close-Topic $trigBounded "$mmdd`_bounded"
-    $t2 = Get-Date
-    $job4 = Start-Spark $uc4Bounded '768m' (Uc4Args $boundedRun 'bounded' $trigBounded) "$mmdd`_bounded_uc4" ''
-    Wait-Until { $job4.HasExited } 1800 'UC2+UC4 bounded'
-    Say "UC2+UC4 bounded exit $($job4.ExitCode)"
-    Stage-Seconds "$d UC2+UC4 bounded" $t2
-    if ($job4.ExitCode -ne 0) { Stop-All 'UC2+UC4 bounded failed' }
-    Stop-Sampler
-    # ---- one experiment_runs row per run
-    foreach ($r in $liveRun, $boundedRun) {
-        Spark-Job "$mmdd`_finalize_$($r.Substring($prefix.Length + 5))" "seismic-p7g-fin-$mmdd-$($r.Substring($prefix.Length + 5))" @('finalize_run', '--run-id', $r, '--output-root', $outRoot, '--work-root', $script:work) 900
+    if ($stage -in 'live', 'both') {
+        foreach ($f in $script:waveLog, $script:catLog) { if (Test-Path -LiteralPath "out\replay\$f") { Stop-All "out\replay\$f exists: use a new -Tag" } }
+        if (@($listing | Where-Object { $_ -like "*part-$prefix$mmdd-*" }).Count) { Stop-All "files of $prefix$mmdd-* exist in /seismic already: stopped, nothing is overwritten" }
+        New-Topic $trigLive
+        # ---- live
+        $wallZero = [long]([DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds())
+        if ($env:REPLAY_MEMORY) { Stop-All 'REPLAY_MEMORY is set: the producers run with the default of replay.ps1' }
+        $pw = Start-Process powershell -PassThru -WindowStyle Hidden -RedirectStandardOutput "$log`_producer_wave_out.txt" -RedirectStandardError "$log`_producer_wave_err.txt" `
+            -ArgumentList '-NoProfile', '-File', 'scripts\replay.ps1', 'run_producer', 'waveform', $script:wave, '--bootstrap', 'kafka:19092', '--stations', 'all', '--start', $start, '--end', $end,
+            '--speed', 'max', '--wall-zero', "$wallZero", '--data-dir', '/cache', '--log', "/out/replay/$($script:waveLog)"
+        $pc = Start-Process powershell -PassThru -WindowStyle Hidden -RedirectStandardOutput "$log`_producer_cat_out.txt" -RedirectStandardError "$log`_producer_cat_err.txt" `
+            -ArgumentList '-NoProfile', '-File', 'scripts\replay.ps1', 'run_producer', 'catalog', $script:catalog, '--bootstrap', 'kafka:19092', '--start', $catStart, '--end', $end,
+            '--align-at', $start, '--pace-until', $end, '--speed', 'max', '--wall-zero', "$wallZero", '--log', "/out/replay/$($script:catLog)"
+        $null = $pw.Handle; $null = $pc.Handle
+        Say "day $d live: producers started (speed max, 40 stations, $start to $end) into $($script:wave) and $($script:catalog)"
+        Wait-Until { ((Topics) -contains $script:wave) -and ((Topics) -contains $script:catalog) } 180 'the producers to create their topics'
+        Start-Sampler "$mmdd`_live" $uc1Live (Get-SamplerSeconds 'day1')
+        $job1 = Start-Uc1 $uc1Live "$mmdd`_live" (Uc1Args $liveRun 'live' $trigLive)
+        $job2 = Start-Spark $uc4Live '768m' (Uc4Args $liveRun 'live' $trigLive) "$mmdd`_live_uc4" ''
+        Wait-Until { $pw.HasExited -and $pc.HasExited } 2700 'the producers to finish the day'
+        $total = End-Offsets $script:wave
+        Say "producers exit (waveform $($pw.ExitCode), catalog $($pc.ExitCode)); $($script:wave) holds $total messages, $($script:catalog) $(End-Offsets $script:catalog)"
+        Stage-Seconds "$d producers" $t0
+        if ($pw.ExitCode -ne 0 -or $pc.ExitCode -ne 0) { Stop-All 'a producer failed' }
+        if ($total -lt [long]$minTotal) { Stop-All "$($script:wave) holds $total messages, fewer than $minTotal" }
+        Wait-Until { $job1.HasExited -or (Consumed "$log`_$mmdd`_live_out.txt") -ge $total } 900 'UC1 to consume the topic'
+        Stage-Seconds "$d UC1 caught up" $t0
+        if (-not $job1.HasExited) { & docker exec $uc1Live touch /tmp/stop | Out-Null }
+        Wait-Until { $job1.HasExited } 400 'UC1 to stop'
+        Say "UC1 exit $($job1.ExitCode), consumed $(Consumed "$log`_$mmdd`_live_out.txt") of $total, $(Batches "$log`_$mmdd`_live_out.txt") batch records"
+        if ($job1.ExitCode -ne 0) { Stop-All 'UC1 failed' }
+        Close-Topic $trigLive "$mmdd`_live"
+        $target = (End-Offsets $trigLive) + (End-Offsets $script:catalog)
+        Say "trigger topic closed ($(End-Offsets $trigLive) messages); the UC2+UC4 job has to reach offset sum $target"
+        Wait-Until { $job2.HasExited -or (Consumed "$log`_$mmdd`_live_uc4_out.txt") -ge $target } 900 'the UC2+UC4 job to read both topics'
+        & docker exec $uc4Live touch /tmp/stop | Out-Null
+        Wait-Until { $job2.HasExited } 240 'the UC2+UC4 job to stop'
+        Say "UC2+UC4 exit $($job2.ExitCode), consumed $(Consumed "$log`_$mmdd`_live_uc4_out.txt") of $target"
+        Stage-Seconds "$d live chain (producers, UC1, UC2+UC4)" $t0
+        Stop-Sampler
+        Stage-Stats "$mmdd`_live"
+        if ($job2.ExitCode -ne 0) { Stop-All 'the UC2+UC4 job failed' }
+        Spark-Job "$mmdd`_finalize_live" "seismic-p7g-fin-$mmdd-live" @('finalize_run', '--run-id', $liveRun, '--output-root', $outRoot, '--work-root', $script:work) 900
+        # what the bounded session of this day has to find again
+        @("wave $total", "catalog $(End-Offsets $script:catalog)") | Set-Content $liveTopics -Encoding ascii
+    }
+    if ($stage -eq 'bounded') {
+        # the bounded session starts only after the live session of the day has ended without an abort, on the topics it left
+        if (-not (Test-Path -LiteralPath $liveDone)) { Stop-All "the live session of $d has not finished ($liveDone is missing)" }
+        if (-not (Test-Path -LiteralPath $liveTopics)) { Stop-All "$liveTopics is missing" }
+        if (-not (@($listing | Where-Object { $_ -like "*bounded/experiment_runs/part-$liveRun.parquet*" }).Count)) { Stop-All "the experiment_runs row of $liveRun is not in /seismic" }
+        if (@($listing | Where-Object { $_ -like "*part-$boundedRun-*" }).Count) { Stop-All "files of $boundedRun exist in /seismic already: stopped, nothing is overwritten" }
+        $left = @(Get-Content $liveTopics)
+        $total = End-Offsets $script:wave
+        if ($left[0] -ne "wave $total" -or $left[1] -ne "catalog $(End-Offsets $script:catalog)") { Stop-All "the topics of $d are not as the live session left them ($($left -join ', '); wave now $total)" }
+        Say "topics of $d as the live session left them ($($left -join ', '))"
+    }
+    if ($stage -in 'bounded', 'both') {
+        # ---- bounded, the same topics
+        New-Topic $trigBounded
+        $t1 = Get-Date
+        Start-Sampler "$mmdd`_bounded" $uc1Bounded (Get-SamplerSeconds 'day2')
+        $job = Start-Uc1 $uc1Bounded "$mmdd`_bounded" (Uc1Args $boundedRun 'bounded' $trigBounded)
+        Wait-Until { $job.HasExited } 1800 'UC1 bounded'
+        Say "UC1 bounded exit $($job.ExitCode), consumed $(Consumed "$log`_$mmdd`_bounded_out.txt") of $total, $(Batches "$log`_$mmdd`_bounded_out.txt") batch records"
+        Stage-Seconds "$d UC1 bounded" $t1
+        if ($job.ExitCode -ne 0) { Stop-All 'UC1 bounded failed' }
+        Close-Topic $trigBounded "$mmdd`_bounded"
+        $t2 = Get-Date
+        $job4 = Start-Spark $uc4Bounded '768m' (Uc4Args $boundedRun 'bounded' $trigBounded) "$mmdd`_bounded_uc4" ''
+        Wait-Until { $job4.HasExited } 1800 'UC2+UC4 bounded'
+        Say "UC2+UC4 bounded exit $($job4.ExitCode)"
+        Stage-Seconds "$d UC2+UC4 bounded" $t2
+        Stop-Sampler
+        Stage-Stats "$mmdd`_bounded"
+        if ($job4.ExitCode -ne 0) { Stop-All 'UC2+UC4 bounded failed' }
+        Spark-Job "$mmdd`_finalize_bounded" "seismic-p7g-fin-$mmdd-bounded" @('finalize_run', '--run-id', $boundedRun, '--output-root', $outRoot, '--work-root', $script:work) 900
     }
     $script:jobName = $null
-    Stage-Seconds "$d whole day (live, bounded, finalize)" $t0
+    Stage-Seconds "$d $stage part (producers, jobs, finalize)" $t0
+}
+# ---------------------------------------------------------------------------------------------- diagnostic: bounded UC1 alone (7g revision, step 1)
+# One waveform producer (the day, 40 stations, --speed max) into a scratch topic, then bounded UC1 ALONE in a fresh container (no live run before it), output
+# root below /spike, with the container sampler (memory.stat, per-process RSS), the GC log, NMT and the smaps of the JVM at three batch counts. -Label d1 is
+# the setting of the aborted run; -Label d2 with -BoundedMaxOffsets N passes the bounded-only switch --bounded-max-offsets-per-trigger. Afterwards the output is
+# exported and compared with the bounded UC1 tables of Run C (7f) for the same day. Nothing is written to /seismic.
+function Nmt([string]$when) {
+    $cur = & docker exec $script:jobName cat /sys/fs/cgroup/memory.current 2>$null
+    if (-not $cur -or [long]$cur -gt 1800MB) { Say "native memory summary at $when skipped (memory.current=$cur)"; return }
+    $t = (Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ss.fffZ')
+    $o = & docker exec $script:jobName jcmd -J-Xmx24m -J-XX:TieredStopAtLevel=1 0 VM.native_memory summary 2>&1
+    @("== $when $t") + $o | Add-Content "$log`_nmt.txt" -Encoding ascii
+    & docker exec $script:jobName sh -c 'for d in /proc/[0-9]*; do read -r c < $d/comm; [ $c = java ] && cat $d/smaps; done' 2>$null | Set-Content "$log`_smaps_$when.txt" -Encoding ascii
+    Say "native memory summary and smaps taken at $when (memory.current $([math]::Round([long]$cur / 1MB)) MiB)"
+}
+function Run-Diag {
+    $mmdd = $Day.Substring(5).Replace('-', '')
+    $script:wave = "p6.p7g-$tp-$mmdd.waveform.chunks"; $script:waveLog = "p7g_${tp}_${mmdd}_wave_log.jsonl"
+    $w = & $dayWindow $Day
+    $diagRoot = "/spike/phase7/p7g-$tp/diag-$Label"
+    $run = "p7g-diag-$Label"; $container = "seismic-uc1-p7g-diag-$Label"; $trig = "p6.p7g-$tp-$mmdd.$Label.triggers"
+    if (Test-Path -LiteralPath "out\replay\$($script:waveLog)") { Stop-All "out\replay\$($script:waveLog) exists: use a new -Tag" }
+    if ($env:REPLAY_MEMORY) { Stop-All 'REPLAY_MEMORY is set: the producer runs with the default of replay.ps1' }
+    New-Topic $trig
+    $t0 = Get-Date
+    $pw = Start-Process powershell -PassThru -WindowStyle Hidden -RedirectStandardOutput "$log`_producer_wave_out.txt" -RedirectStandardError "$log`_producer_wave_err.txt" `
+        -ArgumentList '-NoProfile', '-File', 'scripts\replay.ps1', 'run_producer', 'waveform', $script:wave, '--bootstrap', 'kafka:19092', '--stations', 'all', '--start', $w[0], '--end', $w[1],
+        '--speed', 'max', '--wall-zero', "$([long]([DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds()))", '--data-dir', '/cache', '--log', "/out/replay/$($script:waveLog)"
+    $null = $pw.Handle
+    Say "diag $Label ($Day): the waveform producer started (speed max, 40 stations) into $($script:wave)"
+    Wait-Until { $pw.HasExited } 2700 'the producer to finish the day'
+    $total = End-Offsets $script:wave
+    Say "producer exit $($pw.ExitCode); $($script:wave) holds $total messages"
+    Stage-Seconds 'producer' $t0
+    if ($pw.ExitCode -ne 0) { Stop-All 'the producer failed' }
+    if ($total -ne 4276481) { Stop-All "$($script:wave) holds $total messages, not 4276481 (Run C)" }
+    $a = @('--topic', $script:wave, '--output-root', "$diagRoot/seismic", '--work-root', "$diagRoot/work", '--replay-log', "/out/replay/$($script:waveLog)", '--uc4-features', '--model', $model,
+           '--mode', 'bounded', '--run-id', $run, '--triggers-topic', $trig, '--progress-log')
+    if ($BoundedMaxOffsets -gt 0) { $a += '--bounded-max-offsets-per-trigger', "$BoundedMaxOffsets" }
+    Say "bounded UC1 alone: $run, container $container, output root $diagRoot/seismic, bounded max offsets per trigger: $(if ($BoundedMaxOffsets -gt 0) { $BoundedMaxOffsets } else { 'the rule file default (50,000)' })"
+    Start-Sampler 'uc1' $container (Get-SamplerSeconds 'day2')
+    $t1 = Get-Date
+    $job = Start-Uc1 $container 'uc1' $a
+    $outFile = "$log`_uc1_out.txt"
+    foreach ($n in 20, 45, 70) {
+        Wait-Until { $job.HasExited -or (Batches $outFile) -ge $n } 1800 "UC1 bounded to reach batch $n"
+        if (-not $job.HasExited) { Nmt "batch$n" }
+    }
+    Wait-Until { $job.HasExited } 1800 'UC1 bounded'
+    Say "UC1 bounded exit $($job.ExitCode), consumed $(Consumed $outFile) of $total, $(Batches $outFile) batch records"
+    Stage-Seconds 'UC1 bounded alone' $t1
+    Stop-Sampler
+    if ($job.ExitCode -ne 0) { Stop-All 'UC1 bounded failed' }
+    $script:jobName = $null
+    & "$PSScriptRoot\export-hdfs.ps1" -Path "$diagRoot/seismic" -Name "p7g-diag-$tp-$Label"; Must 'export of the diagnostic output'
+    $c = & $py -B scripts\p7g_compare_bounded.py --a-export "out\export\p7g-diag-$tp-$Label\seismic" --a-run $run --b-export 'out\export\p7f-c-a-chain\tables' --b-run 'p6-p7f-c-bounded-a' --out "out\p7g\$Tag-diag-$Label`_rows_vs_runc.json"
+    Say "bounded rows against Run C bounded (exit ${LASTEXITCODE}): $c"
+    if ($LASTEXITCODE -ne 0) { $script:exitCode = 1 }
 }
 # ---------------------------------------------------------------------------------------------- UC3 once
 function Run-Uc3 {
@@ -502,9 +589,11 @@ if (Test-Path -LiteralPath $prevListing) {
 if ($smoke) { & $hdfs -Script hdfs-exists.sh -Path $outRoot | Out-Null; if ($LASTEXITCODE -eq 0) { Stop-All "$outRoot exists: use a new -Tag" } }
 Say 'services healthy; /seismic listed'
 $sessionSeconds = switch ($Kind) {
-    'day'   { (Get-SamplerSeconds 'day1') + (Get-SamplerSeconds 'day2') }
+    'live'  { Get-SamplerSeconds 'day1' }
+    'bounded' { Get-SamplerSeconds 'day2' }
     'uc3'   { Get-SamplerSeconds 'uc3' }
     'serve' { (Get-SamplerSeconds 'serve') + 3600 }
+    'diag'  { (Get-SamplerSeconds 'day1') + (Get-SamplerSeconds 'day2') }
     'smoke' { (Get-SamplerSeconds 'day1') + (Get-SamplerSeconds 'day2') + (Get-SamplerSeconds 'uc3') + (Get-SamplerSeconds 'serve') + 3600 }
 }
 Start-VmMon $sessionSeconds
@@ -513,12 +602,13 @@ $sessionStart = Get-Date
 # ---------------------------------------------------------------------------------------------- the session
 $dayWindow = { param($d) @("${d}T00:00:00Z", ([DateTime]::Parse("${d}T00:00:00Z").ToUniversalTime().AddDays(1)).ToString('yyyy-MM-ddTHH:mm:ssZ')) }
 $newPrefix = $prefix
-if ($Kind -eq 'day') {
+if ($Kind -in 'live', 'bounded') {
     $w = & $dayWindow $Day
-    Run-Day $Day $w[0] $w[1] '1000000'
+    Run-Day $Day $w[0] $w[1] '1000000' $Kind
     $newPrefix = "$prefix$($Day.Substring(5).Replace('-', ''))-"
 }
 if ($Kind -eq 'uc3') { Run-Uc3; $newPrefix = "${prefix}uc3-" }
+if ($Kind -eq 'diag') { Run-Diag }
 if ($Kind -eq 'smoke') {
     $sd = $SmokeFrom.Substring(0, 10)
     $smokeEnd = ([DateTime]::Parse($SmokeFrom).ToUniversalTime().AddMinutes($SmokeMinutes)).ToString('yyyy-MM-ddTHH:mm:ssZ')
@@ -527,7 +617,7 @@ if ($Kind -eq 'smoke') {
     Run-Serve @($sd) "$log`_seismic_before.txt"
 }
 if ($Kind -eq 'serve') {
-    $baseline = "out\p7g\$Tag-day-$($Days[0].Substring(5).Replace('-', ''))_seismic_before.txt"
+    $baseline = "out\p7g\$Tag-live-$($Days[0].Substring(5).Replace('-', ''))_seismic_before.txt"
     if (-not (Test-Path -LiteralPath $baseline)) { Stop-All "the listing before the first day ($baseline) is missing" }
     Run-Serve $Days $baseline
 }
@@ -544,12 +634,13 @@ Say 'no service restart'
 Seismic-Listing "$log`_seismic_after.txt"
 $r = Listing-Diff "$log`_seismic_before.txt" "$log`_seismic_after.txt" $newPrefix "$log`_session_diff.json"
 if ($r.rc -ne 0) { Stop-All '/seismic listing diff: something existing was removed or changed, or a file of no run of this session appeared' }
-if ($Kind -in 'day', 'uc3' -and $r.json.new_files -lt 1) { Stop-All 'the session added no file to /seismic' }
+if ($Kind -eq 'diag' -and $r.json.new_files -ne 0) { Stop-All 'the diagnostic stage changed /seismic' }
+if ($Kind -in 'live', 'bounded', 'uc3' -and $r.json.new_files -lt 1) { Stop-All 'the session added no file to /seismic' }
 if ($Kind -eq 'serve' -and $r.json.new_files -ne 0) { Stop-All 'the serve stage changed /seismic' }
 if ($Kind -eq 'smoke') { Say "smoke: /seismic itself is untouched (diff exit $($r.rc), $($r.json.new_files) new files)"; if ($r.json.new_files -ne 0) { Stop-All 'the smoke wrote to /seismic' } }
 if ($Kind -eq 'serve') {
-    $baseline = "out\p7g\$Tag-day-$($Days[0].Substring(5).Replace('-', ''))_seismic_before.txt"
-    $whole = Listing-Diff $baseline "$log`_seismic_after.txt" 'p7-exp1-' "$log`_experiment_diff.json"
+    $baseline = "out\p7g\$Tag-live-$($Days[0].Substring(5).Replace('-', ''))_seismic_before.txt"
+    $whole = Listing-Diff $baseline "$log`_seismic_after.txt" $prefix "$log`_experiment_diff.json"
     if ($whole.rc -ne 0) { Stop-All 'the /seismic listing diff over the whole experiment found a removed or changed file' }
     Say "the whole experiment: $($whole.json.new_files) new files, $($whole.json.new_folders) new folders; nothing removed, nothing changed (size, time, checksum)"
 }
