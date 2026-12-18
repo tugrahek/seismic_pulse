@@ -13,6 +13,13 @@
 #                 their raw cgroup files, reconcile.py per day and for UC3, the course scorer per run id
 #   -Kind smoke   all three on a scratch root (p7-smk-* run ids, /spike/phase7/p7g-smoke-<Tag>/seismic, scratch Hive tables), a short window (-SmokeFrom,
 #                 -SmokeMinutes) and UC3 stopped after 20,000 offsets without a bounded run; /seismic is only listed
+# 8d (14-day completion, blocks of whole days driven by scripts/p8d.ps1; every default below is unchanged when none of the new switches is given):
+#   -ExpectedMessages N given    the live session stops unless the waveform topic holds exactly N messages after the producer (N derived per day from the files)
+#   -LightListing                the /seismic listings before and after the session carry no checksums (list-seismic-light.sh); -FullBefore / -FullAfter keep
+#                                the full listing (with checksums) for the first session of a block and for the last one; the diffs then compare the checksum only
+#                                where both listings have it (--checksums auto)
+#   -PrevListingFile F           the listing the first session of a new tag has to find again (the last full listing of the block before)
+#   -PrefixMap 'a..b=p7-exp1b-,c=p7-exp1c-,d..e=p8-' (serve)   the run id prefix of every day, -Uc3Prefix the one of UC3; Hive counts and the whole-experiment diff then cover all of them
 # Guards of 7f (scripts/p7f-guard.ps1): power watchdog and keep-awake, UC1 memory guard (1,900 MiB), OOM scan of every job log, samplers for the length of the
 # stage, VM sampler, -ExpectedHead (the commit the session must run on; required), rules hash before and after, no service restart.
 # A failure stops the session (Stop-All): the producers and jobs are killed, the /seismic listing is taken, the cluster is stopped (compose stop) and what was
@@ -23,7 +30,8 @@ param([Parameter(Mandatory)][ValidateSet('live', 'bounded', 'uc3', 'serve', 'smo
       [string]$Tag = 'a', [string]$Day = '2019-07-04', [string[]]$Days = @('2019-07-04', '2019-07-05', '2019-07-06', '2019-07-07'),
       [string]$SmokeFrom = '2019-07-06T03:17:00Z', [int]$SmokeMinutes = 5, [int]$LeadSeconds = 300, [int]$MsckBatch = 100, [switch]$SkipExport,
       [string]$RunPrefix = '', [string]$Label = 'd1', [int]$BoundedMaxOffsets = 0,
-      [string]$ReuseTag = '', [long]$ExpectedMessages = 4276481, [string]$OtherPrefix = '', [string[]]$OtherPrefixDays = @(), [string]$BaselineListing = '')
+      [string]$ReuseTag = '', [long]$ExpectedMessages = 4276481, [string]$OtherPrefix = '', [string[]]$OtherPrefixDays = @(), [string]$BaselineListing = '',
+      [switch]$LightListing, [switch]$FullBefore, [switch]$FullAfter, [string]$PrevListingFile = '', [string[]]$PrefixMap = @(), [string]$Uc3Prefix = '')
 $ErrorActionPreference = 'Continue'
 $root = Split-Path -Parent $PSScriptRoot
 Set-Location $root
@@ -38,6 +46,10 @@ $rulesHash = '83a631c1e2ae6823a228f4bf08264567c45968c11eba6e773eabe88b00586eb3'
 $Days = @($Days | ForEach-Object { $_ -split ',' } | Where-Object { $_ })
 $otherDays = @($OtherPrefixDays | ForEach-Object { $_ -split ',' } | Where-Object { $_ })     # powershell -File passes 'a,b' as one string
 $smoke = ($Kind -eq 'smoke')
+$expectedGiven = $PSBoundParameters.ContainsKey('ExpectedMessages')                # 8d: an explicit count is checked against the topic, the default is only the diag's
+$pmap = @($PrefixMap | ForEach-Object { $_ -split ',' } | Where-Object { $_ })       # not assigned to the parameter itself (case-insensitive names, test_p7g_harness)
+$lightBefore = $LightListing -and -not $FullBefore; $lightAfter = $LightListing -and -not $FullAfter
+$sumMode = if ($LightListing) { 'auto' } else { 'always' }
 $prefix = if ($smoke) { 'p7-smk-' } else { 'p7-exp1-' }                          # run ids of this session
 if ($RunPrefix) { $prefix = $RunPrefix }                                          # the rerun after the abort of day 1 uses p7-exp1b-
 $tp = if ($smoke) { "smk$Tag" } else { $Tag }                                    # topics and logs of the replay
@@ -224,10 +236,15 @@ function Cgroup([string]$container, [string]$label) {
     $o = foreach ($f in 'memory.current', 'memory.peak', 'memory.max', 'memory.events') { "== $f"; & docker exec $container cat "/sys/fs/cgroup/$f" }
     $o | Set-Content "$log`_cgroup_$label.txt" -Encoding ascii
 }
-function Seismic-Listing([string]$file) { & $hdfs -Script list-seismic.sh -Out $file; Must "listing of /seismic ($file)" }
+function Seismic-Listing([string]$file, [switch]$Light) {
+    $script = if ($Light) { 'list-seismic-light.sh' } else { 'list-seismic.sh' }
+    $t = Get-Date
+    & $hdfs -Script $script -Out $file; Must "listing of /seismic ($file)"
+    if ($LightListing) { Say ("listing {0} ({1}): {2} s" -f $file, $(if ($Light) { 'light, no checksums' } else { 'full, with checksums' }), [math]::Round(((Get-Date) - $t).TotalSeconds)) }
+}
 # the diff of two listings of /seismic (scripts/p7g_listing_diff.py): nothing removed or changed, new files only of the given prefix
 function Listing-Diff([string]$before, [string]$after, [string]$newPrefix, [string]$outFile) {
-    $line = & $py -B scripts\p7g_listing_diff.py --before $before --after $after --new-prefix $newPrefix --out $outFile
+    $line = & $py -B scripts\p7g_listing_diff.py --before $before --after $after --new-prefix $newPrefix --out $outFile --checksums $sumMode
     $rc = $LASTEXITCODE
     Say "/seismic listing diff ($before -> $after, new prefix $newPrefix) exit ${rc}: $line"
     return @{ rc = $rc; json = ($line | ConvertFrom-Json) }
@@ -288,6 +305,10 @@ function Run-Day([string]$d, [string]$start, [string]$end, [string]$minTotal, [s
         Stage-Seconds "$d producers" $t0
         if ($pw.ExitCode -ne 0 -or $pc.ExitCode -ne 0) { Stop-All 'a producer failed' }
         if ($total -lt [long]$minTotal) { Stop-All "$($script:wave) holds $total messages, fewer than $minTotal" }
+        if ($expectedGiven) {
+            if ($total -ne $ExpectedMessages) { Stop-All "$($script:wave) holds $total messages, not the $ExpectedMessages derived from the files of the day" }
+            Say "waveform topic holds $total messages = the $ExpectedMessages derived from the files of the day (chunks + heartbeats, gaps subtracted)"
+        }
         Wait-Until { $job1.HasExited -or (Consumed "$log`_$mmdd`_live_out.txt") -ge $total } 900 'UC1 to consume the topic'
         Stage-Seconds "$d UC1 caught up" $t0
         if (-not $job1.HasExited) { & docker exec $uc1Live touch /tmp/stop | Out-Null }
@@ -456,12 +477,16 @@ function Run-Serve([string[]]$dayList, [string]$baseline) {
     }
     # the run ids of the experiment by group (a day, UC3)
     $groups = [ordered]@{}
+    $dayPrefix = @{}
+    if ($pmap.Count) { foreach ($l in @(& $py -B scripts\p8_plan.py prefix-map --map ($pmap -join ','))) { $kv = "$l".Split(' '); $dayPrefix[$kv[0]] = $kv[1] } }
     foreach ($d in $dayList) {
         $m = $d.Substring(5).Replace('-', '')
         $dp = if ($OtherPrefix -and ($otherDays -contains $d)) { $OtherPrefix } else { $prefix }       # 7g: days 07-04 to 07-06 are p7-exp1b-*, 07-07 is p7-exp1c-*
+        if ($dayPrefix.Count) { if (-not $dayPrefix.ContainsKey($m)) { Stop-All "$d is not in -PrefixMap" }; $dp = $dayPrefix[$m] }     # 8d: one prefix per day
         $groups[$m] = @("$dp$m-live", "$dp$m-bounded")
     }
     $groups['uc3'] = @(if ($smoke) { "${prefix}uc3-live" } else { "${prefix}uc3-live"; "${prefix}uc3-bounded" })    # @(): a single run id stays an array
+    if ($Uc3Prefix) { $groups['uc3'] = @("${Uc3Prefix}uc3-live", "${Uc3Prefix}uc3-bounded") }          # 8d: UC3 is p7-exp1c-uc3-*, not <prefix>uc3-*
     $allIds = @($groups.Values | ForEach-Object { $_ })
     foreach ($g in $groups.Keys) {
         $o = & $py -B scripts\p7g_subset.py --export $seismicExport --run-id @($groups[$g]) --out "$subRoot\$g\seismic"
@@ -516,7 +541,13 @@ function Run-Serve([string[]]$dayList, [string]$baseline) {
             if ($vrc -ne 0) { Stop-All "partition count of $ht does not equal the export: $v" }
         }
         $ids = @($s.ids) -join ','
-        [void](Query "count_$($s.k)" "SELECT run_id, count(*) FROM $ht WHERE run_id LIKE '$($prefix.Substring(0, 7))%' GROUP BY run_id")
+        if ($pmap.Count) {
+            # 8d: one GROUP BY run_id query per table over the run ids of all prefixes of the experiment
+            $likeAny = (& $py -B scripts\p8_plan.py like --map ($pmap -join ',') --uc3 $Uc3Prefix)
+            [void](Query "count_$($s.k)" "SELECT run_id, count(*) FROM $ht WHERE $likeAny GROUP BY run_id")
+        } else {
+            [void](Query "count_$($s.k)" "SELECT run_id, count(*) FROM $ht WHERE run_id LIKE '$($prefix.Substring(0, 7))%' GROUP BY run_id")
+        }
         $c = & $py -B scripts\p7g_hive.py counts --hive "$log`_q_count_$($s.k).tsv" --subsets $subRoot --table $s.et --run-ids $ids
         $crc = $LASTEXITCODE
         Add-Content "$log`_counts.jsonl" "$($s.k) $ht $c" -Encoding ascii
@@ -611,10 +642,12 @@ Wait-Until { @($services | Where-Object { (& docker inspect $_ --format '{{.Stat
 $before = Service-State
 $since = (& docker info --format '{{.SystemTime}}').Substring(0, 19) + 'Z'
 $seisBefore = @(Topics | Where-Object { $_ -like 'seis.*' }).Count
-Seismic-Listing "$log`_seismic_before.txt"
-if (Test-Path -LiteralPath $prevListing) {
+Seismic-Listing "$log`_seismic_before.txt" -Light:$lightBefore
+$prevRead = if ($PrevListingFile) { $PrevListingFile } else { $prevListing }      # 8d: the first session of a new tag reads the last listing of the block before
+if ($PrevListingFile -and -not (Test-Path -LiteralPath $PrevListingFile)) { Stop-All "-PrevListingFile $PrevListingFile does not exist" }
+if (Test-Path -LiteralPath $prevRead) {
     # what the last session of this experiment left must still be there, unchanged
-    $r = Listing-Diff $prevListing "$log`_seismic_before.txt" $prefix "$log`_prev_diff.json"
+    $r = Listing-Diff $prevRead "$log`_seismic_before.txt" $prefix "$log`_prev_diff.json"
     if ($r.rc -ne 0) { Stop-All '/seismic changed between the sessions' }
 }
 if ($smoke) { & $hdfs -Script hdfs-exists.sh -Path $outRoot | Out-Null; if ($LASTEXITCODE -eq 0) { Stop-All "$outRoot exists: use a new -Tag" } }
@@ -664,7 +697,7 @@ Say "oom events: $oom"
 if (Compare-Object $before $after) { Say "SERVICE STATE CHANGED: $($before -join ' | ') -> $($after -join ' | ')"; Stop-All 'a service restarted' }
 if ($oom -ne 0) { Stop-All 'an OOM event occurred' }
 Say 'no service restart'
-Seismic-Listing "$log`_seismic_after.txt"
+Seismic-Listing "$log`_seismic_after.txt" -Light:$lightAfter
 $r = Listing-Diff "$log`_seismic_before.txt" "$log`_seismic_after.txt" $newPrefix "$log`_session_diff.json"
 if ($r.rc -ne 0) { Stop-All '/seismic listing diff: something existing was removed or changed, or a file of no run of this session appeared' }
 if ($Kind -eq 'diag' -and $r.json.new_files -ne 0) { Stop-All 'the diagnostic stage changed /seismic' }
@@ -674,7 +707,10 @@ if ($Kind -eq 'smoke') { Say "smoke: /seismic itself is untouched (diff exit $($
 if ($Kind -eq 'serve') {
     $baseline = "out\p7g\$Tag-live-$($Days[0].Substring(5).Replace('-', ''))_seismic_before.txt"
     if ($BaselineListing) { $baseline = $BaselineListing }
+    if ($pmap.Count) { $prefix = (& $py -B scripts\p8_plan.py prefixes --map ($pmap -join ',') --uc3 $Uc3Prefix) }      # 8d: all prefixes (p7-exp1b-,p7-exp1c-,p8-)
+    else {
     $prefix = $prefix.Substring(0, 7)      # p7-exp1: the new files of the experiment are p7-exp1b-* (07-04 to 07-06) and p7-exp1c-* (07-07)
+    }
     $whole = Listing-Diff $baseline "$log`_seismic_after.txt" $prefix "$log`_experiment_diff.json"
     if ($whole.rc -ne 0) { Stop-All 'the /seismic listing diff over the whole experiment found a removed or changed file' }
     Say "the whole experiment: $($whole.json.new_files) new files, $($whole.json.new_folders) new folders; nothing removed, nothing changed (size, time, checksum)"

@@ -9,7 +9,7 @@
 # Every "docker exec seismic-namenode-1 hdfs ..." starts a client JVM inside the NameNode's cgroup (one -test: +150 MiB for a second).
 # The output file is ASCII (CRLF line ends from Set-Content); its content equals the old docker exec redirection.
 param(
-    [ValidateSet('list-hdfs.sh', 'list-seismic.sh', 'hdfs-exists.sh', 'hdfs-run.sh')][string]$Script = 'hdfs-run.sh',
+    [ValidateSet('list-hdfs.sh', 'list-seismic.sh', 'list-seismic-light.sh', 'hdfs-exists.sh', 'hdfs-run.sh')][string]$Script = 'hdfs-run.sh',
     [string]$Command = '',
     [string]$Path = '',
     [string]$Out = ''

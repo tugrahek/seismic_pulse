@@ -5,7 +5,10 @@
   foreign   a new file whose name does not start with part-<new run id prefix> (a file of nobody's new run)
   added     new files, counted per table folder and per run id
 
-  p7g_listing_diff.py --before F --after F --new-prefix p7-exp1- [--out F]
+  p7g_listing_diff.py --before F --after F --new-prefix p7-exp1- [--out F] [--checksums always|auto|never]
+
+--new-prefix may be a comma list (p7-exp1b-,p7-exp1c-,p8-: the prefixes of the run ids of the 14-day experiment). --checksums: always (default) compares the HDFS
+checksum of every file; auto compares it only when both listings carry checksums (a light listing of 8d has none: size and time are compared); never skips it.
 
 Exit code 0 when nothing was removed, changed or foreign; 1 otherwise."""
 from __future__ import annotations
@@ -39,7 +42,10 @@ def parse(lines) -> dict:
     return {p: (v[0], v[1], v[2], sums.get(p)) for p, v in out.items()}
 
 
-def diff(before: dict, after: dict, new_prefix: str) -> dict:
+def diff(before: dict, after: dict, new_prefix: str, checksums: str = "always") -> dict:
+    prefixes = [x for x in new_prefix.split(",") if x]
+    if checksums == "auto":
+        checksums = "always" if any(v[3] for v in before.values()) and any(v[3] for v in after.values()) else "never"
     removed = sorted(p for p in before if p not in after)
     changed, foreign = [], []
     added = Counter()
@@ -47,7 +53,7 @@ def diff(before: dict, after: dict, new_prefix: str) -> dict:
         a = after.get(p)
         if a is None:
             continue
-        if kind == "-" and (a[1] != size or a[2] != mtime or a[0] != kind or a[3] != checksum):
+        if kind == "-" and (a[1] != size or a[2] != mtime or a[0] != kind or (checksums != "never" and a[3] != checksum)):
             changed.append(p)
         if kind == "d" and a[0] != "d":
             changed.append(p)
@@ -55,11 +61,11 @@ def diff(before: dict, after: dict, new_prefix: str) -> dict:
         if p in before or kind != "-":
             continue
         name = p.rsplit("/", 1)[1]
-        if not name.startswith("part-" + new_prefix):
+        if not any(name.startswith("part-" + x) for x in prefixes):
             foreign.append(p)
             continue
         table = re.sub(r"/(?:\w+=[^/]*/)*[^/]+$", "", p)
-        run = re.match(r"part-(" + re.escape(new_prefix) + r".+?)(?:-[bs]\d+.*|\.\w+)$", name)
+        run = re.match(r"part-((?:" + "|".join(re.escape(x) for x in prefixes) + r").+?)(?:-[bs]\d+.*|\.\w+)$", name)
         added[(table, run.group(1) if run else name)] += 1
     new_dirs = sum(1 for p, (k, _s, _m, _c) in after.items() if k == "d" and p not in before)
     return {"ok": not (removed or changed or foreign), "removed": removed, "changed": sorted(changed), "foreign": sorted(foreign),
@@ -75,6 +81,7 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--after", required=True)
     ap.add_argument("--new-prefix", required=True)
     ap.add_argument("--out")
+    ap.add_argument("--checksums", choices=["always", "auto", "never"], default="always")
     a = ap.parse_args(argv[1:])
     with open(a.before, encoding="utf-8", errors="replace") as f:
         before = parse(f)
@@ -83,7 +90,7 @@ def main(argv: list[str]) -> int:
     if not before:
         print("the listing before has no entries", file=sys.stderr)
         return 2
-    r = diff(before, after, a.new_prefix)
+    r = diff(before, after, a.new_prefix, a.checksums)
     text = json.dumps(r, indent=1)
     if a.out:
         with open(a.out, "w", encoding="utf-8") as f:
