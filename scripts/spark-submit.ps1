@@ -25,8 +25,11 @@ if ($env:SPARK_RUN_NAME) { $nameArgs = @('--name', $env:SPARK_RUN_NAME) }
 # SPARK_MALLOC_ARENA_MAX sets another number for any job; the value "default" restores glibc's limit.
 $arena = if ($env:SPARK_MALLOC_ARENA_MAX) { $env:SPARK_MALLOC_ARENA_MAX } elseif ($job -eq 'uc1_triggers') { '2' } else { '' }
 if ($arena -and $arena -ne 'default') { $nameArgs += @('-e', "MALLOC_ARENA_MAX=$arena") }
+# Phase 7h: the number of task threads of local mode. SPARK_LOCAL_CORES (an integer, Experiment 5: 1, 2 and 4) sets local[N]; unset, the master is local[2] as before.
+$cores = if ($env:SPARK_LOCAL_CORES) { $env:SPARK_LOCAL_CORES } else { '2' }
+if ($cores -notmatch '^[1-9][0-9]?$') { [Console]::Error.WriteLine("SPARK_LOCAL_CORES must be a whole number from 1 to 99, not '$cores'"); exit 2 }
 & "$PSScriptRoot\compose.ps1" run --rm -T @nameArgs -e "CODE_COMMIT=$commit" spark /opt/spark/bin/spark-submit `
-    --master 'local[2]' --driver-memory $driverMemory `
+    --master "local[$cores]" --driver-memory $driverMemory `
     --driver-java-options $javaOptions `
     "/work/src/jobs/$job.py" @rest
 exit $LASTEXITCODE

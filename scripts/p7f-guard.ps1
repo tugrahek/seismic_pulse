@@ -51,3 +51,66 @@ function Read-OomScan {
     $next = [math]::Max($Position, $Position + $n - 32)
     return [pscustomobject]@{ Found = ($text.Contains('OutOfMemoryError') -or $text.Contains('GC overhead')); Position = $next }
 }
+# Phase 7h (harness only): the memory guard of any Spark container (the UC3 container beside the UC1 container) and the host CPU line of the session log.
+#   Get-ContainerGuardVerdict  the verdict of Get-Uc1GuardVerdict for a container with another name in the reason; Get-Uc3GuardVerdict is the UC3 container (1,900 MiB of
+#                              its 2,048 MiB; the UC3 backtests of 7g peaked at 1,842 MiB, which no guard watched)
+#   Get-ProcessCpuTop          the top processes of the CPU time between two snapshots (name -> CPU seconds of the processes of that name)
+#   Format-HostCpuLine         the line that goes into the session log: the total of the host and its top processes
+#   Get-ProcessCpuSnapshot, Get-HostCpuTotal   the two readings of the Windows host (a snapshot of the CPU seconds per process name, the total busy percent)
+function Get-ContainerGuardVerdict {
+    param([string]$UsageText, [string]$Name = 'UC1', [double]$LimitMiB = 1900)
+    if (-not $UsageText) { return [pscustomobject]@{ Abort = $false; Mib = $null; Reason = '' } }
+    $mib = ConvertTo-Mib ($UsageText.Split('/')[0])
+    if ($mib -gt $LimitMiB) {
+        return [pscustomobject]@{ Abort = $true; Mib = $mib; Reason = "$Name memory guard: the $Name container uses $mib MiB, more than $([int]$LimitMiB) MiB" }
+    }
+    return [pscustomobject]@{ Abort = $false; Mib = $mib; Reason = '' }
+}
+function Get-Uc3GuardVerdict {
+    param([string]$UsageText, [double]$LimitMiB = 1900)
+    return Get-ContainerGuardVerdict -UsageText $UsageText -Name 'UC3' -LimitMiB $LimitMiB
+}
+# $Before and $After: hashtables process name -> CPU seconds (Get-ProcessCpuSnapshot); a name missing in $Before counts from zero (a process that started in the
+# window); the percent is of the whole machine ($Cores logical processors for $ElapsedSeconds)
+function Get-ProcessCpuTop {
+    param([Parameter(Mandatory)][hashtable]$Before, [Parameter(Mandatory)][hashtable]$After, [double]$ElapsedSeconds, [int]$Cores, [int]$Top = 5)
+    if ($ElapsedSeconds -le 0 -or $Cores -le 0) { return @() }
+    $rows = foreach ($name in $After.Keys) {
+        if ($name -eq 'Idle') { continue }
+        $was = if ($Before.ContainsKey($name)) { [double]$Before[$name] } else { 0.0 }
+        $delta = [math]::Max(0.0, [double]$After[$name] - $was)
+        [pscustomobject]@{ Name = $name; Percent = [math]::Round(100 * $delta / ($ElapsedSeconds * $Cores), 1) }
+    }
+    return @($rows | Sort-Object -Property @{ Expression = 'Percent'; Descending = $true }, Name | Select-Object -First $Top)
+}
+function Format-HostCpuLine {
+    param([Parameter(Mandatory)][double]$TotalPercent, $Top = @())
+    $list = @($Top | ForEach-Object { '{0} {1}%' -f $_.Name, $_.Percent.ToString('0.0', [Globalization.CultureInfo]::InvariantCulture) }) -join ', '
+    if (-not $list) { $list = 'none' }
+    return 'host CPU {0}% (Windows total); top {1} processes: {2}' -f $TotalPercent.ToString('0.0', [Globalization.CultureInfo]::InvariantCulture), @($Top).Count, $list
+}
+function Get-ProcessCpuSnapshot {
+    $h = @{}
+    foreach ($p in @(Get-Process -ErrorAction SilentlyContinue)) {
+        try { $s = $p.TotalProcessorTime.TotalSeconds } catch { continue }
+        $h[$p.ProcessName] = [double]$h[$p.ProcessName] + $s
+    }
+    return $h
+}
+function Get-HostCpuTotal {
+    $v = (Get-CimInstance -ClassName Win32_PerfFormattedData_PerfOS_Processor -Filter "Name='_Total'" -ErrorAction SilentlyContinue).PercentProcessorTime
+    if ($null -eq $v) { return 0.0 }
+    return [double]$v
+}
+# Writes the host CPU line into the session log (Say of the calling script): at the start of a session (-Start: two snapshots 2 s apart) and from Wait-Until every
+# 60 s ($script:cpuLogged is the time of the last line).
+$script:cpuSnap = $null; $script:cpuAt = $null; $script:cpuLogged = $null
+function Log-HostCpu {
+    param([switch]$Start)
+    if ($Start -or -not $script:cpuSnap) { $script:cpuSnap = Get-ProcessCpuSnapshot; $script:cpuAt = Get-Date; Start-Sleep -Seconds 2 }
+    $snap = Get-ProcessCpuSnapshot
+    $at = Get-Date
+    $top = Get-ProcessCpuTop -Before $script:cpuSnap -After $snap -ElapsedSeconds (($at - $script:cpuAt).TotalSeconds) -Cores ([Environment]::ProcessorCount)
+    Say (Format-HostCpuLine -TotalPercent (Get-HostCpuTotal) -Top $top)
+    $script:cpuSnap = $snap; $script:cpuAt = $at; $script:cpuLogged = $at
+}

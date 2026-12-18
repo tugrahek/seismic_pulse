@@ -52,7 +52,7 @@ if ($RunPrefix -and -not $smoke) { $exp = 'p7g-' + $RunPrefix.TrimEnd('-') }
 $services = 'seismic-namenode-1', 'seismic-datanode-1', 'seismic-kafka-1'
 $gcOpts = '-Xlog:gc:stdout:uptime -XX:NativeMemoryTracking=summary'
 $script:vmMarker = $null; $script:vmProc = $null; $script:job = $null; $script:jobName = $null; $script:sampler = $null; $script:marker = $null
-$script:exitCode = 0
+$script:exitCode = 0; $script:uc3Name = $null
 
 . (Join-Path $PSScriptRoot 'p6e-watchdog.ps1')
 . (Join-Path $PSScriptRoot 'p7f-guard.ps1')
@@ -103,6 +103,13 @@ function Test-Uc1Guard([string]$what) {
     $v = Get-Uc1GuardVerdict -UsageText ([string]$usage)
     if ($v.Abort) { Stop-All "$($v.Reason), while waiting for $what" }
 }
+# the same for the UC3 container (7h: 1,900 MiB; the UC3 backtests of 7g peaked at 1,842 MiB)
+function Test-Uc3Guard([string]$what) {
+    if (-not $script:uc3Name) { return }
+    $usage = (& docker stats --no-stream --format '{{.MemUsage}}' $script:uc3Name 2>$null | Select-Object -First 1)
+    $v = Get-Uc3GuardVerdict -UsageText ([string]$usage)
+    if ($v.Abort) { Stop-All "$($v.Reason), while waiting for $what" }
+}
 function Wait-Until([scriptblock]$cond, [int]$timeoutSec, [string]$what) {
     $awake = 0.0; $last = Get-Date; $lastPower = $last; $lastOom = $last; $lastGuard = $last
     while ($awake -lt $timeoutSec) {
@@ -113,7 +120,8 @@ function Wait-Until([scriptblock]$cond, [int]$timeoutSec, [string]$what) {
         if (($now - $lastPower).TotalSeconds -ge 30) { $line = Get-PowerLine; $lastPower = $now }
         $verdict = Get-WatchdogVerdict -StepSeconds $step -PowerLine $line
         if (($now - $lastOom).TotalSeconds -ge 30) { $lastOom = $now; Find-Oom $what }
-        if (($now - $lastGuard).TotalSeconds -ge 15) { $lastGuard = $now; Test-Uc1Guard $what }
+        if (($now - $lastGuard).TotalSeconds -ge 15) { $lastGuard = $now; Test-Uc1Guard $what; Test-Uc3Guard $what }
+        if ($null -eq $script:cpuLogged -or ($now - $script:cpuLogged).TotalSeconds -ge 60) { Log-HostCpu }      # 7h: the host CPU in the session log every 60 s
         if ($verdict.Abort) { Stop-All "power watchdog: $($verdict.Reason), while waiting for $what" }
         $awake += $step; $last = $now
     }
@@ -200,7 +208,9 @@ function Start-Uc1([string]$container, [string]$label, [string[]]$arguments) {
 function Spark-Job([string]$label, [string]$container, [string[]]$arguments, [int]$timeoutSec) {
     $t = Get-Date
     $p = Start-Spark $container '1024m' $arguments $label ''
+    if ($container -like 'seismic-uc3-*') { $script:uc3Name = $container }
     Wait-Until { $p.HasExited } $timeoutSec "$label to finish"
+    $script:uc3Name = $null
     Say "$label exit $($p.ExitCode)"
     Stage-Seconds $label $t
     if ($p.ExitCode -ne 0) { Stop-All "$label failed" }
@@ -618,6 +628,7 @@ $sessionSeconds = switch ($Kind) {
     'smoke' { (Get-SamplerSeconds 'day1') + (Get-SamplerSeconds 'day2') + (Get-SamplerSeconds 'uc3') + (Get-SamplerSeconds 'serve') + 3600 }
 }
 Start-VmMon $sessionSeconds
+Log-HostCpu -Start      # 7h: the host CPU at the start of the session
 $sessionStart = Get-Date
 
 # ---------------------------------------------------------------------------------------------- the session

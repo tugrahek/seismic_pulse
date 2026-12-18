@@ -1,0 +1,2006 @@
+{
+ "experiment": "5 (performance)",
+ "hour_messages": 178200,
+ "sessions": {
+  "a-uc1": {
+   "start_local": "08:58:24",
+   "first_line": "session uc1 tag a root tag a (defaults of the code; runs: warm avro1r1 parquet1r1 avro2r1 parquet2r1 avro4r1 parquet4r1 avro2r2 parquet2r2 avro4r2 parquet4r2 avro1r2 parquet1r2); window 2019-07-06T02:45:00Z + 1 h; cap 40 min; keep-awake: True; power: Online; HEAD 39888da; origin/main 39888da; C: free 9.6 GB",
+   "powercfg_ac": "powercfg AC: Current AC Power Setting Index: 0x00000000 | Current AC Power Setting Index: 0x00000000",
+   "tree": "tree:  M scripts/p7f-guard.ps1;  M scripts/p7g.ps1;  M scripts/spark-submit.ps1; ?? scripts/p7h-matrix.ps1; ?? scripts/p7h.ps1; ?? tests/test_p7h_harness.py",
+   "foreign_containers": "foreign containers (listed, not touched): 1 [agitated_brown hello-world exited]",
+   "rules_hash_before_and_after": true,
+   "seismic_listing_identical": true,
+   "no_service_restart": true,
+   "oom_events_zero": true,
+   "cluster_time_line": "cluster time of the session: 13.2 min after the services were healthy; runs not started because of the cap: []",
+   "done": true,
+   "aborted": null,
+   "host_cpu_lines": 13,
+   "host_cpu_first": "host CPU 32.0% (Windows total); top 5 processes: Code 2.3%, powershell 0.2%, claude 0.1%, com.docker.backend 0.1%, msedgewebview2 0.1%",
+   "host_cpu_last": "host CPU 32.0% (Windows total); top 5 processes: Code 2.5%, chrome 0.6%, claude 0.1%, codex 0.1%, com.docker.backend 0.1%"
+  },
+  "b-uc1": {
+   "start_local": "09:14:43",
+   "first_line": "session uc1 tag b root tag a (defaults of the code; runs: avro4r3 parquet4r3 avro1r3 parquet1r3 avro2r3 parquet2r3); window 2019-07-06T02:45:00Z + 1 h; cap 40 min; keep-awake: True; power: Online; HEAD 39888da; origin/main 39888da; C: free 9.6 GB",
+   "powercfg_ac": "powercfg AC: Current AC Power Setting Index: 0x00000000 | Current AC Power Setting Index: 0x00000000",
+   "tree": "tree:  M scripts/p7f-guard.ps1;  M scripts/p7g.ps1;  M scripts/spark-submit.ps1; ?? scripts/p7h-matrix.ps1; ?? scripts/p7h.ps1; ?? scripts/p7h_report.py; ?? tests/test_p7h_harness.py; ?? tests/test_p7h_report.py",
+   "foreign_containers": "foreign containers (listed, not touched): 1 [agitated_brown hello-world exited]",
+   "rules_hash_before_and_after": true,
+   "seismic_listing_identical": true,
+   "no_service_restart": true,
+   "oom_events_zero": true,
+   "cluster_time_line": "cluster time of the session: 6.5 min after the services were healthy; runs not started because of the cap: []",
+   "done": true,
+   "aborted": null,
+   "host_cpu_lines": 6,
+   "host_cpu_first": "host CPU 78.0% (Windows total); top 5 processes: Code 1.5%, codex 0.1%, com.docker.backend 0.1%, powershell 0.1%, AggregatorHost 0.0%",
+   "host_cpu_last": "host CPU 11.0% (Windows total); top 5 processes: Code 2.7%, msedgewebview2 0.4%, chrome 0.3%, claude 0.2%, com.docker.backend 0.2%"
+  },
+  "c-uc3": {
+   "start_local": "09:23:28",
+   "first_line": "session uc3 tag c root tag c (defaults of the code; runs: uc3live1r1 uc3bounded1r1); window 2019-07-06T02:45:00Z + 1 h; cap 40 min; keep-awake: True; power: Online; HEAD 39888da; origin/main 39888da; C: free 9.6 GB",
+   "powercfg_ac": "powercfg AC: Current AC Power Setting Index: 0x00000000 | Current AC Power Setting Index: 0x00000000",
+   "tree": "tree:  M scripts/p7f-guard.ps1;  M scripts/p7g.ps1;  M scripts/spark-submit.ps1; ?? scripts/p7h-matrix.ps1; ?? scripts/p7h.ps1; ?? scripts/p7h_report.py; ?? tests/test_p7h_harness.py; ?? tests/test_p7h_report.py",
+   "foreign_containers": "foreign containers (listed, not touched): 1 [agitated_brown hello-world exited]",
+   "rules_hash_before_and_after": true,
+   "seismic_listing_identical": true,
+   "no_service_restart": true,
+   "oom_events_zero": true,
+   "cluster_time_line": "cluster time of the session: 32.9 min after the services were healthy; runs not started because of the cap: []",
+   "done": true,
+   "aborted": null,
+   "host_cpu_lines": 23,
+   "host_cpu_first": "host CPU 35.0% (Windows total); top 5 processes: node 8.9%, Code 4.9%, com.docker.build 0.2%, com.docker.backend 0.1%, powershell 0.1%",
+   "host_cpu_last": "host CPU 32.0% (Windows total); top 5 processes: Code 2.4%, msedgewebview2 2.1%, chrome 0.2%, svchost 0.2%, claude 0.1%"
+  },
+  "d-uc3": {
+   "start_local": "09:59:42",
+   "first_line": "session uc3 tag d root tag c (defaults of the code; runs: uc3bounded2r1 uc3bounded4r1); window 2019-07-06T02:45:00Z + 1 h; cap 40 min; keep-awake: True; power: Online; HEAD 39888da; origin/main 39888da; C: free 9.6 GB",
+   "powercfg_ac": "powercfg AC: Current AC Power Setting Index: 0x00000000 | Current AC Power Setting Index: 0x00000000",
+   "tree": "tree:  M scripts/p7f-guard.ps1;  M scripts/p7g.ps1;  M scripts/spark-submit.ps1; ?? scripts/p7h-matrix.ps1; ?? scripts/p7h.ps1; ?? scripts/p7h_report.py; ?? tests/test_p7h_harness.py; ?? tests/test_p7h_report.py",
+   "foreign_containers": "foreign containers (listed, not touched): 1 [agitated_brown hello-world exited]",
+   "rules_hash_before_and_after": true,
+   "seismic_listing_identical": true,
+   "no_service_restart": true,
+   "oom_events_zero": true,
+   "cluster_time_line": "cluster time of the session: 39.5 min after the services were healthy; runs not started because of the cap: []",
+   "done": true,
+   "aborted": null,
+   "host_cpu_lines": 20,
+   "host_cpu_first": "host CPU 41.0% (Windows total); top 5 processes: msedgewebview2 5.8%, Code 5.7%, claude 0.2%, powershell 0.1%, AggregatorHost 0.0%",
+   "host_cpu_last": "host CPU 9.0% (Windows total); top 5 processes: Code 4.9%, chrome 0.4%, claude 0.2%, com.docker.backend 0.2%, codex 0.1%"
+  },
+  "e-format": {
+   "start_local": "10:44:57",
+   "first_line": "session format tag e root tag e (defaults of the code; runs: ); window 2019-07-06T02:45:00Z + 1 h; cap 40 min; keep-awake: True; power: Online; HEAD 39888da; origin/main 39888da; C: free 9 GB",
+   "powercfg_ac": "powercfg AC: Current AC Power Setting Index: 0x00000000 | Current AC Power Setting Index: 0x00000000",
+   "tree": "tree:  M scripts/p7f-guard.ps1;  M scripts/p7g.ps1;  M scripts/spark-submit.ps1; ?? scripts/p7h-matrix.ps1; ?? scripts/p7h.ps1; ?? scripts/p7h_report.py; ?? tests/test_p7h_harness.py; ?? tests/test_p7h_report.py",
+   "foreign_containers": "foreign containers (listed, not touched): 1 [agitated_brown hello-world exited]",
+   "rules_hash_before_and_after": true,
+   "seismic_listing_identical": true,
+   "no_service_restart": true,
+   "oom_events_zero": true,
+   "cluster_time_line": "cluster time of the session: 6.4 min after the services were healthy; runs not started because of the cap: []",
+   "done": true,
+   "aborted": null,
+   "host_cpu_lines": 3,
+   "host_cpu_first": "host CPU 31.0% (Windows total); top 5 processes: Code 2.2%, chrome 0.2%, claude 0.2%, powershell 0.1%, AggregatorHost 0.0%",
+   "host_cpu_last": "host CPU 17.0% (Windows total); top 5 processes: Code 2.0%, chrome 0.2%, com.docker.backend 0.2%, msedgewebview2 0.2%, claude 0.1%"
+  }
+ },
+ "runs": [
+  {
+   "run": "producers",
+   "what": "producers at speed max",
+   "container": "",
+   "start": "2026-12-18T06:00:46.011Z",
+   "end": "2026-12-18T06:01:15.504Z",
+   "seconds": 29.5,
+   "exit": 0,
+   "messages": 178200,
+   "catalog_messages": 681,
+   "session": "a-uc1"
+  },
+  {
+   "run": "warm",
+   "what": "uc1 bounded",
+   "container": "seismic-uc1-p7h-a-warm",
+   "start": "2026-12-18T06:01:21.203Z",
+   "end": "2026-12-18T06:02:05.038Z",
+   "seconds": 43.8,
+   "exit": 0,
+   "run_id": "p7h-a-warm",
+   "format": "parquet",
+   "rep": 0,
+   "consumed": 178200,
+   "messages": 178200,
+   "cores": 2,
+   "warm": true,
+   "export_dir": "p7h-a",
+   "session": "a-uc1",
+   "container_peak_mib": 1181.7,
+   "stack_peak_mib": 3039,
+   "samples": 11,
+   "host_cpu_mean": 25.4,
+   "host_cpu_max": 40.0,
+   "vm_cpu_mean": 12.4,
+   "cpu_samples": 9,
+   "batches": 4,
+   "batch_ms_median": 5272.0,
+   "batch_ms_p95": 15063,
+   "span_seconds": 29.4,
+   "msg_per_s_span": 6051.3,
+   "msg_per_s_busy": 6056.5,
+   "msg_per_s_job": 4068.5
+  },
+  {
+   "run": "avro1r1",
+   "what": "uc1 live",
+   "container": "seismic-uc1-p7h-a-avro1r1",
+   "start": "2026-12-18T06:02:09.187Z",
+   "end": "2026-12-18T06:02:57.287Z",
+   "seconds": 48.1,
+   "exit": 0,
+   "run_id": "p7h-a-avro1r1",
+   "format": "avro",
+   "rep": 1,
+   "consumed": 178200,
+   "messages": 178200,
+   "cores": 1,
+   "warm": false,
+   "export_dir": "p7h-a",
+   "session": "a-uc1",
+   "container_peak_mib": 992.6,
+   "stack_peak_mib": 2881,
+   "samples": 12,
+   "host_cpu_mean": 22.1,
+   "host_cpu_max": 31.3,
+   "vm_cpu_mean": 11.0,
+   "cpu_samples": 9,
+   "batches": 4,
+   "batch_ms_median": 6735.0,
+   "batch_ms_p95": 16768,
+   "span_seconds": 35.5,
+   "msg_per_s_span": 5015.8,
+   "msg_per_s_busy": 5019.9,
+   "msg_per_s_job": 3704.8
+  },
+  {
+   "run": "parquet1r1",
+   "what": "uc1 bounded",
+   "container": "seismic-uc1-p7h-a-parquet1r1",
+   "start": "2026-12-18T06:03:01.206Z",
+   "end": "2026-12-18T06:03:50.846Z",
+   "seconds": 49.6,
+   "exit": 0,
+   "run_id": "p7h-a-parquet1r1",
+   "format": "parquet",
+   "rep": 1,
+   "consumed": 178200,
+   "messages": 178200,
+   "cores": 1,
+   "warm": false,
+   "export_dir": "p7h-a",
+   "session": "a-uc1",
+   "container_peak_mib": 1008.0,
+   "stack_peak_mib": 2901,
+   "samples": 12,
+   "host_cpu_mean": 24.2,
+   "host_cpu_max": 34.4,
+   "vm_cpu_mean": 11.0,
+   "cpu_samples": 10,
+   "batches": 4,
+   "batch_ms_median": 7707.5,
+   "batch_ms_p95": 17277,
+   "span_seconds": 38.5,
+   "msg_per_s_span": 4627.7,
+   "msg_per_s_busy": 4630.6,
+   "msg_per_s_job": 3592.7
+  },
+  {
+   "run": "parquet1r1-uc4",
+   "what": "uc2+uc4 bounded",
+   "container": "seismic-uc4-p7h-a-parquet1r1",
+   "start": "2026-12-18T06:03:52.634Z",
+   "end": "2026-12-18T06:04:17.976Z",
+   "seconds": 25.3,
+   "exit": 0,
+   "rep": 1,
+   "run_id": "p7h-a-parquet1r1-uc4",
+   "export_dir": "p7h-a",
+   "cores": 1,
+   "session": "a-uc1",
+   "container_peak_mib": 895.1,
+   "stack_peak_mib": 2787,
+   "samples": 6,
+   "host_cpu_mean": 29.1,
+   "host_cpu_max": 33.2,
+   "vm_cpu_mean": 13.0,
+   "cpu_samples": 5
+  },
+  {
+   "run": "avro2r1",
+   "what": "uc1 live",
+   "container": "seismic-uc1-p7h-a-avro2r1",
+   "start": "2026-12-18T06:04:21.624Z",
+   "end": "2026-12-18T06:05:00.893Z",
+   "seconds": 39.3,
+   "exit": 0,
+   "run_id": "p7h-a-avro2r1",
+   "format": "avro",
+   "rep": 1,
+   "consumed": 178200,
+   "messages": 178200,
+   "cores": 2,
+   "warm": false,
+   "export_dir": "p7h-a",
+   "session": "a-uc1",
+   "container_peak_mib": 1154.0,
+   "stack_peak_mib": 3047,
+   "samples": 10,
+   "host_cpu_mean": 19.2,
+   "host_cpu_max": 24.6,
+   "vm_cpu_mean": 12.6,
+   "cpu_samples": 8,
+   "batches": 4,
+   "batch_ms_median": 5165.5,
+   "batch_ms_p95": 12699,
+   "span_seconds": 27.3,
+   "msg_per_s_span": 6515.8,
+   "msg_per_s_busy": 6525.8,
+   "msg_per_s_job": 4534.4
+  },
+  {
+   "run": "parquet2r1",
+   "what": "uc1 bounded",
+   "container": "seismic-uc1-p7h-a-parquet2r1",
+   "start": "2026-12-18T06:05:04.492Z",
+   "end": "2026-12-18T06:05:43.919Z",
+   "seconds": 39.4,
+   "exit": 0,
+   "run_id": "p7h-a-parquet2r1",
+   "format": "parquet",
+   "rep": 1,
+   "consumed": 178200,
+   "messages": 178200,
+   "cores": 2,
+   "warm": false,
+   "export_dir": "p7h-a",
+   "session": "a-uc1",
+   "container_peak_mib": 1155.1,
+   "stack_peak_mib": 3050,
+   "samples": 9,
+   "host_cpu_mean": 20.7,
+   "host_cpu_max": 29.2,
+   "vm_cpu_mean": 12.7,
+   "cpu_samples": 8,
+   "batches": 4,
+   "batch_ms_median": 4799.5,
+   "batch_ms_p95": 14905,
+   "span_seconds": 28.8,
+   "msg_per_s_span": 6189.2,
+   "msg_per_s_busy": 6193.7,
+   "msg_per_s_job": 4522.8
+  },
+  {
+   "run": "parquet2r1-uc4",
+   "what": "uc2+uc4 bounded",
+   "container": "seismic-uc4-p7h-a-parquet2r1",
+   "start": "2026-12-18T06:05:45.600Z",
+   "end": "2026-12-18T06:06:07.241Z",
+   "seconds": 21.6,
+   "exit": 0,
+   "rep": 1,
+   "run_id": "p7h-a-parquet2r1-uc4",
+   "export_dir": "p7h-a",
+   "cores": 2,
+   "session": "a-uc1",
+   "container_peak_mib": 860.9,
+   "stack_peak_mib": 2757,
+   "samples": 5,
+   "host_cpu_mean": 24.8,
+   "host_cpu_max": 27.4,
+   "vm_cpu_mean": 11.4,
+   "cpu_samples": 4
+  },
+  {
+   "run": "avro4r1",
+   "what": "uc1 live",
+   "container": "seismic-uc1-p7h-a-avro4r1",
+   "start": "2026-12-18T06:06:10.891Z",
+   "end": "2026-12-18T06:06:44.847Z",
+   "seconds": 34,
+   "exit": 0,
+   "run_id": "p7h-a-avro4r1",
+   "format": "avro",
+   "rep": 1,
+   "consumed": 178200,
+   "messages": 178200,
+   "cores": 4,
+   "warm": false,
+   "export_dir": "p7h-a",
+   "session": "a-uc1",
+   "container_peak_mib": 1399.8,
+   "stack_peak_mib": 3302,
+   "samples": 8,
+   "host_cpu_mean": 24.7,
+   "host_cpu_max": 34.8,
+   "vm_cpu_mean": 15.7,
+   "cpu_samples": 7,
+   "batches": 4,
+   "batch_ms_median": 3790.0,
+   "batch_ms_p95": 12304,
+   "span_seconds": 22.6,
+   "msg_per_s_span": 7885.7,
+   "msg_per_s_busy": 7894.0,
+   "msg_per_s_job": 5241.2
+  },
+  {
+   "run": "parquet4r1",
+   "what": "uc1 bounded",
+   "container": "seismic-uc1-p7h-a-parquet4r1",
+   "start": "2026-12-18T06:06:48.493Z",
+   "end": "2026-12-18T06:07:23.844Z",
+   "seconds": 35.4,
+   "exit": 0,
+   "run_id": "p7h-a-parquet4r1",
+   "format": "parquet",
+   "rep": 1,
+   "consumed": 178200,
+   "messages": 178200,
+   "cores": 4,
+   "warm": false,
+   "export_dir": "p7h-a",
+   "session": "a-uc1",
+   "container_peak_mib": 1361.9,
+   "stack_peak_mib": 3268,
+   "samples": 8,
+   "host_cpu_mean": 27.5,
+   "host_cpu_max": 35.7,
+   "vm_cpu_mean": 15.8,
+   "cpu_samples": 7,
+   "batches": 4,
+   "batch_ms_median": 4236.0,
+   "batch_ms_p95": 12812,
+   "span_seconds": 24.5,
+   "msg_per_s_span": 7279.4,
+   "msg_per_s_busy": 7286.3,
+   "msg_per_s_job": 5033.9
+  },
+  {
+   "run": "parquet4r1-uc4",
+   "what": "uc2+uc4 bounded",
+   "container": "seismic-uc4-p7h-a-parquet4r1",
+   "start": "2026-12-18T06:07:25.499Z",
+   "end": "2026-12-18T06:07:47.768Z",
+   "seconds": 22.3,
+   "exit": 0,
+   "rep": 1,
+   "run_id": "p7h-a-parquet4r1-uc4",
+   "export_dir": "p7h-a",
+   "cores": 4,
+   "session": "a-uc1",
+   "container_peak_mib": 797.1,
+   "stack_peak_mib": 2678,
+   "samples": 5,
+   "host_cpu_mean": 20.9,
+   "host_cpu_max": 23.1,
+   "vm_cpu_mean": 10.7,
+   "cpu_samples": 4
+  },
+  {
+   "run": "avro2r2",
+   "what": "uc1 live",
+   "container": "seismic-uc1-p7h-a-avro2r2",
+   "start": "2026-12-18T06:07:51.628Z",
+   "end": "2026-12-18T06:08:27.902Z",
+   "seconds": 36.3,
+   "exit": 0,
+   "run_id": "p7h-a-avro2r2",
+   "format": "avro",
+   "rep": 2,
+   "consumed": 178200,
+   "messages": 178200,
+   "cores": 2,
+   "warm": false,
+   "export_dir": "p7h-a",
+   "session": "a-uc1",
+   "container_peak_mib": 1271.8,
+   "stack_peak_mib": 3168,
+   "samples": 9,
+   "host_cpu_mean": 22.2,
+   "host_cpu_max": 27.5,
+   "vm_cpu_mean": 14.4,
+   "cpu_samples": 7,
+   "batches": 4,
+   "batch_ms_median": 3820.0,
+   "batch_ms_p95": 13585,
+   "span_seconds": 24.4,
+   "msg_per_s_span": 7306.9,
+   "msg_per_s_busy": 7312.9,
+   "msg_per_s_job": 4909.1
+  },
+  {
+   "run": "parquet2r2",
+   "what": "uc1 bounded",
+   "container": "seismic-uc1-p7h-a-parquet2r2",
+   "start": "2026-12-18T06:08:31.564Z",
+   "end": "2026-12-18T06:09:06.850Z",
+   "seconds": 35.3,
+   "exit": 0,
+   "run_id": "p7h-a-parquet2r2",
+   "format": "parquet",
+   "rep": 2,
+   "consumed": 178200,
+   "messages": 178200,
+   "cores": 2,
+   "warm": false,
+   "export_dir": "p7h-a",
+   "session": "a-uc1",
+   "container_peak_mib": 1134.6,
+   "stack_peak_mib": 3040,
+   "samples": 8,
+   "host_cpu_mean": 23.8,
+   "host_cpu_max": 31.8,
+   "vm_cpu_mean": 14.4,
+   "cpu_samples": 7,
+   "batches": 4,
+   "batch_ms_median": 3985.5,
+   "batch_ms_p95": 13777,
+   "span_seconds": 24.5,
+   "msg_per_s_span": 7265.2,
+   "msg_per_s_busy": 7270.5,
+   "msg_per_s_job": 5048.2
+  },
+  {
+   "run": "avro4r2",
+   "what": "uc1 live",
+   "container": "seismic-uc1-p7h-a-avro4r2",
+   "start": "2026-12-18T06:09:10.524Z",
+   "end": "2026-12-18T06:09:44.044Z",
+   "seconds": 33.5,
+   "exit": 0,
+   "run_id": "p7h-a-avro4r2",
+   "format": "avro",
+   "rep": 2,
+   "consumed": 178200,
+   "messages": 178200,
+   "cores": 4,
+   "warm": false,
+   "export_dir": "p7h-a",
+   "session": "a-uc1",
+   "container_peak_mib": 1365.0,
+   "stack_peak_mib": 3318,
+   "samples": 8,
+   "host_cpu_mean": 23.7,
+   "host_cpu_max": 36.0,
+   "vm_cpu_mean": 15.8,
+   "cpu_samples": 7,
+   "batches": 4,
+   "batch_ms_median": 3701.5,
+   "batch_ms_p95": 11223,
+   "span_seconds": 21.5,
+   "msg_per_s_span": 8282.2,
+   "msg_per_s_busy": 8289.9,
+   "msg_per_s_job": 5319.4
+  },
+  {
+   "run": "parquet4r2",
+   "what": "uc1 bounded",
+   "container": "seismic-uc1-p7h-a-parquet4r2",
+   "start": "2026-12-18T06:09:47.748Z",
+   "end": "2026-12-18T06:10:26.006Z",
+   "seconds": 38.3,
+   "exit": 0,
+   "run_id": "p7h-a-parquet4r2",
+   "format": "parquet",
+   "rep": 2,
+   "consumed": 178200,
+   "messages": 178200,
+   "cores": 4,
+   "warm": false,
+   "export_dir": "p7h-a",
+   "session": "a-uc1",
+   "container_peak_mib": 1445.9,
+   "stack_peak_mib": 3403,
+   "samples": 9,
+   "host_cpu_mean": 34.3,
+   "host_cpu_max": 45.7,
+   "vm_cpu_mean": 15.9,
+   "cpu_samples": 8,
+   "batches": 4,
+   "batch_ms_median": 3910.0,
+   "batch_ms_p95": 13488,
+   "span_seconds": 24.4,
+   "msg_per_s_span": 7292.2,
+   "msg_per_s_busy": 7299.4,
+   "msg_per_s_job": 4652.7
+  },
+  {
+   "run": "avro1r2",
+   "what": "uc1 live",
+   "container": "seismic-uc1-p7h-a-avro1r2",
+   "start": "2026-12-18T06:10:29.651Z",
+   "end": "2026-12-18T06:11:19.842Z",
+   "seconds": 50.2,
+   "exit": 0,
+   "run_id": "p7h-a-avro1r2",
+   "format": "avro",
+   "rep": 2,
+   "consumed": 178200,
+   "messages": 178200,
+   "cores": 1,
+   "warm": false,
+   "export_dir": "p7h-a",
+   "session": "a-uc1",
+   "container_peak_mib": 1106.9,
+   "stack_peak_mib": 3064,
+   "samples": 12,
+   "host_cpu_mean": 24.8,
+   "host_cpu_max": 41.1,
+   "vm_cpu_mean": 10.8,
+   "cpu_samples": 10,
+   "batches": 4,
+   "batch_ms_median": 6327.5,
+   "batch_ms_p95": 17791,
+   "span_seconds": 36.0,
+   "msg_per_s_span": 4949.9,
+   "msg_per_s_busy": 4953.3,
+   "msg_per_s_job": 3549.8
+  },
+  {
+   "run": "parquet1r2",
+   "what": "uc1 bounded",
+   "container": "seismic-uc1-p7h-a-parquet1r2",
+   "start": "2026-12-18T06:11:23.579Z",
+   "end": "2026-12-18T06:12:09.418Z",
+   "seconds": 45.8,
+   "exit": 0,
+   "run_id": "p7h-a-parquet1r2",
+   "format": "parquet",
+   "rep": 2,
+   "consumed": 178200,
+   "messages": 178200,
+   "cores": 1,
+   "warm": false,
+   "export_dir": "p7h-a",
+   "session": "a-uc1",
+   "container_peak_mib": 997.0,
+   "stack_peak_mib": 2972,
+   "samples": 11,
+   "host_cpu_mean": 21.4,
+   "host_cpu_max": 27.0,
+   "vm_cpu_mean": 11.5,
+   "cpu_samples": 9,
+   "batches": 4,
+   "batch_ms_median": 6927.5,
+   "batch_ms_p95": 16627,
+   "span_seconds": 34.8,
+   "msg_per_s_span": 5116.1,
+   "msg_per_s_busy": 5120.5,
+   "msg_per_s_job": 3890.8
+  },
+  {
+   "run": "avro4r3",
+   "what": "uc1 live",
+   "container": "seismic-uc1-p7h-b-avro4r3",
+   "start": "2026-12-18T06:16:40.327Z",
+   "end": "2026-12-18T06:17:20.863Z",
+   "seconds": 40.5,
+   "exit": 0,
+   "run_id": "p7h-a-avro4r3",
+   "format": "avro",
+   "rep": 3,
+   "consumed": 178200,
+   "messages": 178200,
+   "cores": 4,
+   "warm": false,
+   "export_dir": "p7h-b",
+   "session": "b-uc1",
+   "container_peak_mib": 1506.3,
+   "stack_peak_mib": 2911,
+   "samples": 9,
+   "host_cpu_mean": 35.8,
+   "host_cpu_max": 48.0,
+   "vm_cpu_mean": 14.9,
+   "cpu_samples": 8,
+   "batches": 4,
+   "batch_ms_median": 3911.5,
+   "batch_ms_p95": 13943,
+   "span_seconds": 24.6,
+   "msg_per_s_span": 7247.7,
+   "msg_per_s_busy": 7257.2,
+   "msg_per_s_job": 4400.0
+  },
+  {
+   "run": "parquet4r3",
+   "what": "uc1 bounded",
+   "container": "seismic-uc1-p7h-b-parquet4r3",
+   "start": "2026-12-18T06:17:24.819Z",
+   "end": "2026-12-18T06:18:00.815Z",
+   "seconds": 36,
+   "exit": 0,
+   "run_id": "p7h-a-parquet4r3",
+   "format": "parquet",
+   "rep": 3,
+   "consumed": 178200,
+   "messages": 178200,
+   "cores": 4,
+   "warm": false,
+   "export_dir": "p7h-b",
+   "session": "b-uc1",
+   "container_peak_mib": 1412.1,
+   "stack_peak_mib": 2822,
+   "samples": 9,
+   "host_cpu_mean": 28.8,
+   "host_cpu_max": 34.3,
+   "vm_cpu_mean": 16.6,
+   "cpu_samples": 7,
+   "batches": 4,
+   "batch_ms_median": 3959.5,
+   "batch_ms_p95": 13105,
+   "span_seconds": 24.2,
+   "msg_per_s_span": 7376.1,
+   "msg_per_s_busy": 7382.9,
+   "msg_per_s_job": 4950.0
+  },
+  {
+   "run": "avro1r3",
+   "what": "uc1 live",
+   "container": "seismic-uc1-p7h-b-avro1r3",
+   "start": "2026-12-18T06:18:04.586Z",
+   "end": "2026-12-18T06:18:53.823Z",
+   "seconds": 49.2,
+   "exit": 0,
+   "run_id": "p7h-a-avro1r3",
+   "format": "avro",
+   "rep": 3,
+   "consumed": 178200,
+   "messages": 178200,
+   "cores": 1,
+   "warm": false,
+   "export_dir": "p7h-b",
+   "session": "b-uc1",
+   "container_peak_mib": 1087.5,
+   "stack_peak_mib": 2495,
+   "samples": 12,
+   "host_cpu_mean": 21.4,
+   "host_cpu_max": 30.7,
+   "vm_cpu_mean": 10.6,
+   "cpu_samples": 10,
+   "batches": 4,
+   "batch_ms_median": 7411.0,
+   "batch_ms_p95": 16816,
+   "span_seconds": 37.3,
+   "msg_per_s_span": 4781.7,
+   "msg_per_s_busy": 4786.1,
+   "msg_per_s_job": 3622.0
+  },
+  {
+   "run": "parquet1r3",
+   "what": "uc1 bounded",
+   "container": "seismic-uc1-p7h-b-parquet1r3",
+   "start": "2026-12-18T06:18:57.469Z",
+   "end": "2026-12-18T06:19:44.102Z",
+   "seconds": 46.6,
+   "exit": 0,
+   "run_id": "p7h-a-parquet1r3",
+   "format": "parquet",
+   "rep": 3,
+   "consumed": 178200,
+   "messages": 178200,
+   "cores": 1,
+   "warm": false,
+   "export_dir": "p7h-b",
+   "session": "b-uc1",
+   "container_peak_mib": 1051.6,
+   "stack_peak_mib": 2468,
+   "samples": 11,
+   "host_cpu_mean": 17.3,
+   "host_cpu_max": 20.8,
+   "vm_cpu_mean": 11.1,
+   "cpu_samples": 9,
+   "batches": 4,
+   "batch_ms_median": 7486.5,
+   "batch_ms_p95": 15851,
+   "span_seconds": 35.5,
+   "msg_per_s_span": 5019.4,
+   "msg_per_s_busy": 5023.0,
+   "msg_per_s_job": 3824.0
+  },
+  {
+   "run": "avro2r3",
+   "what": "uc1 live",
+   "container": "seismic-uc1-p7h-b-avro2r3",
+   "start": "2026-12-18T06:19:47.743Z",
+   "end": "2026-12-18T06:20:27.867Z",
+   "seconds": 40.1,
+   "exit": 0,
+   "run_id": "p7h-a-avro2r3",
+   "format": "avro",
+   "rep": 3,
+   "consumed": 178200,
+   "messages": 178200,
+   "cores": 2,
+   "warm": false,
+   "export_dir": "p7h-b",
+   "session": "b-uc1",
+   "container_peak_mib": 1143.8,
+   "stack_peak_mib": 2558,
+   "samples": 9,
+   "host_cpu_mean": 26.0,
+   "host_cpu_max": 35.9,
+   "vm_cpu_mean": 13.9,
+   "cpu_samples": 8,
+   "batches": 4,
+   "batch_ms_median": 5136.0,
+   "batch_ms_p95": 12985,
+   "span_seconds": 27.1,
+   "msg_per_s_span": 6581.7,
+   "msg_per_s_busy": 6588.3,
+   "msg_per_s_job": 4443.9
+  },
+  {
+   "run": "parquet2r3",
+   "what": "uc1 bounded",
+   "container": "seismic-uc1-p7h-b-parquet2r3",
+   "start": "2026-12-18T06:20:31.542Z",
+   "end": "2026-12-18T06:21:11.844Z",
+   "seconds": 40.3,
+   "exit": 0,
+   "run_id": "p7h-a-parquet2r3",
+   "format": "parquet",
+   "rep": 3,
+   "consumed": 178200,
+   "messages": 178200,
+   "cores": 2,
+   "warm": false,
+   "export_dir": "p7h-b",
+   "session": "b-uc1",
+   "container_peak_mib": 1275.9,
+   "stack_peak_mib": 2688,
+   "samples": 9,
+   "host_cpu_mean": 24.2,
+   "host_cpu_max": 30.5,
+   "vm_cpu_mean": 13.0,
+   "cpu_samples": 9,
+   "batches": 4,
+   "batch_ms_median": 5147.0,
+   "batch_ms_p95": 14156,
+   "span_seconds": 29.0,
+   "msg_per_s_span": 6142.7,
+   "msg_per_s_busy": 6146.7,
+   "msg_per_s_job": 4421.8
+  },
+  {
+   "run": "uc3live1r1",
+   "what": "uc3 live",
+   "container": "seismic-uc3-p7h-c-uc3live1r1",
+   "start": "2026-12-18T06:25:31.173Z",
+   "end": "2026-12-18T06:37:49.605Z",
+   "seconds": 738.4,
+   "exit": 0,
+   "messages": 797911,
+   "format": "avro",
+   "cores": 1,
+   "export_dir": "p7h-c",
+   "rep": 1,
+   "run_id": "p7h-c-uc3live1r1",
+   "session": "c-uc3",
+   "container_peak_mib": 1694.7,
+   "stack_peak_mib": 3024,
+   "samples": 184,
+   "host_cpu_mean": 14.0,
+   "host_cpu_max": 41.4,
+   "vm_cpu_mean": 3.1,
+   "cpu_samples": 147,
+   "msg_per_s_job": 1080.6
+  },
+  {
+   "run": "uc3bounded1r1",
+   "what": "uc3 bounded",
+   "container": "seismic-uc3-p7h-c-uc3bounded1r1",
+   "start": "2026-12-18T06:37:49.991Z",
+   "end": "2026-12-18T06:46:55.440Z",
+   "seconds": 545.4,
+   "exit": 0,
+   "messages": 797911,
+   "format": "parquet",
+   "cores": 1,
+   "export_dir": "p7h-c",
+   "rep": 1,
+   "run_id": "p7h-c-uc3bounded1r1",
+   "session": "c-uc3",
+   "container_peak_mib": 1688.6,
+   "stack_peak_mib": 3087,
+   "samples": 136,
+   "host_cpu_mean": 15.4,
+   "host_cpu_max": 43.5,
+   "vm_cpu_mean": 4.3,
+   "cpu_samples": 109,
+   "msg_per_s_job": 1463.0
+  },
+  {
+   "run": "uc3bounded2r1",
+   "what": "uc3 bounded",
+   "container": "seismic-uc3-p7h-d-uc3bounded2r1",
+   "start": "2026-12-18T07:01:57.878Z",
+   "end": "2026-12-18T07:12:32.219Z",
+   "seconds": 634.3,
+   "exit": 0,
+   "messages": 797911,
+   "format": "parquet",
+   "cores": 2,
+   "export_dir": "p7h-d",
+   "rep": 1,
+   "run_id": "p7h-c-uc3bounded2r1",
+   "session": "d-uc3",
+   "container_peak_mib": 1671.2,
+   "stack_peak_mib": 3042,
+   "samples": 158,
+   "host_cpu_mean": 18.1,
+   "host_cpu_max": 41.1,
+   "vm_cpu_mean": 4.3,
+   "cpu_samples": 126,
+   "msg_per_s_job": 1257.9
+  },
+  {
+   "run": "uc3bounded4r1",
+   "what": "uc3 bounded",
+   "container": "seismic-uc3-p7h-d-uc3bounded4r1",
+   "start": "2026-12-18T07:12:32.663Z",
+   "end": "2026-12-18T07:20:20.491Z",
+   "seconds": 467.8,
+   "exit": 0,
+   "messages": 797911,
+   "format": "parquet",
+   "cores": 4,
+   "export_dir": "p7h-d",
+   "rep": 1,
+   "run_id": "p7h-c-uc3bounded4r1",
+   "session": "d-uc3",
+   "container_peak_mib": 1624.1,
+   "stack_peak_mib": 3013,
+   "samples": 116,
+   "host_cpu_mean": 19.5,
+   "host_cpu_max": 39.9,
+   "vm_cpu_mean": 4.9,
+   "cpu_samples": 94,
+   "msg_per_s_job": 1705.7
+  }
+ ],
+ "equality": {
+  "parquet1r1": {
+   "station_health_avro": {
+    "baseline": 2360,
+    "run": 2360,
+    "equal": true,
+    "only_baseline": 0,
+    "only_run": 0
+   },
+   "triggers_avro": {
+    "baseline": 3139,
+    "run": 3139,
+    "equal": true,
+    "only_baseline": 0,
+    "only_run": 0
+   },
+   "equal": true
+  },
+  "avro2r1": {
+   "station_health_avro": {
+    "baseline": 2360,
+    "run": 2360,
+    "equal": true,
+    "only_baseline": 0,
+    "only_run": 0
+   },
+   "triggers_avro": {
+    "baseline": 3139,
+    "run": 3139,
+    "equal": true,
+    "only_baseline": 0,
+    "only_run": 0
+   },
+   "equal": true
+  },
+  "parquet2r1": {
+   "station_health_avro": {
+    "baseline": 2360,
+    "run": 2360,
+    "equal": true,
+    "only_baseline": 0,
+    "only_run": 0
+   },
+   "triggers_avro": {
+    "baseline": 3139,
+    "run": 3139,
+    "equal": true,
+    "only_baseline": 0,
+    "only_run": 0
+   },
+   "equal": true
+  },
+  "avro4r1": {
+   "station_health_avro": {
+    "baseline": 2360,
+    "run": 2360,
+    "equal": true,
+    "only_baseline": 0,
+    "only_run": 0
+   },
+   "triggers_avro": {
+    "baseline": 3139,
+    "run": 3139,
+    "equal": true,
+    "only_baseline": 0,
+    "only_run": 0
+   },
+   "equal": true
+  },
+  "parquet4r1": {
+   "station_health_avro": {
+    "baseline": 2360,
+    "run": 2360,
+    "equal": true,
+    "only_baseline": 0,
+    "only_run": 0
+   },
+   "triggers_avro": {
+    "baseline": 3139,
+    "run": 3139,
+    "equal": true,
+    "only_baseline": 0,
+    "only_run": 0
+   },
+   "equal": true
+  },
+  "avro2r2": {
+   "station_health_avro": {
+    "baseline": 2360,
+    "run": 2360,
+    "equal": true,
+    "only_baseline": 0,
+    "only_run": 0
+   },
+   "triggers_avro": {
+    "baseline": 3139,
+    "run": 3139,
+    "equal": true,
+    "only_baseline": 0,
+    "only_run": 0
+   },
+   "equal": true
+  },
+  "parquet2r2": {
+   "station_health_avro": {
+    "baseline": 2360,
+    "run": 2360,
+    "equal": true,
+    "only_baseline": 0,
+    "only_run": 0
+   },
+   "triggers_avro": {
+    "baseline": 3139,
+    "run": 3139,
+    "equal": true,
+    "only_baseline": 0,
+    "only_run": 0
+   },
+   "equal": true
+  },
+  "avro4r2": {
+   "station_health_avro": {
+    "baseline": 2360,
+    "run": 2360,
+    "equal": true,
+    "only_baseline": 0,
+    "only_run": 0
+   },
+   "triggers_avro": {
+    "baseline": 3139,
+    "run": 3139,
+    "equal": true,
+    "only_baseline": 0,
+    "only_run": 0
+   },
+   "equal": true
+  },
+  "parquet4r2": {
+   "station_health_avro": {
+    "baseline": 2360,
+    "run": 2360,
+    "equal": true,
+    "only_baseline": 0,
+    "only_run": 0
+   },
+   "triggers_avro": {
+    "baseline": 3139,
+    "run": 3139,
+    "equal": true,
+    "only_baseline": 0,
+    "only_run": 0
+   },
+   "equal": true
+  },
+  "avro1r2": {
+   "station_health_avro": {
+    "baseline": 2360,
+    "run": 2360,
+    "equal": true,
+    "only_baseline": 0,
+    "only_run": 0
+   },
+   "triggers_avro": {
+    "baseline": 3139,
+    "run": 3139,
+    "equal": true,
+    "only_baseline": 0,
+    "only_run": 0
+   },
+   "equal": true
+  },
+  "parquet1r2": {
+   "station_health_avro": {
+    "baseline": 2360,
+    "run": 2360,
+    "equal": true,
+    "only_baseline": 0,
+    "only_run": 0
+   },
+   "triggers_avro": {
+    "baseline": 3139,
+    "run": 3139,
+    "equal": true,
+    "only_baseline": 0,
+    "only_run": 0
+   },
+   "equal": true
+  },
+  "avro4r3": {
+   "station_health_avro": {
+    "baseline": 2360,
+    "run": 2360,
+    "equal": true,
+    "only_baseline": 0,
+    "only_run": 0
+   },
+   "triggers_avro": {
+    "baseline": 3139,
+    "run": 3139,
+    "equal": true,
+    "only_baseline": 0,
+    "only_run": 0
+   },
+   "equal": true
+  },
+  "parquet4r3": {
+   "station_health_avro": {
+    "baseline": 2360,
+    "run": 2360,
+    "equal": true,
+    "only_baseline": 0,
+    "only_run": 0
+   },
+   "triggers_avro": {
+    "baseline": 3139,
+    "run": 3139,
+    "equal": true,
+    "only_baseline": 0,
+    "only_run": 0
+   },
+   "equal": true
+  },
+  "avro1r3": {
+   "station_health_avro": {
+    "baseline": 2360,
+    "run": 2360,
+    "equal": true,
+    "only_baseline": 0,
+    "only_run": 0
+   },
+   "triggers_avro": {
+    "baseline": 3139,
+    "run": 3139,
+    "equal": true,
+    "only_baseline": 0,
+    "only_run": 0
+   },
+   "equal": true
+  },
+  "parquet1r3": {
+   "station_health_avro": {
+    "baseline": 2360,
+    "run": 2360,
+    "equal": true,
+    "only_baseline": 0,
+    "only_run": 0
+   },
+   "triggers_avro": {
+    "baseline": 3139,
+    "run": 3139,
+    "equal": true,
+    "only_baseline": 0,
+    "only_run": 0
+   },
+   "equal": true
+  },
+  "avro2r3": {
+   "station_health_avro": {
+    "baseline": 2360,
+    "run": 2360,
+    "equal": true,
+    "only_baseline": 0,
+    "only_run": 0
+   },
+   "triggers_avro": {
+    "baseline": 3139,
+    "run": 3139,
+    "equal": true,
+    "only_baseline": 0,
+    "only_run": 0
+   },
+   "equal": true
+  },
+  "parquet2r3": {
+   "station_health_avro": {
+    "baseline": 2360,
+    "run": 2360,
+    "equal": true,
+    "only_baseline": 0,
+    "only_run": 0
+   },
+   "triggers_avro": {
+    "baseline": 3139,
+    "run": 3139,
+    "equal": true,
+    "only_baseline": 0,
+    "only_run": 0
+   },
+   "equal": true
+  },
+  "uc3bounded1r1": {
+   "tables": {
+    "slot_features": {
+     "key": [
+      "entity_id",
+      "event_ms"
+     ],
+     "live": 408800,
+     "bounded": 408800,
+     "only_live": {
+      "count": 0,
+      "examples": []
+     },
+     "only_bounded": {
+      "count": 0,
+      "examples": []
+     },
+     "value_differs": {
+      "count": 0,
+      "by_column": {},
+      "examples": []
+     },
+     "duplicate": {
+      "live": 0,
+      "bounded": 0,
+      "examples": {
+       "live": [],
+       "bounded": []
+      }
+     }
+    },
+    "forecasts": {
+     "key": [
+      "model_name",
+      "model_version",
+      "entity_id",
+      "event_ms"
+     ],
+     "live": 408800,
+     "bounded": 408800,
+     "only_live": {
+      "count": 0,
+      "examples": []
+     },
+     "only_bounded": {
+      "count": 0,
+      "examples": []
+     },
+     "value_differs": {
+      "count": 0,
+      "by_column": {},
+      "examples": []
+     },
+     "duplicate": {
+      "live": 0,
+      "bounded": 0,
+      "examples": {
+       "live": [],
+       "bounded": []
+      }
+     }
+    }
+   },
+   "differences": 0,
+   "equal": true
+  },
+  "uc3bounded2r1": {
+   "tables": {
+    "slot_features": {
+     "key": [
+      "entity_id",
+      "event_ms"
+     ],
+     "live": 408800,
+     "bounded": 408800,
+     "only_live": {
+      "count": 0,
+      "examples": []
+     },
+     "only_bounded": {
+      "count": 0,
+      "examples": []
+     },
+     "value_differs": {
+      "count": 0,
+      "by_column": {},
+      "examples": []
+     },
+     "duplicate": {
+      "live": 0,
+      "bounded": 0,
+      "examples": {
+       "live": [],
+       "bounded": []
+      }
+     }
+    },
+    "forecasts": {
+     "key": [
+      "model_name",
+      "model_version",
+      "entity_id",
+      "event_ms"
+     ],
+     "live": 408800,
+     "bounded": 408800,
+     "only_live": {
+      "count": 0,
+      "examples": []
+     },
+     "only_bounded": {
+      "count": 0,
+      "examples": []
+     },
+     "value_differs": {
+      "count": 0,
+      "by_column": {},
+      "examples": []
+     },
+     "duplicate": {
+      "live": 0,
+      "bounded": 0,
+      "examples": {
+       "live": [],
+       "bounded": []
+      }
+     }
+    }
+   },
+   "differences": 0,
+   "equal": true
+  },
+  "uc3bounded4r1": {
+   "tables": {
+    "slot_features": {
+     "key": [
+      "entity_id",
+      "event_ms"
+     ],
+     "live": 408800,
+     "bounded": 408800,
+     "only_live": {
+      "count": 0,
+      "examples": []
+     },
+     "only_bounded": {
+      "count": 0,
+      "examples": []
+     },
+     "value_differs": {
+      "count": 0,
+      "by_column": {},
+      "examples": []
+     },
+     "duplicate": {
+      "live": 0,
+      "bounded": 0,
+      "examples": {
+       "live": [],
+       "bounded": []
+      }
+     }
+    },
+    "forecasts": {
+     "key": [
+      "model_name",
+      "model_version",
+      "entity_id",
+      "event_ms"
+     ],
+     "live": 408800,
+     "bounded": 408800,
+     "only_live": {
+      "count": 0,
+      "examples": []
+     },
+     "only_bounded": {
+      "count": 0,
+      "examples": []
+     },
+     "value_differs": {
+      "count": 0,
+      "by_column": {},
+      "examples": []
+     },
+     "duplicate": {
+      "live": 0,
+      "bounded": 0,
+      "examples": {
+       "live": [],
+       "bounded": []
+      }
+     }
+    }
+   },
+   "differences": 0,
+   "equal": true
+  },
+  "parquet2r1-uc4": {
+   "candidate_transitions_avro": {
+    "baseline": 514,
+    "run": 514,
+    "equal": true,
+    "only_baseline": 0,
+    "only_run": 0
+   },
+   "candidates_avro": {
+    "baseline": 514,
+    "run": 514,
+    "equal": true,
+    "only_baseline": 0,
+    "only_run": 0
+   },
+   "predictions_avro": {
+    "baseline": 149,
+    "run": 149,
+    "equal": true,
+    "only_baseline": 0,
+    "only_run": 0
+   },
+   "uc4_features": {
+    "baseline": 149,
+    "run": 149,
+    "equal": true,
+    "only_baseline": 0,
+    "only_run": 0
+   },
+   "uc4_unscored": {
+    "baseline": 0,
+    "run": 0,
+    "equal": true,
+    "only_baseline": 0,
+    "only_run": 0
+   },
+   "equal": true
+  },
+  "parquet4r1-uc4": {
+   "candidate_transitions_avro": {
+    "baseline": 514,
+    "run": 514,
+    "equal": true,
+    "only_baseline": 0,
+    "only_run": 0
+   },
+   "candidates_avro": {
+    "baseline": 514,
+    "run": 514,
+    "equal": true,
+    "only_baseline": 0,
+    "only_run": 0
+   },
+   "predictions_avro": {
+    "baseline": 149,
+    "run": 149,
+    "equal": true,
+    "only_baseline": 0,
+    "only_run": 0
+   },
+   "uc4_features": {
+    "baseline": 149,
+    "run": 149,
+    "equal": true,
+    "only_baseline": 0,
+    "only_run": 0
+   },
+   "uc4_unscored": {
+    "baseline": 0,
+    "run": 0,
+    "equal": true,
+    "only_baseline": 0,
+    "only_run": 0
+   },
+   "equal": true
+  }
+ },
+ "configs": {
+  "uc1 bounded|parquet|local[1]": {
+   "what": "uc1 bounded",
+   "format": "parquet",
+   "cores": 1,
+   "repeats": 3,
+   "wall_s": [
+    49.6,
+    45.8,
+    46.6
+   ],
+   "wall_s_mean": 47.3,
+   "msg_per_s_job": [
+    3592.7,
+    3890.8,
+    3824.0
+   ],
+   "msg_per_s_job_mean": 3769.2,
+   "msg_per_s_span": [
+    4627.7,
+    5116.1,
+    5019.4
+   ],
+   "batch_ms_median": [
+    7707.5,
+    6927.5,
+    7486.5
+   ],
+   "batch_ms_p95": [
+    17277,
+    16627,
+    15851
+   ],
+   "container_peak_mib": [
+    1008.0,
+    997.0,
+    1051.6
+   ],
+   "stack_peak_mib": [
+    2901,
+    2972,
+    2468
+   ],
+   "host_cpu_mean": [
+    24.2,
+    21.4,
+    17.3
+   ]
+  },
+  "uc1 bounded|parquet|local[2]": {
+   "what": "uc1 bounded",
+   "format": "parquet",
+   "cores": 2,
+   "repeats": 3,
+   "wall_s": [
+    39.4,
+    35.3,
+    40.3
+   ],
+   "wall_s_mean": 38.3,
+   "msg_per_s_job": [
+    4522.8,
+    5048.2,
+    4421.8
+   ],
+   "msg_per_s_job_mean": 4664.3,
+   "msg_per_s_span": [
+    6189.2,
+    7265.2,
+    6142.7
+   ],
+   "batch_ms_median": [
+    4799.5,
+    3985.5,
+    5147.0
+   ],
+   "batch_ms_p95": [
+    14905,
+    13777,
+    14156
+   ],
+   "container_peak_mib": [
+    1155.1,
+    1134.6,
+    1275.9
+   ],
+   "stack_peak_mib": [
+    3050,
+    3040,
+    2688
+   ],
+   "host_cpu_mean": [
+    20.7,
+    23.8,
+    24.2
+   ]
+  },
+  "uc1 bounded|parquet|local[4]": {
+   "what": "uc1 bounded",
+   "format": "parquet",
+   "cores": 4,
+   "repeats": 3,
+   "wall_s": [
+    35.4,
+    38.3,
+    36
+   ],
+   "wall_s_mean": 36.6,
+   "msg_per_s_job": [
+    5033.9,
+    4652.7,
+    4950.0
+   ],
+   "msg_per_s_job_mean": 4878.9,
+   "msg_per_s_span": [
+    7279.4,
+    7292.2,
+    7376.1
+   ],
+   "batch_ms_median": [
+    4236.0,
+    3910.0,
+    3959.5
+   ],
+   "batch_ms_p95": [
+    12812,
+    13488,
+    13105
+   ],
+   "container_peak_mib": [
+    1361.9,
+    1445.9,
+    1412.1
+   ],
+   "stack_peak_mib": [
+    3268,
+    3403,
+    2822
+   ],
+   "host_cpu_mean": [
+    27.5,
+    34.3,
+    28.8
+   ]
+  },
+  "uc1 live|avro|local[1]": {
+   "what": "uc1 live",
+   "format": "avro",
+   "cores": 1,
+   "repeats": 3,
+   "wall_s": [
+    48.1,
+    50.2,
+    49.2
+   ],
+   "wall_s_mean": 49.2,
+   "msg_per_s_job": [
+    3704.8,
+    3549.8,
+    3622.0
+   ],
+   "msg_per_s_job_mean": 3625.5,
+   "msg_per_s_span": [
+    5015.8,
+    4949.9,
+    4781.7
+   ],
+   "batch_ms_median": [
+    6735.0,
+    6327.5,
+    7411.0
+   ],
+   "batch_ms_p95": [
+    16768,
+    17791,
+    16816
+   ],
+   "container_peak_mib": [
+    992.6,
+    1106.9,
+    1087.5
+   ],
+   "stack_peak_mib": [
+    2881,
+    3064,
+    2495
+   ],
+   "host_cpu_mean": [
+    22.1,
+    24.8,
+    21.4
+   ]
+  },
+  "uc1 live|avro|local[2]": {
+   "what": "uc1 live",
+   "format": "avro",
+   "cores": 2,
+   "repeats": 3,
+   "wall_s": [
+    39.3,
+    36.3,
+    40.1
+   ],
+   "wall_s_mean": 38.6,
+   "msg_per_s_job": [
+    4534.4,
+    4909.1,
+    4443.9
+   ],
+   "msg_per_s_job_mean": 4629.1,
+   "msg_per_s_span": [
+    6515.8,
+    7306.9,
+    6581.7
+   ],
+   "batch_ms_median": [
+    5165.5,
+    3820.0,
+    5136.0
+   ],
+   "batch_ms_p95": [
+    12699,
+    13585,
+    12985
+   ],
+   "container_peak_mib": [
+    1154.0,
+    1271.8,
+    1143.8
+   ],
+   "stack_peak_mib": [
+    3047,
+    3168,
+    2558
+   ],
+   "host_cpu_mean": [
+    19.2,
+    22.2,
+    26.0
+   ]
+  },
+  "uc1 live|avro|local[4]": {
+   "what": "uc1 live",
+   "format": "avro",
+   "cores": 4,
+   "repeats": 3,
+   "wall_s": [
+    34,
+    33.5,
+    40.5
+   ],
+   "wall_s_mean": 36.0,
+   "msg_per_s_job": [
+    5241.2,
+    5319.4,
+    4400.0
+   ],
+   "msg_per_s_job_mean": 4986.9,
+   "msg_per_s_span": [
+    7885.7,
+    8282.2,
+    7247.7
+   ],
+   "batch_ms_median": [
+    3790.0,
+    3701.5,
+    3911.5
+   ],
+   "batch_ms_p95": [
+    12304,
+    11223,
+    13943
+   ],
+   "container_peak_mib": [
+    1399.8,
+    1365.0,
+    1506.3
+   ],
+   "stack_peak_mib": [
+    3302,
+    3318,
+    2911
+   ],
+   "host_cpu_mean": [
+    24.7,
+    23.7,
+    35.8
+   ]
+  },
+  "uc3 bounded|parquet|local[1]": {
+   "what": "uc3 bounded",
+   "format": "parquet",
+   "cores": 1,
+   "repeats": 1,
+   "wall_s": [
+    545.4
+   ],
+   "wall_s_mean": 545.4,
+   "msg_per_s_job": [
+    1463.0
+   ],
+   "msg_per_s_job_mean": 1463.0,
+   "msg_per_s_span": [],
+   "batch_ms_median": [],
+   "batch_ms_p95": [],
+   "container_peak_mib": [
+    1688.6
+   ],
+   "stack_peak_mib": [
+    3087
+   ],
+   "host_cpu_mean": [
+    15.4
+   ]
+  },
+  "uc3 bounded|parquet|local[2]": {
+   "what": "uc3 bounded",
+   "format": "parquet",
+   "cores": 2,
+   "repeats": 1,
+   "wall_s": [
+    634.3
+   ],
+   "wall_s_mean": 634.3,
+   "msg_per_s_job": [
+    1257.9
+   ],
+   "msg_per_s_job_mean": 1257.9,
+   "msg_per_s_span": [],
+   "batch_ms_median": [],
+   "batch_ms_p95": [],
+   "container_peak_mib": [
+    1671.2
+   ],
+   "stack_peak_mib": [
+    3042
+   ],
+   "host_cpu_mean": [
+    18.1
+   ]
+  },
+  "uc3 bounded|parquet|local[4]": {
+   "what": "uc3 bounded",
+   "format": "parquet",
+   "cores": 4,
+   "repeats": 1,
+   "wall_s": [
+    467.8
+   ],
+   "wall_s_mean": 467.8,
+   "msg_per_s_job": [
+    1705.7
+   ],
+   "msg_per_s_job_mean": 1705.7,
+   "msg_per_s_span": [],
+   "batch_ms_median": [],
+   "batch_ms_p95": [],
+   "container_peak_mib": [
+    1624.1
+   ],
+   "stack_peak_mib": [
+    3013
+   ],
+   "host_cpu_mean": [
+    19.5
+   ]
+  },
+  "uc3 live|avro|local[1]": {
+   "what": "uc3 live",
+   "format": "avro",
+   "cores": 1,
+   "repeats": 1,
+   "wall_s": [
+    738.4
+   ],
+   "wall_s_mean": 738.4,
+   "msg_per_s_job": [
+    1080.6
+   ],
+   "msg_per_s_job_mean": 1080.6,
+   "msg_per_s_span": [],
+   "batch_ms_median": [],
+   "batch_ms_p95": [],
+   "container_peak_mib": [
+    1694.7
+   ],
+   "stack_peak_mib": [
+    3024
+   ],
+   "host_cpu_mean": [
+    14.0
+   ]
+  }
+ },
+ "equality_all_equal": true,
+ "format": {
+  "bytes_by_table": {
+   "candidates_avro": {
+    "parquet": {
+     "bytes": 1037771,
+     "files": 22,
+     "bytes_per_row": 23.2
+    },
+    "avro": {
+     "bytes": 1225497,
+     "files": 342,
+     "bytes_per_row": 27.3
+    }
+   },
+   "predictions_avro": {
+    "parquet": {
+     "bytes": 12697670,
+     "files": 760,
+     "bytes_per_row": 30.1
+    },
+    "avro": {
+     "bytes": 10641169,
+     "files": 1080,
+     "bytes_per_row": 25.2
+    }
+   },
+   "region_profiles_pq": {
+    "parquet": {
+     "bytes": 6339158,
+     "files": 738,
+     "bytes_per_row": 15.5
+    }
+   },
+   "station_health_avro": {
+    "parquet": {
+     "bytes": 1679203,
+     "files": 342,
+     "bytes_per_row": 7.3
+    },
+    "avro": {
+     "bytes": 1116341,
+     "files": 342,
+     "bytes_per_row": 4.8
+    }
+   },
+   "triggers_avro": {
+    "parquet": {
+     "bytes": 11495328,
+     "files": 342,
+     "bytes_per_row": 44.0
+    },
+    "avro": {
+     "bytes": 6128478,
+     "files": 342,
+     "bytes_per_row": 23.4
+    }
+   }
+  },
+  "listing": "d-prev_seismic_after.txt",
+  "rows_by_table_parquet_footers": {
+   "candidates_avro": 44814,
+   "predictions_avro": 421757,
+   "region_profiles_pq": 408800,
+   "station_health_avro": 230240,
+   "triggers_avro": 261343
+  },
+  "queries": {
+   "select1_median_s": 3.52,
+   "select1_s": [
+    3.48,
+    3.52,
+    3.55
+   ],
+   "triggers": {
+    "pq": {
+     "seconds": [
+      7.71,
+      8.6,
+      7.69
+     ],
+     "median_s": 7.71,
+     "median_minus_select1_s": 4.19
+    },
+    "avro": {
+     "seconds": [
+      13.35,
+      13.53,
+      13.23
+     ],
+     "median_s": 13.35,
+     "median_minus_select1_s": 9.83
+    }
+   },
+   "health": {
+    "pq": {
+     "seconds": [
+      8.12,
+      8.8,
+      9.82
+     ],
+     "median_s": 8.8,
+     "median_minus_select1_s": 5.28
+    },
+    "avro": {
+     "seconds": [
+      12.44,
+      12.88,
+      13.29
+     ],
+     "median_s": 12.88,
+     "median_minus_select1_s": 9.36
+    }
+   },
+   "candidates": {
+    "pq": {
+     "seconds": [
+      5.12,
+      6.38,
+      7.41
+     ],
+     "median_s": 6.38,
+     "median_minus_select1_s": 2.86
+    },
+    "avro": {
+     "seconds": [
+      12.38,
+      10.54,
+      10.94
+     ],
+     "median_s": 10.94,
+     "median_minus_select1_s": 7.42
+    }
+   }
+  },
+  "library_bench_triggers_0706": {
+   "rows": 84831,
+   "avro": {
+    "bytes": 2040907,
+    "write_s": [
+     0.894,
+     0.848,
+     0.853
+    ],
+    "read_s": [
+     0.508,
+     0.519,
+     0.513
+    ],
+    "write_median_s": 0.853,
+    "read_median_s": 0.513
+   },
+   "parquet": {
+    "bytes": 2814350,
+    "write_s": [
+     0.067,
+     0.066,
+     0.055
+    ],
+    "read_s": [
+     0.776,
+     0.009,
+     0.009
+    ],
+    "write_median_s": 0.066,
+    "read_median_s": 0.009
+   }
+  }
+ },
+ "figure_files": [
+  "docs/figures/p7h/uc1_throughput_by_parallelism.png",
+  "docs/figures/p7h/uc3_wall_time_by_parallelism.png",
+  "docs/figures/p7h/memory_peak_by_parallelism.png",
+  "docs/figures/p7h/avro_against_parquet.png"
+ ]
+}
