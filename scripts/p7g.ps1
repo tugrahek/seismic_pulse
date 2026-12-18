@@ -22,7 +22,8 @@ param([Parameter(Mandatory)][ValidateSet('live', 'bounded', 'uc3', 'serve', 'smo
       [Parameter(Mandatory)][string]$ExpectedHead,
       [string]$Tag = 'a', [string]$Day = '2019-07-04', [string[]]$Days = @('2019-07-04', '2019-07-05', '2019-07-06', '2019-07-07'),
       [string]$SmokeFrom = '2019-07-06T03:17:00Z', [int]$SmokeMinutes = 5, [int]$LeadSeconds = 300, [int]$MsckBatch = 100, [switch]$SkipExport,
-      [string]$RunPrefix = '', [string]$Label = 'd1', [int]$BoundedMaxOffsets = 0)
+      [string]$RunPrefix = '', [string]$Label = 'd1', [int]$BoundedMaxOffsets = 0,
+      [string]$ReuseTag = '', [long]$ExpectedMessages = 4276481, [string]$OtherPrefix = '', [string[]]$OtherPrefixDays = @(), [string]$BaselineListing = '')
 $ErrorActionPreference = 'Continue'
 $root = Split-Path -Parent $PSScriptRoot
 Set-Location $root
@@ -34,7 +35,8 @@ New-Item -ItemType Directory -Force 'out\p7g' | Out-Null
 $py = Join-Path $root '.venv\Scripts\python.exe'
 $hdfs = Join-Path $PSScriptRoot 'hdfs-client.ps1'
 $rulesHash = '83a631c1e2ae6823a228f4bf08264567c45968c11eba6e773eabe88b00586eb3'
-$Days = @($Days | ForEach-Object { $_ -split ',' } | Where-Object { $_ })     # powershell -File passes 'a,b' as one string
+$Days = @($Days | ForEach-Object { $_ -split ',' } | Where-Object { $_ })
+$otherDays = @($OtherPrefixDays | ForEach-Object { $_ -split ',' } | Where-Object { $_ })     # powershell -File passes 'a,b' as one string
 $smoke = ($Kind -eq 'smoke')
 $prefix = if ($smoke) { 'p7-smk-' } else { 'p7-exp1-' }                          # run ids of this session
 if ($RunPrefix) { $prefix = $RunPrefix }                                          # the rerun after the abort of day 1 uses p7-exp1b-
@@ -348,14 +350,21 @@ function Nmt([string]$when) {
 }
 function Run-Diag {
     $mmdd = $Day.Substring(5).Replace('-', '')
-    $script:wave = "p6.p7g-$tp-$mmdd.waveform.chunks"; $script:waveLog = "p7g_${tp}_${mmdd}_wave_log.jsonl"
+    $srcTp = if ($ReuseTag) { $ReuseTag } else { $tp }                       # -ReuseTag: the complete waveform topic of an earlier tag is read, not produced again
+    $script:wave = "p6.p7g-$srcTp-$mmdd.waveform.chunks"; $script:waveLog = "p7g_${srcTp}_${mmdd}_wave_log.jsonl"
     $w = & $dayWindow $Day
     $diagRoot = "/spike/phase7/p7g-$tp/diag-$Label"
     $run = "p7g-diag-$Label"; $container = "seismic-uc1-p7g-diag-$Label"; $trig = "p6.p7g-$tp-$mmdd.$Label.triggers"
-    if (Test-Path -LiteralPath "out\replay\$($script:waveLog)") { Stop-All "out\replay\$($script:waveLog) exists: use a new -Tag" }
+    if ($ReuseTag) {
+        if (-not (Test-Path -LiteralPath "out\replay\$($script:waveLog)")) { Stop-All "out\replay\$($script:waveLog) is missing: the topic to reuse has no producer log" }
+    } elseif (Test-Path -LiteralPath "out\replay\$($script:waveLog)") { Stop-All "out\replay\$($script:waveLog) exists: use a new -Tag" }
     if ($env:REPLAY_MEMORY) { Stop-All 'REPLAY_MEMORY is set: the producer runs with the default of replay.ps1' }
     New-Topic $trig
     $t0 = Get-Date
+    if ($ReuseTag) {
+        $total = End-Offsets $script:wave
+        Say "diag $Label ($Day): the topic $($script:wave) of tag $ReuseTag is reused, it holds $total messages"
+    } else {
     $pw = Start-Process powershell -PassThru -WindowStyle Hidden -RedirectStandardOutput "$log`_producer_wave_out.txt" -RedirectStandardError "$log`_producer_wave_err.txt" `
         -ArgumentList '-NoProfile', '-File', 'scripts\replay.ps1', 'run_producer', 'waveform', $script:wave, '--bootstrap', 'kafka:19092', '--stations', 'all', '--start', $w[0], '--end', $w[1],
         '--speed', 'max', '--wall-zero', "$([long]([DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds()))", '--data-dir', '/cache', '--log', "/out/replay/$($script:waveLog)"
@@ -366,7 +375,8 @@ function Run-Diag {
     Say "producer exit $($pw.ExitCode); $($script:wave) holds $total messages"
     Stage-Seconds 'producer' $t0
     if ($pw.ExitCode -ne 0) { Stop-All 'the producer failed' }
-    if ($total -ne 4276481) { Stop-All "$($script:wave) holds $total messages, not 4276481 (Run C)" }
+    }
+    if ($total -ne $ExpectedMessages) { Stop-All "$($script:wave) holds $total messages, not $ExpectedMessages" }
     $a = @('--topic', $script:wave, '--output-root', "$diagRoot/seismic", '--work-root', "$diagRoot/work", '--replay-log', "/out/replay/$($script:waveLog)", '--uc4-features', '--model', $model,
            '--mode', 'bounded', '--run-id', $run, '--triggers-topic', $trig, '--progress-log')
     if ($BoundedMaxOffsets -gt 0) { $a += '--bounded-max-offsets-per-trigger', "$BoundedMaxOffsets" }
@@ -383,11 +393,18 @@ function Run-Diag {
     Say "UC1 bounded exit $($job.ExitCode), consumed $(Consumed $outFile) of $total, $(Batches $outFile) batch records"
     Stage-Seconds 'UC1 bounded alone' $t1
     Stop-Sampler
+    Stage-Stats 'uc1'
     if ($job.ExitCode -ne 0) { Stop-All 'UC1 bounded failed' }
     $script:jobName = $null
     & "$PSScriptRoot\export-hdfs.ps1" -Path "$diagRoot/seismic" -Name "p7g-diag-$tp-$Label"; Must 'export of the diagnostic output'
-    $c = & $py -B scripts\p7g_compare_bounded.py --a-export "out\export\p7g-diag-$tp-$Label\seismic" --a-run $run --b-export 'out\export\p7f-c-a-chain\tables' --b-run 'p6-p7f-c-bounded-a' --out "out\p7g\$Tag-diag-$Label`_rows_vs_runc.json"
-    Say "bounded rows against Run C bounded (exit ${LASTEXITCODE}): $c"
+    if ($Day -eq '2019-07-04') {
+        $c = & $py -B scripts\p7g_compare_bounded.py --a-export "out\export\p7g-diag-$tp-$Label\seismic" --a-run $run --b-export 'out\export\p7f-c-a-chain\tables' --b-run 'p6-p7f-c-bounded-a' --out "out\p7g\$Tag-diag-$Label`_rows_vs_runc.json"
+        Say "bounded rows against Run C bounded (exit ${LASTEXITCODE}): $c"
+    } else {
+        # no run of this day exists in scratch to compare with: the row counts of the UC1 tables are reported (the live and bounded runs of the day are reconciled later)
+        $c = & $py -B scripts\p7g_compare_bounded.py --a-export "out\export\p7g-diag-$tp-$Label\seismic" --a-run $run --out "out\p7g\$Tag-diag-$Label`_rows.json"
+        Say "bounded rows of $Day (counts only, exit ${LASTEXITCODE}): $c"
+    }
     if ($LASTEXITCODE -ne 0) { $script:exitCode = 1 }
 }
 # ---------------------------------------------------------------------------------------------- UC3 once
@@ -429,7 +446,11 @@ function Run-Serve([string[]]$dayList, [string]$baseline) {
     }
     # the run ids of the experiment by group (a day, UC3)
     $groups = [ordered]@{}
-    foreach ($d in $dayList) { $m = $d.Substring(5).Replace('-', ''); $groups[$m] = @("$prefix$m-live", "$prefix$m-bounded") }
+    foreach ($d in $dayList) {
+        $m = $d.Substring(5).Replace('-', '')
+        $dp = if ($OtherPrefix -and ($otherDays -contains $d)) { $OtherPrefix } else { $prefix }       # 7g: days 07-04 to 07-06 are p7-exp1b-*, 07-07 is p7-exp1c-*
+        $groups[$m] = @("$dp$m-live", "$dp$m-bounded")
+    }
     $groups['uc3'] = @(if ($smoke) { "${prefix}uc3-live" } else { "${prefix}uc3-live"; "${prefix}uc3-bounded" })    # @(): a single run id stays an array
     $allIds = @($groups.Values | ForEach-Object { $_ })
     foreach ($g in $groups.Keys) {
@@ -485,7 +506,7 @@ function Run-Serve([string[]]$dayList, [string]$baseline) {
             if ($vrc -ne 0) { Stop-All "partition count of $ht does not equal the export: $v" }
         }
         $ids = @($s.ids) -join ','
-        [void](Query "count_$($s.k)" "SELECT run_id, count(*) FROM $ht WHERE run_id LIKE '$prefix%' GROUP BY run_id")
+        [void](Query "count_$($s.k)" "SELECT run_id, count(*) FROM $ht WHERE run_id LIKE '$($prefix.Substring(0, 7))%' GROUP BY run_id")
         $c = & $py -B scripts\p7g_hive.py counts --hive "$log`_q_count_$($s.k).tsv" --subsets $subRoot --table $s.et --run-ids $ids
         $crc = $LASTEXITCODE
         Add-Content "$log`_counts.jsonl" "$($s.k) $ht $c" -Encoding ascii
@@ -618,6 +639,7 @@ if ($Kind -eq 'smoke') {
 }
 if ($Kind -eq 'serve') {
     $baseline = "out\p7g\$Tag-live-$($Days[0].Substring(5).Replace('-', ''))_seismic_before.txt"
+    if ($BaselineListing) { $baseline = $BaselineListing }
     if (-not (Test-Path -LiteralPath $baseline)) { Stop-All "the listing before the first day ($baseline) is missing" }
     Run-Serve $Days $baseline
 }
@@ -640,6 +662,8 @@ if ($Kind -eq 'serve' -and $r.json.new_files -ne 0) { Stop-All 'the serve stage 
 if ($Kind -eq 'smoke') { Say "smoke: /seismic itself is untouched (diff exit $($r.rc), $($r.json.new_files) new files)"; if ($r.json.new_files -ne 0) { Stop-All 'the smoke wrote to /seismic' } }
 if ($Kind -eq 'serve') {
     $baseline = "out\p7g\$Tag-live-$($Days[0].Substring(5).Replace('-', ''))_seismic_before.txt"
+    if ($BaselineListing) { $baseline = $BaselineListing }
+    $prefix = $prefix.Substring(0, 7)      # p7-exp1: the new files of the experiment are p7-exp1b-* (07-04 to 07-06) and p7-exp1c-* (07-07)
     $whole = Listing-Diff $baseline "$log`_seismic_after.txt" $prefix "$log`_experiment_diff.json"
     if ($whole.rc -ne 0) { Stop-All 'the /seismic listing diff over the whole experiment found a removed or changed file' }
     Say "the whole experiment: $($whole.json.new_files) new files, $($whole.json.new_folders) new folders; nothing removed, nothing changed (size, time, checksum)"

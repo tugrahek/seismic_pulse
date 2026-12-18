@@ -30,6 +30,12 @@ STATE_PARTITIONS = 4
 # The source consumers' fetch.max.wait.ms. Kafka's default of 500 ms is paid by every task of the read stage when the topic holds no more
 # data than the batch (real speed): 2.8 s of a batch in 7d, 0.1 s at 10 ms. --kafka-fetch-max-wait-ms 500 restores Kafka's default.
 FETCH_MAX_WAIT_MS = 10
+# Phase 7g: Spark's ContextCleaner deletes the block and shuffle files of a finished batch (/tmp/spark-local/blockmgr-*, a tmpfs of 512 MiB that counts towards the
+# container's 2,048 MiB) only after the driver's garbage collector has dropped the objects that own them. When G1 ran few mixed collections these files piled up
+# to the tmpfs limit and a live run died with "No space left on device" (7g, 2019-07-07). Spark's own periodic GC, spark.cleaner.periodicGC.interval, is 30 min
+# and so never fires in a session of about 9 minutes; 1 min makes the driver collect garbage, and the cleaner release the files, regularly. It changes no output
+# row. --cleaner-periodic-gc-interval 30min restores Spark's default.
+CLEANER_PERIODIC_GC = "1min"
 AVRO_DIR = "/contract/avro"
 STATIONS_CSV = "/assets/data/stations.csv"
 TABLES = ["triggers_avro", "station_health_avro", "late_chunks"]
@@ -153,6 +159,9 @@ def main():
         ap.add_argument("--kafka-fetch-max-wait-ms", type=int,
                         default=FETCH_MAX_WAIT_MS,
                         help=f"the source consumers' fetch.max.wait.ms (default {FETCH_MAX_WAIT_MS}; --kafka-fetch-max-wait-ms 500 is Kafka's own default)")
+        ap.add_argument("--cleaner-periodic-gc-interval", default=CLEANER_PERIODIC_GC,
+                        help=f"spark.cleaner.periodicGC.interval (default {CLEANER_PERIODIC_GC}, so that the block files of finished batches are released regularly; "
+                             "--cleaner-periodic-gc-interval 30min restores Spark's default)")
         ap.add_argument("--fail-after-publishes", type=int, default=0,
                         help="TEST ONLY: raise after this many files have been renamed into the tables")
         ap.set_defaults(replay_log="")
@@ -176,7 +185,8 @@ def main():
             "org.apache.spark.sql.execution.streaming.state.RocksDBStateStoreProvider",
             "spark.sql.shuffle.partitions": str(args.shuffle_partitions or STATE_PARTITIONS),  # fixed by the first checkpoint
             "spark.sql.streaming.stateStore.rocksdb.boundedMemoryUsage": "true",
-            "spark.sql.streaming.stateStore.rocksdb.maxMemoryUsageMB": "128"}
+            "spark.sql.streaming.stateStore.rocksdb.maxMemoryUsageMB": "128",
+            "spark.cleaner.periodicGC.interval": args.cleaner_periodic_gc_interval}
     if args.changelog_checkpointing:
         conf["spark.sql.streaming.stateStore.rocksdb.changelogCheckpointing.enabled"] = "true"
     features, versions = None, None

@@ -39,13 +39,18 @@ def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--a-export", required=True)
     ap.add_argument("--a-run", required=True)
-    ap.add_argument("--b-export", required=True)
-    ap.add_argument("--b-run", required=True)
+    ap.add_argument("--b-export", help="without --b-export and --b-run only the row counts of run A are reported (no run to compare with)")
+    ap.add_argument("--b-run")
     ap.add_argument("--tables", default=",".join(TABLES))
     ap.add_argument("--out")
     a = ap.parse_args(argv[1:])
     result, empty = {}, False
     for t in a.tables.split(","):
+        if a.b_export is None:
+            n = len(canonical(load(a.a_export, t), a.a_run))
+            result[t] = {"a": n, "b": None, "equal": n > 0, "only_a": None, "only_b": None}
+            empty = empty or n == 0
+            continue
         r = compare_rows(load(a.a_export, t), a.a_run, load(a.b_export, t), a.b_run)
         result[t] = r
         empty = empty or r["a"] == 0 or r["b"] == 0

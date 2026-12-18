@@ -49,6 +49,11 @@ def job_figures(lines) -> dict:
     return {"batches": batches, "gc_pauses": pauses, "gc_mixed": mixed, "gc_per_batch": round(pauses / batches, 1) if batches else None}
 
 
+def periodic_gc_count(lines) -> int:
+    """The periodic garbage collections of the cleaner (spark.cleaner.periodicGC.interval): the pauses named 'Pause Full (System.gc())'."""
+    return sum(1 for line in lines if GC.match(line) and "System.gc()" in line)
+
+
 def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--samples", required=True)
@@ -57,7 +62,9 @@ def main(argv: list[str]) -> int:
     with open(a.samples, encoding="utf-8") as f:
         out = sample_figures(f)
     with open(a.uc1_out, encoding="utf-8", errors="replace") as f:
-        out.update(job_figures(f))
+        lines = f.read().splitlines()
+    out.update(job_figures(lines))
+    out["gc_periodic"] = periodic_gc_count(lines)
     print(json.dumps(out))
     return 0
 
