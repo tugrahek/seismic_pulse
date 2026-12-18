@@ -406,7 +406,7 @@ function Run-Diag {
     Stage-Stats 'uc1'
     if ($job.ExitCode -ne 0) { Stop-All 'UC1 bounded failed' }
     $script:jobName = $null
-    & "$PSScriptRoot\export-hdfs.ps1" -Path "$diagRoot/seismic" -Name "p7g-diag-$tp-$Label"; Must 'export of the diagnostic output'
+    Export-Guarded -Path "$diagRoot/seismic" -Name "p7g-diag-$tp-$Label"
     if ($Day -eq '2019-07-04') {
         $c = & $py -B scripts\p7g_compare_bounded.py --a-export "out\export\p7g-diag-$tp-$Label\seismic" --a-run $run --b-export 'out\export\p7f-c-a-chain\tables' --b-run 'p6-p7f-c-bounded-a' --out "out\p7g\$Tag-diag-$Label`_rows_vs_runc.json"
         Say "bounded rows against Run C bounded (exit ${LASTEXITCODE}): $c"
@@ -451,7 +451,7 @@ function Run-Serve([string[]]$dayList, [string]$baseline) {
         if (-not (Test-Path -LiteralPath $seismicExport)) { Stop-All "-SkipExport: $seismicExport does not exist" }
         Say 'export of an earlier pass used (-SkipExport)'
     } else {
-        & "$PSScriptRoot\export-hdfs.ps1" -Path $outRoot -Name $exp; Must 'export of /seismic'
+        Export-Guarded -Path $outRoot -Name $exp      # export-hdfs.ps1 under the wait guards (7i)
         Stage-Seconds 'export of /seismic (once)' $t; $t = Get-Date
     }
     # the run ids of the experiment by group (a day, UC3)

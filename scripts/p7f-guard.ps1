@@ -114,3 +114,16 @@ function Log-HostCpu {
     Say (Format-HostCpuLine -TotalPercent (Get-HostCpuTotal) -Top $top)
     $script:cpuSnap = $snap; $script:cpuAt = $at; $script:cpuLogged = $at
 }
+# Phase 7i (harness only): the export of a session's output (scripts/export-hdfs.ps1, 1-20 minutes) runs as a child process while the caller's Wait-Until watches it, so
+# the power watchdog, both memory guards, the OOM scan and the host CPU log stay active (until 7h the export was a blocking call without them). Needs Wait-Until and
+# Stop-All of the calling script and its $log.
+function Export-Guarded {
+    param([Parameter(Mandatory)][string]$Path, [Parameter(Mandatory)][string]$Name, [int]$TimeoutSec = 2400)
+    $stem = "$log`_export_" + ($Name -replace '[^A-Za-z0-9_.-]', '_')
+    $p = Start-Process powershell -ArgumentList @('-NoProfile', '-File', (Join-Path $PSScriptRoot 'export-hdfs.ps1'), '-Path', $Path, '-Name', $Name) -PassThru -WindowStyle Hidden `
+        -RedirectStandardOutput "$stem`_out.txt" -RedirectStandardError "$stem`_err.txt"
+    $null = $p.Handle
+    Say "export of $Path to out\export\$Name started"
+    Wait-Until { $p.HasExited } $TimeoutSec "the export of $Path"
+    if ($p.ExitCode -ne 0) { Stop-All "export of $Path failed (exit $($p.ExitCode))" }
+}

@@ -1,0 +1,1112 @@
+{
+ "experiment": "late-data sensitivity (ROADMAP Experiment 2; run as step 7i)",
+ "sessions": {
+  "a": {
+   "first_line": "session cells tag a (defaults of the code except jitter and lateness of the cells: j0l1r1 j0l5r1); window 2019-07-06T02:45:00Z + 60 min at speed 20, lead 150 s; cap 40 min; keep-awake: True; power: Online; HEAD 7ad9e2d; origin/main 7ad9e2d; C: free 8.9 GB",
+   "powercfg_ac": "powercfg AC: Current AC Power Setting Index: 0x00000000 | Current AC Power Setting Index: 0x00000000",
+   "tree": "tree:  M scripts/p7f-guard.ps1;  M scripts/p7g.ps1;  M scripts/p7h.ps1; ?? scripts/p7i-matrix.ps1; ?? scripts/p7i.ps1; ?? tests/test_p7i_harness.py",
+   "foreign_containers": "foreign containers (listed, not touched): 1 [agitated_brown hello-world exited]",
+   "rules_hash_before_and_after": true,
+   "seismic_listing_identical": true,
+   "no_service_restart": true,
+   "oom_events_zero": true,
+   "cluster_time_line": "cluster time of the session: 17 min after the services were healthy; runs not started because of the cap: []",
+   "done": true,
+   "aborted": null,
+   "host_cpu_first": "host CPU 95.0% (Windows total); top 5 processes: Code 6.4%, powershell 0.4%, claude 0.2%, com.docker.backend 0.1%, Docker Desktop 0.1%",
+   "host_cpu_lines": 17,
+   "streaming_lines": [
+    "UC1 is streaming 130 s before the replay starts",
+    "UC2+UC4 is streaming 130 s before the replay starts",
+    "UC1 is streaming 132 s before the replay starts",
+    "UC2+UC4 is streaming 132 s before the replay starts"
+   ]
+  },
+  "b": {
+   "first_line": "session cells tag b (defaults of the code except jitter and lateness of the cells: j5l1r1 j5l5r1); window 2019-07-06T02:45:00Z + 60 min at speed 20, lead 150 s; cap 40 min; keep-awake: True; power: Online; HEAD 7ad9e2d; origin/main 7ad9e2d; C: free 15 GB",
+   "powercfg_ac": "powercfg AC: Current AC Power Setting Index: 0x00000000 | Current AC Power Setting Index: 0x00000000",
+   "tree": "tree:  M scripts/p7f-guard.ps1;  M scripts/p7g.ps1;  M scripts/p7h.ps1; ?? scripts/p7i-matrix.ps1; ?? scripts/p7i.ps1; ?? scripts/p7i_report.py; ?? tests/test_p7i_harness.py; ?? tests/test_p7i_report.py",
+   "foreign_containers": "foreign containers (listed, not touched): 1 [agitated_brown hello-world exited]",
+   "rules_hash_before_and_after": true,
+   "seismic_listing_identical": true,
+   "no_service_restart": true,
+   "oom_events_zero": true,
+   "cluster_time_line": "cluster time of the session: 15.1 min after the services were healthy; runs not started because of the cap: []",
+   "done": true,
+   "aborted": null,
+   "host_cpu_first": "host CPU 79.0% (Windows total); top 5 processes: Code 6.0%, claude 0.2%, powershell 0.2%, bash 0.1%, Docker Desktop 0.1%",
+   "host_cpu_lines": 15,
+   "streaming_lines": [
+    "UC1 is streaming 130 s before the replay starts",
+    "UC2+UC4 is streaming 130 s before the replay starts",
+    "UC1 is streaming 131 s before the replay starts",
+    "UC2+UC4 is streaming 131 s before the replay starts"
+   ]
+  },
+  "c": {
+   "first_line": "session cells tag c (defaults of the code except jitter and lateness of the cells: j5l5r2 j5l1r2); window 2019-07-06T02:45:00Z + 60 min at speed 20, lead 150 s; cap 40 min; keep-awake: True; power: Online; HEAD 7ad9e2d; origin/main 7ad9e2d; C: free 15.1 GB",
+   "powercfg_ac": "powercfg AC: Current AC Power Setting Index: 0x00000000 | Current AC Power Setting Index: 0x00000000",
+   "tree": "tree:  M scripts/p7f-guard.ps1;  M scripts/p7g.ps1;  M scripts/p7h.ps1; ?? scripts/p7i-matrix.ps1; ?? scripts/p7i.ps1; ?? scripts/p7i_report.py; ?? tests/test_p7i_harness.py; ?? tests/test_p7i_report.py",
+   "foreign_containers": "foreign containers (listed, not touched): 1 [agitated_brown hello-world exited]",
+   "rules_hash_before_and_after": true,
+   "seismic_listing_identical": true,
+   "no_service_restart": true,
+   "oom_events_zero": true,
+   "cluster_time_line": "cluster time of the session: 15 min after the services were healthy; runs not started because of the cap: []",
+   "done": true,
+   "aborted": null,
+   "host_cpu_first": "host CPU 51.0% (Windows total); top 5 processes: Code 2.2%, claude 0.2%, com.docker.backend 0.2%, powershell 0.2%, chrome 0.1%",
+   "host_cpu_lines": 15,
+   "streaming_lines": [
+    "UC1 is streaming 130 s before the replay starts",
+    "UC2+UC4 is streaming 130 s before the replay starts",
+    "UC1 is streaming 132 s before the replay starts",
+    "UC2+UC4 is streaming 132 s before the replay starts"
+   ]
+  },
+  "d": {
+   "first_line": "session cells tag d (defaults of the code except jitter and lateness of the cells: j0l5r2 j0l1r2); window 2019-07-06T02:45:00Z + 60 min at speed 20, lead 150 s; cap 40 min; keep-awake: True; power: Online; HEAD 7ad9e2d; origin/main 7ad9e2d; C: free 15.1 GB",
+   "powercfg_ac": "powercfg AC: Current AC Power Setting Index: 0x00000000 | Current AC Power Setting Index: 0x00000000",
+   "tree": "tree:  M scripts/p7f-guard.ps1;  M scripts/p7g.ps1;  M scripts/p7h.ps1; ?? scripts/p7i-matrix.ps1; ?? scripts/p7i.ps1; ?? scripts/p7i_report.py; ?? tests/test_p7i_harness.py; ?? tests/test_p7i_report.py",
+   "foreign_containers": "foreign containers (listed, not touched): 1 [agitated_brown hello-world exited]",
+   "rules_hash_before_and_after": true,
+   "seismic_listing_identical": true,
+   "no_service_restart": true,
+   "oom_events_zero": true,
+   "cluster_time_line": "cluster time of the session: 15.5 min after the services were healthy; runs not started because of the cap: []",
+   "done": true,
+   "aborted": null,
+   "host_cpu_first": "host CPU 49.0% (Windows total); top 5 processes: Code 2.2%, claude 0.4%, com.docker.backend 0.2%, powershell 0.2%, chrome 0.1%",
+   "host_cpu_lines": 15,
+   "streaming_lines": [
+    "UC1 is streaming 128 s before the replay starts",
+    "UC2+UC4 is streaming 128 s before the replay starts",
+    "UC1 is streaming 131 s before the replay starts",
+    "UC2+UC4 is streaming 131 s before the replay starts"
+   ]
+  }
+ },
+ "cells": {},
+ "runs": [
+  {
+   "run": "j0l1r1",
+   "what": "late-data cell",
+   "container": "seismic-uc1-p7i-a-j0l1r1",
+   "start": "2026-12-18T08:43:34.212Z",
+   "end": "2026-12-18T08:49:27.798Z",
+   "seconds": 353.6,
+   "exit": 0,
+   "wave_log": "p7i_a_j0l1r1_wave_log.jsonl",
+   "run_id": "p7i-a-j0l1r1",
+   "uc1_container": "seismic-uc1-p7i-a-j0l1r1",
+   "uc1_caught_up_s": 337,
+   "rep": 1,
+   "speed": 20,
+   "uc4_container": "seismic-uc4-p7i-a-j0l1r1",
+   "messages": 178200,
+   "lateness_s": 1,
+   "jitter_s": 0,
+   "wall_zero_ms": 1797583564214,
+   "cell": "j0l1",
+   "export_dir": "p7i-a",
+   "session": "a",
+   "host_cpu_mean": 22.1,
+   "host_cpu_max": 46.2,
+   "vm_cpu_mean": 10.2,
+   "cpu_samples": 71,
+   "uc1_peak_mib": 1256.4,
+   "uc2_uc4_peak_mib": 1369.1,
+   "stack_peak_mib": 4518,
+   "uc1_lag_s": {
+    "n": 1570,
+    "median": 2.056,
+    "p95": 4.463,
+    "max": 13.662,
+    "median_by_third_of_the_run": [
+     2.898,
+     2.085,
+     1.824
+    ]
+   },
+   "uc1_batches": 72,
+   "chunks_counted_by_station_health": 132750,
+   "chunks_too_late": 0,
+   "chunks_offered": 132750,
+   "late_share": 0.0,
+   "late_share_of_accepted": 0.0,
+   "late_chunks_rows": 0,
+   "duplicates": 0,
+   "gap_seconds": 0.0,
+   "triggers_rows": 3139,
+   "triggers_on": 1571,
+   "triggers_off": 1568,
+   "station_health_rows": 2360,
+   "mean_delay_ms_mean": 0,
+   "candidate_rows": 514,
+   "candidates_distinct": 149,
+   "transition_rows": 514,
+   "predictions": 149,
+   "scorer": {
+    "uc1_triggers": 1571,
+    "uc1_picks": 1084,
+    "uc1_matched": 358,
+    "uc1_precision": 0.2279,
+    "uc1_recall": 0.3303,
+    "uc1_trigger_minus_pick_ms": {
+     "median": 175.5,
+     "p95": 1667.949999999999
+    },
+    "scorer_chunks_too_late": 0,
+    "uc2_candidates": 149,
+    "uc2_catalog_recall_m2_5_within_100km": 0.5614035087719298,
+    "uc2_group_agreement": 0.782608695652174,
+    "uc4_predictions": 149,
+    "uc4_mae": 0.6827955984893364,
+    "uc4_hits_misses_false_alarms": [
+     16,
+     24,
+     38
+    ]
+   }
+  },
+  {
+   "run": "j0l5r1",
+   "what": "late-data cell",
+   "container": "seismic-uc1-p7i-a-j0l5r1",
+   "start": "2026-12-18T08:49:48.582Z",
+   "end": "2026-12-18T08:55:40.982Z",
+   "seconds": 352.4,
+   "exit": 0,
+   "wave_log": "p7i_a_j0l5r1_wave_log.jsonl",
+   "run_id": "p7i-a-j0l5r1",
+   "uc1_container": "seismic-uc1-p7i-a-j0l5r1",
+   "uc1_caught_up_s": 336,
+   "rep": 1,
+   "speed": 20,
+   "uc4_container": "seismic-uc4-p7i-a-j0l5r1",
+   "messages": 178200,
+   "lateness_s": 5,
+   "jitter_s": 0,
+   "wall_zero_ms": 1797583938583,
+   "cell": "j0l5",
+   "export_dir": "p7i-a",
+   "session": "a",
+   "host_cpu_mean": 23.5,
+   "host_cpu_max": 48.7,
+   "vm_cpu_mean": 10.9,
+   "cpu_samples": 70,
+   "uc1_peak_mib": 1154.0,
+   "uc2_uc4_peak_mib": 1318.9,
+   "stack_peak_mib": 4338,
+   "uc1_lag_s": {
+    "n": 1562,
+    "median": 2.128,
+    "p95": 6.614,
+    "max": 16.576,
+    "median_by_third_of_the_run": [
+     2.333,
+     1.869,
+     2.173
+    ]
+   },
+   "uc1_batches": 81,
+   "chunks_counted_by_station_health": 132750,
+   "chunks_too_late": 0,
+   "chunks_offered": 132750,
+   "late_share": 0.0,
+   "late_share_of_accepted": 0.0,
+   "late_chunks_rows": 0,
+   "duplicates": 0,
+   "gap_seconds": 0.0,
+   "triggers_rows": 3130,
+   "triggers_on": 1570,
+   "triggers_off": 1560,
+   "station_health_rows": 2360,
+   "mean_delay_ms_mean": 0,
+   "candidate_rows": 514,
+   "candidates_distinct": 149,
+   "transition_rows": 514,
+   "predictions": 148,
+   "scorer": {
+    "uc1_triggers": 1570,
+    "uc1_picks": 1084,
+    "uc1_matched": 358,
+    "uc1_precision": 0.228,
+    "uc1_recall": 0.3303,
+    "uc1_trigger_minus_pick_ms": {
+     "median": 175.5,
+     "p95": 1667.949999999999
+    },
+    "scorer_chunks_too_late": 0,
+    "uc2_candidates": 149,
+    "uc2_catalog_recall_m2_5_within_100km": 0.5614035087719298,
+    "uc2_group_agreement": 0.782608695652174,
+    "uc4_predictions": 148,
+    "uc4_mae": 0.6827955984893364,
+    "uc4_hits_misses_false_alarms": [
+     16,
+     24,
+     38
+    ]
+   }
+  },
+  {
+   "run": "j5l1r1",
+   "what": "late-data cell",
+   "container": "seismic-uc1-p7i-b-j5l1r1",
+   "start": "2026-12-18T09:05:31.802Z",
+   "end": "2026-12-18T09:11:25.679Z",
+   "seconds": 353.9,
+   "exit": 0,
+   "wave_log": "p7i_b_j5l1r1_wave_log.jsonl",
+   "run_id": "p7i-b-j5l1r1",
+   "uc1_container": "seismic-uc1-p7i-b-j5l1r1",
+   "uc1_caught_up_s": 338,
+   "rep": 1,
+   "speed": 20,
+   "uc4_container": "seismic-uc4-p7i-b-j5l1r1",
+   "messages": 178248,
+   "lateness_s": 1,
+   "jitter_s": 5,
+   "wall_zero_ms": 1797584881805,
+   "cell": "j5l1",
+   "export_dir": "p7i-b",
+   "session": "b",
+   "host_cpu_mean": 19.5,
+   "host_cpu_max": 48.5,
+   "vm_cpu_mean": 10.5,
+   "cpu_samples": 71,
+   "uc1_peak_mib": 1208.3,
+   "uc2_uc4_peak_mib": 1261.6,
+   "stack_peak_mib": 4170,
+   "uc1_lag_s": {
+    "n": 57,
+    "median": 2.501,
+    "p95": 6.747,
+    "max": 15.921,
+    "median_by_third_of_the_run": [
+     3.287,
+     1.837,
+     1.884
+    ]
+   },
+   "uc1_batches": 68,
+   "chunks_counted_by_station_health": 92496,
+   "chunks_too_late": 42470,
+   "chunks_offered": 134966,
+   "late_share": 0.314672,
+   "late_share_of_accepted": 0.459155,
+   "late_chunks_rows": 42478,
+   "duplicates": 0,
+   "gap_seconds": 58501.9,
+   "triggers_rows": 123,
+   "triggers_on": 71,
+   "triggers_off": 52,
+   "station_health_rows": 2400,
+   "mean_delay_ms_mean": 1993.2,
+   "candidate_rows": 0,
+   "candidates_distinct": 0,
+   "transition_rows": 0,
+   "predictions": 0,
+   "scorer": {
+    "uc1_triggers": 71,
+    "uc1_picks": 92,
+    "uc1_matched": 10,
+    "uc1_precision": 0.1408,
+    "uc1_recall": 0.1087,
+    "uc1_trigger_minus_pick_ms": {
+     "median": 112.0,
+     "p95": 499.3499999999996
+    },
+    "scorer_chunks_too_late": 42470,
+    "uc2_candidates": 0,
+    "uc2_catalog_recall_m2_5_within_100km": 0.0,
+    "uc2_group_agreement": null,
+    "uc4_predictions": null,
+    "uc4_mae": null,
+    "uc4_hits_misses_false_alarms": null
+   }
+  },
+  {
+   "run": "j5l5r1",
+   "what": "late-data cell",
+   "container": "seismic-uc1-p7i-b-j5l5r1",
+   "start": "2026-12-18T09:11:48.736Z",
+   "end": "2026-12-18T09:17:38.961Z",
+   "seconds": 350.2,
+   "exit": 0,
+   "wave_log": "p7i_b_j5l5r1_wave_log.jsonl",
+   "run_id": "p7i-b-j5l5r1",
+   "uc1_container": "seismic-uc1-p7i-b-j5l5r1",
+   "uc1_caught_up_s": 336,
+   "rep": 1,
+   "speed": 20,
+   "uc4_container": "seismic-uc4-p7i-b-j5l5r1",
+   "messages": 178248,
+   "lateness_s": 5,
+   "jitter_s": 5,
+   "wall_zero_ms": 1797585258737,
+   "cell": "j5l5",
+   "export_dir": "p7i-b",
+   "session": "b",
+   "host_cpu_mean": 23.6,
+   "host_cpu_max": 49.7,
+   "vm_cpu_mean": 11.9,
+   "cpu_samples": 69,
+   "uc1_peak_mib": 1241.1,
+   "uc2_uc4_peak_mib": 1271.8,
+   "stack_peak_mib": 4200,
+   "uc1_lag_s": {
+    "n": 1570,
+    "median": 2.09,
+    "p95": 5.435,
+    "max": 15.384,
+    "median_by_third_of_the_run": [
+     2.962,
+     1.843,
+     1.885
+    ]
+   },
+   "uc1_batches": 83,
+   "chunks_counted_by_station_health": 132750,
+   "chunks_too_late": 0,
+   "chunks_offered": 132750,
+   "late_share": 0.0,
+   "late_share_of_accepted": 0.0,
+   "late_chunks_rows": 0,
+   "duplicates": 0,
+   "gap_seconds": 0.0,
+   "triggers_rows": 3139,
+   "triggers_on": 1571,
+   "triggers_off": 1568,
+   "station_health_rows": 2360,
+   "mean_delay_ms_mean": 1993.8,
+   "candidate_rows": 514,
+   "candidates_distinct": 149,
+   "transition_rows": 514,
+   "predictions": 149,
+   "scorer": {
+    "uc1_triggers": 1571,
+    "uc1_picks": 1084,
+    "uc1_matched": 358,
+    "uc1_precision": 0.2279,
+    "uc1_recall": 0.3303,
+    "uc1_trigger_minus_pick_ms": {
+     "median": 175.5,
+     "p95": 1667.949999999999
+    },
+    "scorer_chunks_too_late": 0,
+    "uc2_candidates": 149,
+    "uc2_catalog_recall_m2_5_within_100km": 0.5614035087719298,
+    "uc2_group_agreement": 0.782608695652174,
+    "uc4_predictions": 149,
+    "uc4_mae": 0.6827955984893364,
+    "uc4_hits_misses_false_alarms": [
+     16,
+     24,
+     38
+    ]
+   }
+  },
+  {
+   "run": "j5l5r2",
+   "what": "late-data cell",
+   "container": "seismic-uc1-p7i-c-j5l5r2",
+   "start": "2026-12-18T09:22:55.613Z",
+   "end": "2026-12-18T09:28:48.079Z",
+   "seconds": 352.5,
+   "exit": 0,
+   "wave_log": "p7i_c_j5l5r2_wave_log.jsonl",
+   "run_id": "p7i-c-j5l5r2",
+   "uc1_container": "seismic-uc1-p7i-c-j5l5r2",
+   "uc1_caught_up_s": 336,
+   "rep": 2,
+   "speed": 20,
+   "uc4_container": "seismic-uc4-p7i-c-j5l5r2",
+   "messages": 178248,
+   "lateness_s": 5,
+   "jitter_s": 5,
+   "wall_zero_ms": 1797585925616,
+   "cell": "j5l5",
+   "export_dir": "p7i-c",
+   "session": "c",
+   "host_cpu_mean": 22.0,
+   "host_cpu_max": 48.5,
+   "vm_cpu_mean": 10.9,
+   "cpu_samples": 71,
+   "uc1_peak_mib": 1123.3,
+   "uc2_uc4_peak_mib": 1354.8,
+   "stack_peak_mib": 4060,
+   "uc1_lag_s": {
+    "n": 1570,
+    "median": 2.545,
+    "p95": 7.54,
+    "max": 17.506,
+    "median_by_third_of_the_run": [
+     3.394,
+     2.929,
+     2.006
+    ]
+   },
+   "uc1_batches": 67,
+   "chunks_counted_by_station_health": 132750,
+   "chunks_too_late": 0,
+   "chunks_offered": 132750,
+   "late_share": 0.0,
+   "late_share_of_accepted": 0.0,
+   "late_chunks_rows": 0,
+   "duplicates": 0,
+   "gap_seconds": 0.0,
+   "triggers_rows": 3139,
+   "triggers_on": 1571,
+   "triggers_off": 1568,
+   "station_health_rows": 2360,
+   "mean_delay_ms_mean": 1993.8,
+   "candidate_rows": 514,
+   "candidates_distinct": 149,
+   "transition_rows": 514,
+   "predictions": 149
+  },
+  {
+   "run": "j5l1r2",
+   "what": "late-data cell",
+   "container": "seismic-uc1-p7i-c-j5l1r2",
+   "start": "2026-12-18T09:29:08.794Z",
+   "end": "2026-12-18T09:34:59.740Z",
+   "seconds": 350.9,
+   "exit": 0,
+   "wave_log": "p7i_c_j5l1r2_wave_log.jsonl",
+   "run_id": "p7i-c-j5l1r2",
+   "uc1_container": "seismic-uc1-p7i-c-j5l1r2",
+   "uc1_caught_up_s": 336,
+   "rep": 2,
+   "speed": 20,
+   "uc4_container": "seismic-uc4-p7i-c-j5l1r2",
+   "messages": 178248,
+   "lateness_s": 1,
+   "jitter_s": 5,
+   "wall_zero_ms": 1797586298794,
+   "cell": "j5l1",
+   "export_dir": "p7i-c",
+   "session": "c",
+   "host_cpu_mean": 21.5,
+   "host_cpu_max": 44.5,
+   "vm_cpu_mean": 11.4,
+   "cpu_samples": 70,
+   "uc1_peak_mib": 1214.5,
+   "uc2_uc4_peak_mib": 1324.0,
+   "stack_peak_mib": 4198,
+   "uc1_lag_s": {
+    "n": 57,
+    "median": 2.291,
+    "p95": 8.389,
+    "max": 17.166,
+    "median_by_third_of_the_run": [
+     3.358,
+     1.807,
+     2.175
+    ]
+   },
+   "uc1_batches": 70,
+   "chunks_counted_by_station_health": 92496,
+   "chunks_too_late": 42470,
+   "chunks_offered": 134966,
+   "late_share": 0.314672,
+   "late_share_of_accepted": 0.459155,
+   "late_chunks_rows": 42478,
+   "duplicates": 0,
+   "gap_seconds": 58501.9,
+   "triggers_rows": 123,
+   "triggers_on": 71,
+   "triggers_off": 52,
+   "station_health_rows": 2400,
+   "mean_delay_ms_mean": 1993.2,
+   "candidate_rows": 0,
+   "candidates_distinct": 0,
+   "transition_rows": 0,
+   "predictions": 0
+  },
+  {
+   "run": "j0l5r2",
+   "what": "late-data cell",
+   "container": "seismic-uc1-p7i-d-j0l5r2",
+   "start": "2026-12-18T09:40:10.619Z",
+   "end": "2026-12-18T09:46:04.540Z",
+   "seconds": 353.9,
+   "exit": 0,
+   "wave_log": "p7i_d_j0l5r2_wave_log.jsonl",
+   "run_id": "p7i-d-j0l5r2",
+   "uc1_container": "seismic-uc1-p7i-d-j0l5r2",
+   "uc1_caught_up_s": 338,
+   "rep": 2,
+   "speed": 20,
+   "uc4_container": "seismic-uc4-p7i-d-j0l5r2",
+   "messages": 178200,
+   "lateness_s": 5,
+   "jitter_s": 0,
+   "wall_zero_ms": 1797586960619,
+   "cell": "j0l5",
+   "export_dir": "p7i-d",
+   "session": "d",
+   "host_cpu_mean": 23.1,
+   "host_cpu_max": 49.6,
+   "vm_cpu_mean": 10.7,
+   "cpu_samples": 71,
+   "uc1_peak_mib": 1294.3,
+   "uc2_uc4_peak_mib": 1295.4,
+   "stack_peak_mib": 4067,
+   "uc1_lag_s": {
+    "n": 1562,
+    "median": 2.614,
+    "p95": 10.947,
+    "max": 21.012,
+    "median_by_third_of_the_run": [
+     4.042,
+     3.309,
+     2.114
+    ]
+   },
+   "uc1_batches": 62,
+   "chunks_counted_by_station_health": 132750,
+   "chunks_too_late": 0,
+   "chunks_offered": 132750,
+   "late_share": 0.0,
+   "late_share_of_accepted": 0.0,
+   "late_chunks_rows": 0,
+   "duplicates": 0,
+   "gap_seconds": 0.0,
+   "triggers_rows": 3130,
+   "triggers_on": 1570,
+   "triggers_off": 1560,
+   "station_health_rows": 2360,
+   "mean_delay_ms_mean": 0,
+   "candidate_rows": 514,
+   "candidates_distinct": 149,
+   "transition_rows": 514,
+   "predictions": 148
+  },
+  {
+   "run": "j0l1r2",
+   "what": "late-data cell",
+   "container": "seismic-uc1-p7i-d-j0l1r2",
+   "start": "2026-12-18T09:46:25.408Z",
+   "end": "2026-12-18T09:52:20.732Z",
+   "seconds": 355.3,
+   "exit": 0,
+   "wave_log": "p7i_d_j0l1r2_wave_log.jsonl",
+   "run_id": "p7i-d-j0l1r2",
+   "uc1_container": "seismic-uc1-p7i-d-j0l1r2",
+   "uc1_caught_up_s": 337,
+   "rep": 2,
+   "speed": 20,
+   "uc4_container": "seismic-uc4-p7i-d-j0l1r2",
+   "messages": 178200,
+   "lateness_s": 1,
+   "jitter_s": 0,
+   "wall_zero_ms": 1797587335409,
+   "cell": "j0l1",
+   "export_dir": "p7i-d",
+   "session": "d",
+   "host_cpu_mean": 25.4,
+   "host_cpu_max": 52.0,
+   "vm_cpu_mean": 11.5,
+   "cpu_samples": 71,
+   "uc1_peak_mib": 1296.4,
+   "uc2_uc4_peak_mib": 1369.1,
+   "stack_peak_mib": 4088,
+   "uc1_lag_s": {
+    "n": 1570,
+    "median": 2.357,
+    "p95": 8.218,
+    "max": 18.211,
+    "median_by_third_of_the_run": [
+     2.361,
+     2.444,
+     2.307
+    ]
+   },
+   "uc1_batches": 72,
+   "chunks_counted_by_station_health": 132750,
+   "chunks_too_late": 0,
+   "chunks_offered": 132750,
+   "late_share": 0.0,
+   "late_share_of_accepted": 0.0,
+   "late_chunks_rows": 0,
+   "duplicates": 0,
+   "gap_seconds": 0.0,
+   "triggers_rows": 3139,
+   "triggers_on": 1571,
+   "triggers_off": 1568,
+   "station_health_rows": 2360,
+   "mean_delay_ms_mean": 0,
+   "candidate_rows": 514,
+   "candidates_distinct": 149,
+   "transition_rows": 514,
+   "predictions": 149
+  }
+ ],
+ "baseline_equality": {
+  "uc1_tables_against_p7h_avro1r1": {
+   "station_health_avro": {
+    "baseline": 2360,
+    "run": 2360,
+    "equal": true,
+    "only_baseline": 0,
+    "only_run": 0
+   },
+   "triggers_avro": {
+    "baseline": 3139,
+    "run": 3139,
+    "equal": true,
+    "only_baseline": 0,
+    "only_run": 0
+   },
+   "equal": true
+  },
+  "uc2_uc4_tables_against_p7h_parquet1r1_uc4": {
+   "candidate_transitions_avro": {
+    "baseline": 514,
+    "run": 514,
+    "equal": true,
+    "only_baseline": 0,
+    "only_run": 0
+   },
+   "candidates_avro": {
+    "baseline": 514,
+    "run": 514,
+    "equal": true,
+    "only_baseline": 0,
+    "only_run": 0
+   },
+   "predictions_avro": {
+    "baseline": 149,
+    "run": 149,
+    "equal": true,
+    "only_baseline": 0,
+    "only_run": 0
+   },
+   "uc4_features": {
+    "baseline": 149,
+    "run": 149,
+    "equal": true,
+    "only_baseline": 0,
+    "only_run": 0
+   },
+   "uc4_unscored": {
+    "baseline": 0,
+    "run": 0,
+    "equal": true,
+    "only_baseline": 0,
+    "only_run": 0
+   },
+   "equal": true
+  },
+  "equal": true
+ },
+ "repeat_equality": {
+  "j5l5r2": {
+   "candidate_transitions_avro": {
+    "baseline": 514,
+    "run": 514,
+    "equal": true,
+    "only_baseline": 0,
+    "only_run": 0
+   },
+   "candidates_avro": {
+    "baseline": 514,
+    "run": 514,
+    "equal": true,
+    "only_baseline": 0,
+    "only_run": 0
+   },
+   "predictions_avro": {
+    "baseline": 149,
+    "run": 149,
+    "equal": true,
+    "only_baseline": 0,
+    "only_run": 0
+   },
+   "station_health_avro": {
+    "baseline": 2360,
+    "run": 2360,
+    "equal": true,
+    "only_baseline": 0,
+    "only_run": 0
+   },
+   "triggers_avro": {
+    "baseline": 3139,
+    "run": 3139,
+    "equal": true,
+    "only_baseline": 0,
+    "only_run": 0
+   },
+   "uc4_features": {
+    "baseline": 149,
+    "run": 149,
+    "equal": true,
+    "only_baseline": 0,
+    "only_run": 0
+   },
+   "uc4_unscored": {
+    "baseline": 0,
+    "run": 0,
+    "equal": true,
+    "only_baseline": 0,
+    "only_run": 0
+   },
+   "equal": true
+  },
+  "j5l1r2": {
+   "candidate_transitions_avro": {
+    "baseline": 0,
+    "run": 0,
+    "equal": true,
+    "only_baseline": 0,
+    "only_run": 0
+   },
+   "candidates_avro": {
+    "baseline": 0,
+    "run": 0,
+    "equal": true,
+    "only_baseline": 0,
+    "only_run": 0
+   },
+   "predictions_avro": {
+    "baseline": 0,
+    "run": 0,
+    "equal": true,
+    "only_baseline": 0,
+    "only_run": 0
+   },
+   "station_health_avro": {
+    "baseline": 2400,
+    "run": 2400,
+    "equal": true,
+    "only_baseline": 0,
+    "only_run": 0
+   },
+   "triggers_avro": {
+    "baseline": 123,
+    "run": 123,
+    "equal": true,
+    "only_baseline": 0,
+    "only_run": 0
+   },
+   "uc4_features": {
+    "baseline": 0,
+    "run": 0,
+    "equal": true,
+    "only_baseline": 0,
+    "only_run": 0
+   },
+   "uc4_unscored": {
+    "baseline": 0,
+    "run": 0,
+    "equal": true,
+    "only_baseline": 0,
+    "only_run": 0
+   },
+   "equal": true
+  },
+  "j0l5r2": {
+   "candidate_transitions_avro": {
+    "baseline": 514,
+    "run": 514,
+    "equal": true,
+    "only_baseline": 0,
+    "only_run": 0
+   },
+   "candidates_avro": {
+    "baseline": 514,
+    "run": 514,
+    "equal": true,
+    "only_baseline": 0,
+    "only_run": 0
+   },
+   "predictions_avro": {
+    "baseline": 148,
+    "run": 148,
+    "equal": true,
+    "only_baseline": 0,
+    "only_run": 0
+   },
+   "station_health_avro": {
+    "baseline": 2360,
+    "run": 2360,
+    "equal": true,
+    "only_baseline": 0,
+    "only_run": 0
+   },
+   "triggers_avro": {
+    "baseline": 3130,
+    "run": 3130,
+    "equal": true,
+    "only_baseline": 0,
+    "only_run": 0
+   },
+   "uc4_features": {
+    "baseline": 148,
+    "run": 148,
+    "equal": true,
+    "only_baseline": 0,
+    "only_run": 0
+   },
+   "uc4_unscored": {
+    "baseline": 1,
+    "run": 1,
+    "equal": true,
+    "only_baseline": 0,
+    "only_run": 0
+   },
+   "equal": true
+  },
+  "j0l1r2": {
+   "candidate_transitions_avro": {
+    "baseline": 514,
+    "run": 514,
+    "equal": true,
+    "only_baseline": 0,
+    "only_run": 0
+   },
+   "candidates_avro": {
+    "baseline": 514,
+    "run": 514,
+    "equal": true,
+    "only_baseline": 0,
+    "only_run": 0
+   },
+   "predictions_avro": {
+    "baseline": 149,
+    "run": 149,
+    "equal": true,
+    "only_baseline": 0,
+    "only_run": 0
+   },
+   "station_health_avro": {
+    "baseline": 2360,
+    "run": 2360,
+    "equal": true,
+    "only_baseline": 0,
+    "only_run": 0
+   },
+   "triggers_avro": {
+    "baseline": 3139,
+    "run": 3139,
+    "equal": true,
+    "only_baseline": 0,
+    "only_run": 0
+   },
+   "uc4_features": {
+    "baseline": 149,
+    "run": 149,
+    "equal": true,
+    "only_baseline": 0,
+    "only_run": 0
+   },
+   "uc4_unscored": {
+    "baseline": 0,
+    "run": 0,
+    "equal": true,
+    "only_baseline": 0,
+    "only_run": 0
+   },
+   "equal": true
+  }
+ },
+ "cells_against_baseline": {
+  "j0l5": {
+   "candidate_transitions_avro": {
+    "baseline": 514,
+    "run": 514,
+    "equal": true,
+    "only_baseline": 0,
+    "only_run": 0
+   },
+   "candidates_avro": {
+    "baseline": 514,
+    "run": 514,
+    "equal": false,
+    "only_baseline": 1,
+    "only_run": 1
+   },
+   "predictions_avro": {
+    "baseline": 149,
+    "run": 148,
+    "equal": false,
+    "only_baseline": 1,
+    "only_run": 0
+   },
+   "station_health_avro": {
+    "baseline": 2360,
+    "run": 2360,
+    "equal": true,
+    "only_baseline": 0,
+    "only_run": 0
+   },
+   "triggers_avro": {
+    "baseline": 3139,
+    "run": 3130,
+    "equal": false,
+    "only_baseline": 9,
+    "only_run": 0
+   },
+   "uc4_features": {
+    "baseline": 149,
+    "run": 148,
+    "equal": false,
+    "only_baseline": 1,
+    "only_run": 0
+   },
+   "uc4_unscored": {
+    "baseline": 0,
+    "run": 1,
+    "equal": false,
+    "only_baseline": 0,
+    "only_run": 1
+   },
+   "equal": false,
+   "only_in_baseline_by_position": {
+    "triggers_avro": {
+     "rows_only_in_baseline": 9,
+     "seconds_before_the_end_of_the_slice": {
+      "min": 2.6,
+      "max": 5.5
+     }
+    },
+    "predictions_avro": {
+     "rows_only_in_baseline": 1,
+     "seconds_before_the_end_of_the_slice": {
+      "min": 10.1,
+      "max": 10.1
+     }
+    }
+   }
+  },
+  "j5l1": {
+   "candidate_transitions_avro": {
+    "baseline": 514,
+    "run": 0,
+    "equal": false,
+    "only_baseline": 514,
+    "only_run": 0
+   },
+   "candidates_avro": {
+    "baseline": 514,
+    "run": 0,
+    "equal": false,
+    "only_baseline": 514,
+    "only_run": 0
+   },
+   "predictions_avro": {
+    "baseline": 149,
+    "run": 0,
+    "equal": false,
+    "only_baseline": 149,
+    "only_run": 0
+   },
+   "station_health_avro": {
+    "baseline": 2360,
+    "run": 2400,
+    "equal": false,
+    "only_baseline": 2360,
+    "only_run": 2400
+   },
+   "triggers_avro": {
+    "baseline": 3139,
+    "run": 123,
+    "equal": false,
+    "only_baseline": 3139,
+    "only_run": 123
+   },
+   "uc4_features": {
+    "baseline": 149,
+    "run": 0,
+    "equal": false,
+    "only_baseline": 149,
+    "only_run": 0
+   },
+   "uc4_unscored": {
+    "baseline": 0,
+    "run": 0,
+    "equal": true,
+    "only_baseline": 0,
+    "only_run": 0
+   },
+   "equal": false,
+   "only_in_baseline_by_position": {
+    "triggers_avro": {
+     "rows_only_in_baseline": 3139,
+     "seconds_before_the_end_of_the_slice": {
+      "min": 2.6,
+      "max": 3570.0
+     }
+    },
+    "predictions_avro": {
+     "rows_only_in_baseline": 149,
+     "seconds_before_the_end_of_the_slice": {
+      "min": 10.1,
+      "max": 3570.0
+     }
+    }
+   }
+  },
+  "j5l5": {
+   "candidate_transitions_avro": {
+    "baseline": 514,
+    "run": 514,
+    "equal": true,
+    "only_baseline": 0,
+    "only_run": 0
+   },
+   "candidates_avro": {
+    "baseline": 514,
+    "run": 514,
+    "equal": true,
+    "only_baseline": 0,
+    "only_run": 0
+   },
+   "predictions_avro": {
+    "baseline": 149,
+    "run": 149,
+    "equal": true,
+    "only_baseline": 0,
+    "only_run": 0
+   },
+   "station_health_avro": {
+    "baseline": 2360,
+    "run": 2360,
+    "equal": false,
+    "only_baseline": 2360,
+    "only_run": 2360
+   },
+   "triggers_avro": {
+    "baseline": 3139,
+    "run": 3139,
+    "equal": true,
+    "only_baseline": 0,
+    "only_run": 0
+   },
+   "uc4_features": {
+    "baseline": 149,
+    "run": 149,
+    "equal": true,
+    "only_baseline": 0,
+    "only_run": 0
+   },
+   "uc4_unscored": {
+    "baseline": 0,
+    "run": 0,
+    "equal": true,
+    "only_baseline": 0,
+    "only_run": 0
+   },
+   "equal": false,
+   "only_in_baseline_by_position": {}
+  }
+ },
+ "figure_files": [
+  "docs/figures/p7i/late_chunks_and_counts.png",
+  "docs/figures/p7i/scorer_by_cell.png",
+  "docs/figures/p7i/lag_and_memory_by_cell.png"
+ ]
+}

@@ -268,7 +268,7 @@ function Run-Uc1Session {
     }
     Stop-Sampler; Stop-VmMon
     $script:marker = $null
-    & "$PSScriptRoot\export-hdfs.ps1" -Path $outRoot -Name "p7h-$Tag"; Must 'export of the outputs'
+    Export-Guarded -Path $outRoot -Name "p7h-$Tag"
     Say "outputs exported to out\export\p7h-$Tag"
 }
 # ---------------------------------------------------------------------------------------------- UC3: the backtest
@@ -294,7 +294,7 @@ function Run-Uc3Session {
     }
     Stop-Sampler; Stop-VmMon
     $script:marker = $null
-    & "$PSScriptRoot\export-hdfs.ps1" -Path $outRoot -Name "p7h-$Tag"; Must 'export of the outputs'
+    Export-Guarded -Path $outRoot -Name "p7h-$Tag"
     Say "outputs exported to out\export\p7h-$Tag"
 }
 # ---------------------------------------------------------------------------------------------- format: the read side, through Hive
