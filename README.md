@@ -4,9 +4,10 @@ A Kappa pipeline for earthquake detection, forecasting and early magnitude estim
 High Performance Data Processing term project. Two weeks of 2019 Ridgecrest seismometer data are replayed through
 Kafka; results are written to HDFS and queried through Hive.
 
-Status: Phases 0-6 are done (cluster, replay and Spark runtime, UC1 station triggers and UC2 event candidates on the Dev
+Status: Phases 0-7 are done (cluster, replay and Spark runtime, UC1 station triggers and UC2 event candidates on the Dev
 tier, the batch and serving layer in Hive, UC3 7-day forecasts with a trained model, scored for 2018 and 2019, UC4 early magnitude
-with `eew_magnitude` v1 on the Dev day and two real-speed hours), and `region_profiles_pq` has so far been written only by scratch runs. Results and what is left are in
+with `eew_magnitude` v1 on the Dev day and two real-speed hours), and `region_profiles_pq` has so far been written only by scratch runs. Phase 7 (scorer integration and the five experiments) is summarized in
+[docs/results/phase7-summary.md](docs/results/phase7-summary.md). Results and what is left are in
 `docs/ROADMAP.md`.
 
 ## Prerequisites
