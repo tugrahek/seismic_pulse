@@ -39,9 +39,9 @@ the course scorer against the official catalog and phase picks.
 | 3 | UC2 candidates and catalog matching | Done |
 | 4 | Batch and serving layer in Hive | Done (`predictions_avro` and `region_profiles_pq` empty until Phases 5 and 6) |
 | 5 | UC3 7-day forecasts (`forecast_m3_7d`) | Done (5a-5e) |
-| 6 | UC4 early magnitude (`eew_magnitude`) | In progress (6a, 6b done) |
+| 6 | UC4 early magnitude (`eew_magnitude`) | Done (6a-6f) |
 | 7 | Scorer integration and evaluation | Done (7a-7l, see `docs/results/phase7-summary.md`) |
-| 8 | Demo hardening | Not started |
+| 8 | 8A 14-day completion (8b-8f) and 8B demo hardening (8g-8k) | In progress (8a done) |
 | 9 | Report and submission | Not started |
 
 Grading weights (§8.3): UC1 15, UC2 15, UC3 15, UC4 10, Kappa 15, Robustness 20, Report and demo 10.
@@ -1043,9 +1043,28 @@ Grading weights (§8.3): UC1 15, UC2 15, UC3 15, UC4 10, Kappa 15, Robustness 20
   - Hive screenshots of the experiment runs (Phase 7 exit criterion): Experiments 2, 3 and 4 were verified on HDFS exports and the course reconcile tool, scratch output is not registered in Hive; `p6-val2018-a` of Phase 6 was not run.
   - Host CPU at the start of the experiment sessions was 31-95 %, cause unknown (`vmmemWSL` cannot be read).
 
-### Phase 8: Demo hardening
+### Phase 8: 14-day completion (8A) and demo hardening (8B)
 
-- **Status:** Not started.
+- **Status:** In progress. Plan approved 2026-12-18 (conditional go); 8a done.
+- **Scope amendment (8a, 2026-12-18):** the 14-day run of the course (2019-07-04 00:00 to 2019-07-18 00:00, 40 stations, doy 185-198) was a Phase 7 deliverable that Phase 7 cut to 4 days (decision of 2026-12-17). Phase 8 therefore has two parts: **8A** completes the 14 days (8b-8f) and **8B** is the demo hardening below (8g-8k).
+- **Subphases (SIMPLE = commit and push itself when the acceptance passes; RISKY = cluster, stop before git and report):**
+
+  | # | Content | Label | Acceptance |
+  |---|---|---|---|
+  | 8a | this ROADMAP amendment, Phase 6 overview row | SIMPLE | pytest 1,047 passed and 1 skipped, links, diff scan |
+  | 8b | download doy 189-198 for the 40 stations (397 files; CLC 07-12 to 07-14 are missing at the source), SHA-256 manifest `data/p8_manifest.json` (not committed) | SIMPLE | Content-Length sum <= 7.0 GB before the first byte, 0 files not ok in ObsPy, C: unchanged |
+  | 8c | reuse proof: current code, bounded chain on the existing 07-06 scratch topics, scratch output, against `p7-exp1b-0706-bounded` | RISKY | all 9 tables row-equal, reconcile 0, 0 OOM, `/seismic` listing identical, session <= 40 min |
+  | 8d | four blocks of whole days into `/seismic` (07-08 to 07-10, 07-11 to 07-13, 07-14 and 07-15, 07-16 and 07-17), run ids `p8-<MMDD>-live` / `-bounded`, each block <= 3 h, one block per approval | RISKY | per day: UC1 consumed = topic total, `experiment_runs` row, listing diff 0 removed / 0 changed / 0 foreign, UC1 peak <= 1,900 MiB, 0 OOM |
+  | 8e | serve: one export of `/seismic`, batched `MSCK REPAIR TABLE`, Hive counts by `GROUP BY run_id`, reconcile per new day, course scorer (live run of all 14 days, bounded run of 3 sample days), derived 14-day aggregate | RISKY | Hive counts equal the export, reconcile 0, HiveServer2 raw cgroup 0 `max` events |
+  | 8f | results JSON, `phase7-summary.md` 14-day section, ROADMAP | SIMPLE | every number traceable, spot-check 10 |
+  | 8g | clean-start script with readiness summary, cold start twice, time to first trigger | RISKY | two cold starts without a manual fix |
+  | 8h | runbook | SIMPLE | each step names its check |
+  | 8i | short-window demo replay, triggers and candidates queried in Hive (demo topics decided here) | RISKY | trigger visible in Hive, counts equal the export |
+  | 8j | failure drills: broker restart and Hive unavailable (new), engine kill (Experiment 4) and late data (Experiment 2) cited | RISKY | each drill executed once, outcome matches the runbook |
+  | 8k | Phase 8 close | SIMPLE | pytest exact, checks as before |
+
+- **Decisions (Q1-Q12, 2026-12-18):** Q1 per-day run ids, the 4 days of Experiment 1 (07-04 to 07-07) reused, plus a derived 14-day aggregate (host-side relabelling of the per-day rows to `p8-14d-live` / `-bounded`, labelled derived, nothing written to `/seismic`; the report states the deviation from the literal continuous reading of course section 5, namely no cross-midnight state). Q2 cluster time above 2 hours approved in blocks of at most 3 hours, one block per prompt. Q3 the 8c reuse proof runs before the blocks. Q4 scratch `p6.*` topics, `seis.*` untouched, demo topics decided in 8i. Q5 scorer for the live run of all 14 days and the bounded run of 3 sample days (reconcile 0 for all). Q6 download limit 7.0 GB, the 3 source-missing files are station gaps. Q7 harness changes (a) a prefix map for the serve stage, (b) a light listing per session and the checksum listing per block, (c) `GROUP BY run_id` Hive counts: yes, in the 8d prompt; (d) a host-CPU pre-start wait: no, log only. Q8 no 14-day runs at parallelism 1 and 4; the M6.4 speed-1 window at 40 stations only after 8e if time permits. Q9 this split. Q10 the serve export may exceed 40 minutes under all guards. Q11 two new drills, two cited. Q12 Hive query outputs saved as text, screenshots by the owner.
+- **UC3** is reused (`p7-exp1c-uc3-live` / `-bounded` cover the whole catalog feed and so the 14-day window).
 - **Goal:** a presentation and demo that start from a cold machine and work without manual repair (§8.2).
 - **Prerequisites:** Phase 7 results; a stable cluster configuration.
 - **Deliverables:**
