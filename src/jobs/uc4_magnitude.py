@@ -19,13 +19,14 @@ from pyspark.sql import types as T
 
 import uc2_candidates  # the UC2 job next to this file: its table split is reused, not copied
 from seismic import config as cfgmod
-from seismic import launch, mlplatform, timecols, uc2, uc4
+from seismic import launch, mlplatform, timecols, uc2, uc4, v2
 from seismic.uc4_stateful import OUTPUT, STATE_SIZE, Uc4Processor
 
 JOB = "uc4"
 AVRO_DIR = "/contract/avro"
 STATIONS_CSV = "/assets/data/stations.csv"
 PREDICTIONS, FEATURES, UNSCORED = "predictions_avro", "side/uc4_features", "side/uc4_unscored"
+PREDICTION_FIELD = None   # Experiment 3: the extra defaulted field of a v2 model (seismic.v2); None for every model that declares none
 
 
 def build_df(topics: list, params: uc2.Params, stations: dict, partitions: int, uc4_params: uc4.Params, model: dict):
@@ -58,10 +59,12 @@ def split(batch_df, cfg, run_id: str, fmt: str) -> list:
         run, "entity_id", features, "prediction", F.lit(None).cast("double").alias("baseline"), "alerted",
         F.lit(False).alias("is_warmup"), "event_ms", "third_chunk_arrival_wall_ms", "ready_wall_ms", "emitted_wall_ms",
         "model_name", "model_version", day)
+    if PREDICTION_FIELD:      # a v2 model only: one more column, and its field in the Avro schema below
+        predictions = predictions.withColumn(PREDICTION_FIELD["name"], F.lit(PREDICTION_FIELD["value"]))
     schema = None
     if fmt == "avro":
         with open(f"{AVRO_DIR}/{PREDICTIONS}.avsc", encoding="utf-8") as f:
-            schema = f.read()
+            schema = v2.extend_schema(f.read(), PREDICTION_FIELD)
     audit = batch_df.where(F.col("record_type") == uc4.TRAINING_ROW).select(
         run, "candidate_id", "first_trigger_event_ms", "state_event_ms", "stations", "member_trigger_event_ms", "consistent",
         "features_json", uc2_candidates.day("first_trigger_event_ms"))
@@ -108,6 +111,8 @@ def main():
             model = mlplatform.validate(json.load(f))
         if model["model_name"] != uc4_params.model_name:
             raise SystemExit(f"the model is named {model['model_name']}, UC4 writes {uc4_params.model_name}")
+        global PREDICTION_FIELD
+        PREDICTION_FIELD = v2.prediction_field(model)
     if not args.max_offsets_per_trigger:
         args.max_offsets_per_trigger = int(rules["max_offsets_per_trigger"])
     conf = {"spark.sql.streaming.stateStore.providerClass":
