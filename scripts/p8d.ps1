@@ -8,10 +8,12 @@
 # (never the 4,276,481 of 07-04); the light /seismic listing in every session and the full one (with checksums) only before the first and after the last
 # session of the block; the block time rule (no day starts after 150 min of block time, the block is at most 180 min); a stop at the first failure:
 # the day's run ids are marked aborted (their files stay in /seismic), no later day is started, nothing is retried or tuned.
+# C: free space guard (8d3): no session is started with less than -MinFreeGB (9) GB free on C:, and every session gets -MinFreeGB, so p7g.ps1 checks it every 30 s in every
+# wait and aborts the session cleanly (Stop-All: producers and jobs killed, listing, compose stop) below it; C: free is logged at the start and the end of every session.
 # Events of the block: out\p8d\<Tag>_block.txt (the console of this script is the file to poll; the session logs are out\p7g\<Tag>-<kind>-<MMDD>_*).
 param([Parameter(Mandatory)][string]$Days, [Parameter(Mandatory)][string]$Tag, [Parameter(Mandatory)][string]$ExpectedHead,
       [string]$Expected = 'data\p8_expected.json', [string]$Manifest = 'data\p8_manifest.json', [string]$PrevListingFile = '',
-      [string]$RunPrefix = 'p8-', [switch]$DryRun)
+      [string]$RunPrefix = 'p8-', [double]$MinFreeGB = 9, [switch]$DryRun)
 $ErrorActionPreference = 'Continue'
 $root = Split-Path -Parent $PSScriptRoot
 Set-Location $root
@@ -21,6 +23,7 @@ $blockLimitMin = 180      # a block is at most 3 h (BLOCK_LIMIT_MIN)
 $dayList = @($Days -split ',' | Where-Object { $_ })       # powershell -File passes 'a,b' as one string
 New-Item -ItemType Directory -Force 'out\p8d' | Out-Null
 $blockLog = "out\p8d\$Tag`_block.txt"
+function Free-C { return [math]::Round((Get-PSDrive C).Free / 1GB, 2) }
 function Say([string]$m) {
     $l = '{0:HH:mm:ss} {1}' -f (Get-Date), $m
     Write-Host $l
@@ -36,11 +39,12 @@ $plan = @($plan)
 if ($plan.Count -ne $dayList.Count) { Write-Host 'plan and days differ'; exit 2 }
 if ($DryRun) {
     Write-Host '== DRY RUN: the plan only. Nothing is started and nothing is written.'
+    Write-Host "C: free space guard: no session below $MinFreeGB GB free on C:, abort inside a session below it"
     $planText | ForEach-Object { Write-Host $_ }
     for ($i = 0; $i -lt $plan.Count; $i++) {
         $p = $plan[$i]; $first = ($i -eq 0); $last = ($i -eq $plan.Count - 1)
         foreach ($kind in 'live', 'bounded') {
-            $a = @('-Kind', $kind, '-Day', $p.day, '-Tag', $Tag, '-RunPrefix', $RunPrefix, '-ExpectedHead', $ExpectedHead, '-LightListing')
+            $a = @('-Kind', $kind, '-Day', $p.day, '-Tag', $Tag, '-RunPrefix', $RunPrefix, '-ExpectedHead', $ExpectedHead, '-LightListing', '-MinFreeGB', "$MinFreeGB")
             if ($kind -eq 'live') { $a += '-ExpectedMessages', "$($p.expected_messages)" }
             if ($kind -eq 'live' -and $first) { $a += '-FullBefore'; if ($PrevListingFile) { $a += '-PrevListingFile', $PrevListingFile } }
             if ($kind -eq 'bounded' -and $last) { $a += '-FullAfter' }
@@ -58,6 +62,7 @@ $head = (& git rev-parse --short HEAD).Trim()
 if (-not $head.StartsWith($ExpectedHead) -or (& git rev-parse origin/main) -ne (& git rev-parse HEAD)) { Write-Host "HEAD is not $ExpectedHead == origin/main: stopped"; exit 3 }
 if ($PrevListingFile -and -not (Test-Path -LiteralPath $PrevListingFile)) { Write-Host "-PrevListingFile $PrevListingFile does not exist"; exit 2 }
 $blockStart = Get-Date
+Say "C: free $(Free-C) GB, guard $MinFreeGB GB"
 Say "block $Tag start: days $($dayList -join ', '), HEAD $head, run ids $RunPrefix<MMDD>-live/-bounded, previous listing: $(if ($PrevListingFile) { $PrevListingFile } else { 'none' })"
 $planText | ForEach-Object { Say $_ }
 $script:failed = $null
@@ -67,15 +72,21 @@ function Stop-Block([string]$day, [string]$why) {
     $script:failed = $day
 }
 function Run-Session([string]$kind, $p, [bool]$first, [bool]$last) {
-    $a = @('-NoProfile', '-File', 'scripts\p7g.ps1', '-Kind', $kind, '-Day', $p.day, '-Tag', $Tag, '-RunPrefix', $RunPrefix, '-ExpectedHead', $ExpectedHead, '-LightListing')
+    $a = @('-NoProfile', '-File', 'scripts\p7g.ps1', '-Kind', $kind, '-Day', $p.day, '-Tag', $Tag, '-RunPrefix', $RunPrefix, '-ExpectedHead', $ExpectedHead, '-LightListing', '-MinFreeGB', "$MinFreeGB")
     if ($kind -eq 'live') { $a += '-ExpectedMessages', "$($p.expected_messages)" }
     if ($kind -eq 'live' -and $first) { $a += '-FullBefore'; if ($PrevListingFile) { $a += '-PrevListingFile', $PrevListingFile } }
     if ($kind -eq 'bounded' -and $last) { $a += '-FullAfter' }
+    $cFree = Free-C
+    if ($cFree -lt $MinFreeGB) {
+        Say "session $kind-$($p.mmdd) is NOT started: C: free $cFree GB is below the guard of $MinFreeGB GB"
+        Stop-Block $p.day "C: free guard before session $kind-$($p.mmdd) ($cFree GB < $MinFreeGB GB)"
+        return $false
+    }
     $t = Get-Date
-    Say "session $kind-$($p.mmdd) starts (p7g.ps1 $($a -join ' '))"
+    Say "session $kind-$($p.mmdd) starts, C: free $cFree GB (p7g.ps1 $($a -join ' '))"
     & powershell @a | Out-Host
     $rc = $LASTEXITCODE
-    Say ("session $kind-$($p.mmdd) ended: exit $rc, {0:N1} min; block time {1:N1} min" -f ((Get-Date) - $t).TotalMinutes, ((Get-Date) - $blockStart).TotalMinutes)
+    Say ("session $kind-$($p.mmdd) ended: exit $rc, {0:N1} min; block time {1:N1} min; C: free {2} GB (at the start {3} GB)" -f ((Get-Date) - $t).TotalMinutes, ((Get-Date) - $blockStart).TotalMinutes, (Free-C), $cFree)
     if ($rc -ne 0) { Stop-Block $p.day "session $kind-$($p.mmdd) exit $rc"; return $false }
     if (-not (Test-Path -LiteralPath "out\p7g\$Tag-$kind-$($p.mmdd)_done.txt")) { Stop-Block $p.day "no done marker of session $kind-$($p.mmdd)"; return $false }
     # the experiment_runs row of the run is in /seismic (listing after the session)

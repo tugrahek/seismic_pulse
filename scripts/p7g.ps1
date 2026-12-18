@@ -19,6 +19,8 @@
 #                                the full listing (with checksums) for the first session of a block and for the last one; the diffs then compare the checksum only
 #                                where both listings have it (--checksums auto)
 #   -PrevListingFile F           the listing the first session of a new tag has to find again (the last full listing of the block before)
+#   -MinFreeGB N                 the free space of C: below which the session is not started and, checked every 30 s in every wait, is aborted (Stop-All); 0 (default) keeps the
+#                                7g behaviour (only the 8 GB at the start); scripts/p8d.ps1 passes 9
 #   -PrefixMap 'a..b=p7-exp1b-,c=p7-exp1c-,d..e=p8-' (serve)   the run id prefix of every day, -Uc3Prefix the one of UC3; Hive counts and the whole-experiment diff then cover all of them
 # Guards of 7f (scripts/p7f-guard.ps1): power watchdog and keep-awake, UC1 memory guard (1,900 MiB), OOM scan of every job log, samplers for the length of the
 # stage, VM sampler, -ExpectedHead (the commit the session must run on; required), rules hash before and after, no service restart.
@@ -31,7 +33,7 @@ param([Parameter(Mandatory)][ValidateSet('live', 'bounded', 'uc3', 'serve', 'smo
       [string]$SmokeFrom = '2019-07-06T03:17:00Z', [int]$SmokeMinutes = 5, [int]$LeadSeconds = 300, [int]$MsckBatch = 100, [switch]$SkipExport,
       [string]$RunPrefix = '', [string]$Label = 'd1', [int]$BoundedMaxOffsets = 0,
       [string]$ReuseTag = '', [long]$ExpectedMessages = 4276481, [string]$OtherPrefix = '', [string[]]$OtherPrefixDays = @(), [string]$BaselineListing = '',
-      [switch]$LightListing, [switch]$FullBefore, [switch]$FullAfter, [string]$PrevListingFile = '', [string[]]$PrefixMap = @(), [string]$Uc3Prefix = '')
+      [switch]$LightListing, [switch]$FullBefore, [switch]$FullAfter, [string]$PrevListingFile = '', [string[]]$PrefixMap = @(), [string]$Uc3Prefix = '', [double]$MinFreeGB = 0)
 $ErrorActionPreference = 'Continue'
 $root = Split-Path -Parent $PSScriptRoot
 Set-Location $root
@@ -65,6 +67,7 @@ $services = 'seismic-namenode-1', 'seismic-datanode-1', 'seismic-kafka-1'
 $gcOpts = '-Xlog:gc:stdout:uptime -XX:NativeMemoryTracking=summary'
 $script:vmMarker = $null; $script:vmProc = $null; $script:job = $null; $script:jobName = $null; $script:sampler = $null; $script:marker = $null
 $script:exitCode = 0; $script:uc3Name = $null
+$script:cGuardGB = $MinFreeGB; $script:cGuardMin = $null      # 8d3: the C: free space guard of every wait (0 = off)
 
 . (Join-Path $PSScriptRoot 'p6e-watchdog.ps1')
 . (Join-Path $PSScriptRoot 'p7f-guard.ps1')
@@ -122,8 +125,15 @@ function Test-Uc3Guard([string]$what) {
     $v = Get-Uc3GuardVerdict -UsageText ([string]$usage)
     if ($v.Abort) { Stop-All "$($v.Reason), while waiting for $what" }
 }
+# 8d3: C: free space; below the limit of -MinFreeGB the session is aborted (checked every 30 s inside Wait-Until)
+function Test-CFreeGuard([string]$what) {
+    if ($script:cGuardGB -le 0) { return }
+    $v = Get-CFreeVerdict -FreeGB ((Get-PSDrive C).Free / 1GB) -MinGB $script:cGuardGB
+    if ($script:cGuardMin -eq $null -or $v.FreeGB -lt $script:cGuardMin) { $script:cGuardMin = $v.FreeGB }
+    if ($v.Abort) { Stop-All "$($v.Reason), while waiting for $what" }
+}
 function Wait-Until([scriptblock]$cond, [int]$timeoutSec, [string]$what) {
-    $awake = 0.0; $last = Get-Date; $lastPower = $last; $lastOom = $last; $lastGuard = $last
+    $awake = 0.0; $last = Get-Date; $lastPower = $last; $lastOom = $last; $lastGuard = $last; $lastDisk = $last
     while ($awake -lt $timeoutSec) {
         if (& $cond) { return }
         Start-Sleep -Milliseconds 1000
@@ -133,6 +143,7 @@ function Wait-Until([scriptblock]$cond, [int]$timeoutSec, [string]$what) {
         $verdict = Get-WatchdogVerdict -StepSeconds $step -PowerLine $line
         if (($now - $lastOom).TotalSeconds -ge 30) { $lastOom = $now; Find-Oom $what }
         if (($now - $lastGuard).TotalSeconds -ge 15) { $lastGuard = $now; Test-Uc1Guard $what; Test-Uc3Guard $what }
+        if (($now - $lastDisk).TotalSeconds -ge 30) { $lastDisk = $now; Test-CFreeGuard $what }
         if ($null -eq $script:cpuLogged -or ($now - $script:cpuLogged).TotalSeconds -ge 60) { Log-HostCpu }      # 7h: the host CPU in the session log every 60 s
         if ($verdict.Abort) { Stop-All "power watchdog: $($verdict.Reason), while waiting for $what" }
         $awake += $step; $last = $now
@@ -633,6 +644,7 @@ Say "tree: $((& git status --porcelain) -join '; ')"
 if ($power -ne 'Online' -or -not $kept) { Say 'on battery or keep-awake refused: stopped'; exit 3 }
 if (-not $head.StartsWith($ExpectedHead) -or (& git rev-parse origin/main) -ne (& git rev-parse HEAD)) { Say "HEAD is not $ExpectedHead == origin/main: stopped"; exit 3 }
 if ($free -lt 8) { Say 'less than 8 GB free on C: stopped'; exit 3 }
+if ($MinFreeGB -gt 0 -and $free -lt $MinFreeGB) { Say "less than $MinFreeGB GB free on C: ($free GB): stopped before anything was started"; exit 3 }
 if (Test-Path -LiteralPath "$log`_events.txt") { if (@(Get-Content "$log`_events.txt").Count -gt 4) { Say "session $sessionName tag $Tag ran before: use a new -Tag"; exit 2 } }
 Check-Rules 'before'
 $foreign = @(& docker ps -a --format '{{.Names}} {{.Image}} {{.State}}' | Where-Object { $_ -notmatch '^seismic-' })
@@ -720,6 +732,7 @@ Say "seis.* topics before $seisBefore, after $seisAfter"
 if ($seisAfter -ne $seisBefore) { Stop-All 'a seis.* topic appeared' }
 Check-Rules 'after'
 Say "cluster time of the session so far: $([math]::Round(((Get-Date) - $sessionStart).TotalMinutes, 1)) min after the services were healthy"
+Say ("C: free {0} GB at the start, {1:N1} GB at the end of the session (guard {2} GB, lowest seen in the waits: {3})" -f $free, ((Get-PSDrive C).Free / 1GB), $MinFreeGB, $(if ($null -eq $script:cGuardMin) { 'none' } else { ('{0:N1}' -f $script:cGuardMin) + ' GB' }))
 if (-not $smoke) { Copy-Item -Force "$log`_seismic_after.txt" $prevListing }
 & "$PSScriptRoot\compose.ps1" stop *> "$log`_compose_stop.txt"
 Say "cluster stopped (compose stop); session done (exit $($script:exitCode))"

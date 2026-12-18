@@ -66,6 +66,14 @@ function Get-ContainerGuardVerdict {
     }
     return [pscustomobject]@{ Abort = $false; Mib = $mib; Reason = '' }
 }
+# 8d3: the free space of C: (the guard is off when MinGB is 0; the 8 GB of the start of a session stay as they were)
+function Get-CFreeVerdict {
+    param([double]$FreeGB, [double]$MinGB = 0)
+    if ($MinGB -gt 0 -and $FreeGB -lt $MinGB) {
+        return [pscustomobject]@{ Abort = $true; FreeGB = $FreeGB; Reason = "C: free space guard: $([math]::Round($FreeGB, 2)) GB free on C:, less than $MinGB GB" }
+    }
+    return [pscustomobject]@{ Abort = $false; FreeGB = $FreeGB; Reason = '' }
+}
 function Get-Uc3GuardVerdict {
     param([string]$UsageText, [double]$LimitMiB = 1900)
     return Get-ContainerGuardVerdict -UsageText $UsageText -Name 'UC3' -LimitMiB $LimitMiB
