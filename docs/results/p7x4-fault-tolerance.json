@@ -1,0 +1,3559 @@
+{
+ "experiment": "fault tolerance (ROADMAP Experiment 4; step 7i)",
+ "reference_run": "p7i-a-j0l1r1",
+ "guarantee": "exactly-once in the tables (source offsets and the sink's commit log in the checkpoint, a replayed batch is idempotent: the same file name is rewritten or kept after a compare), at-least-once on the trigger topic (UC1 publishes a batch to the topic before the batch is committed, so a kill between the two repeats that batch's messages after the restart; UC2+UC4 absorbs the repeats)",
+ "reference_p95_batch_rows": {
+  "uc1": 3465,
+  "uc4": 264
+ },
+ "sessions": {
+  "b": {
+   "first_line": "session cells tag b (defaults of the code; cases: uc1kill9 uc4kill9 uc1grace); window 2019-07-06T02:45:00Z + 60 min at speed 20, lead 150 s; cap 40 min; keep-awake: True; power: Online; HEAD b590565; origin/main b590565; C: free 15 GB",
+   "powercfg_ac": "powercfg AC: Current AC Power Setting Index: 0x00000000 | Current AC Power Setting Index: 0x00000000",
+   "tree": "tree: ?? scripts/p7x4-matrix.ps1; ?? scripts/p7x4.ps1; ?? scripts/p7x4_report.py; ?? tests/test_p7x4_harness.py; ?? tests/test_p7x4_report.py",
+   "foreign_containers": "foreign containers (listed, not touched): 1 [agitated_brown hello-world exited]",
+   "rules_hash_before_and_after": true,
+   "seismic_listing_identical": true,
+   "no_service_restart": true,
+   "oom_events_zero": true,
+   "cluster_time_line": "cluster time of the session: 24.7 min after the services were healthy; runs not started because of the cap: [uc1kill9 (kill not placed) uc4kill9 (kill not placed)]",
+   "done": true,
+   "aborted": null,
+   "host_cpu_first": "host CPU 38.0% (Windows total); top 5 processes: Code 2.2%, msedgewebview2 1.1%, ms-teams 0.3%, powershell 0.2%, chrome 0.1%",
+   "host_cpu_lines": 23,
+   "streaming_lines": [
+    "UC1 is streaming 125 s before the replay starts",
+    "UC2+UC4 is streaming 119 s before the replay starts",
+    "UC1 is streaming 123 s before the replay starts",
+    "UC2+UC4 is streaming 118 s before the replay starts",
+    "UC1 is streaming 129 s before the replay starts",
+    "UC2+UC4 is streaming 124 s before the replay starts"
+   ]
+  },
+  "c": {
+   "first_line": "session cells tag c (defaults of the code; cases: uc1kill9 uc4kill9 uc4grace); window 2019-07-06T02:45:00Z + 60 min at speed 20, lead 150 s; cap 40 min; keep-awake: True; power: Online; HEAD b590565; origin/main b590565; C: free 14.9 GB",
+   "powercfg_ac": "powercfg AC: Current AC Power Setting Index: 0x00000000 | Current AC Power Setting Index: 0x00000000",
+   "tree": "tree: ?? scripts/p7x4-matrix.ps1; ?? scripts/p7x4.ps1; ?? scripts/p7x4_report.py; ?? tests/test_p7x4_harness.py; ?? tests/test_p7x4_report.py",
+   "foreign_containers": "foreign containers (listed, not touched): 1 [agitated_brown hello-world exited]",
+   "rules_hash_before_and_after": true,
+   "seismic_listing_identical": true,
+   "no_service_restart": true,
+   "oom_events_zero": true,
+   "cluster_time_line": "cluster time of the session: 22.1 min after the services were healthy; runs not started because of the cap: []",
+   "done": true,
+   "aborted": null,
+   "host_cpu_first": "host CPU 50.0% (Windows total); top 5 processes: chrome 4.5%, python 2.8%, Code 2.5%, msedgewebview2 1.0%, claude 0.2%",
+   "host_cpu_lines": 22,
+   "streaming_lines": [
+    "UC1 is streaming 129 s before the replay starts",
+    "UC2+UC4 is streaming 129 s before the replay starts",
+    "UC1 is streaming 131 s before the replay starts",
+    "UC2+UC4 is streaming 131 s before the replay starts",
+    "UC1 is streaming 132 s before the replay starts",
+    "UC2+UC4 is streaming 131 s before the replay starts"
+   ]
+  },
+  "d": {
+   "first_line": "session cells tag d (defaults of the code; cases: uc1killfile uc4killfile uc1killcommit); window 2019-07-06T02:45:00Z + 60 min at speed 20, lead 150 s; cap 40 min; keep-awake: True; power: Online; HEAD b590565; origin/main b590565; C: free 14.9 GB",
+   "powercfg_ac": "powercfg AC: Current AC Power Setting Index: 0x00000000 | Current AC Power Setting Index: 0x00000000",
+   "tree": "tree: ?? scripts/p7x4-matrix.ps1; ?? scripts/p7x4.ps1; ?? scripts/p7x4_report.py; ?? tests/test_p7x4_harness.py; ?? tests/test_p7x4_report.py",
+   "foreign_containers": "foreign containers (listed, not touched): 1 [agitated_brown hello-world exited]",
+   "rules_hash_before_and_after": true,
+   "seismic_listing_identical": true,
+   "no_service_restart": true,
+   "oom_events_zero": true,
+   "cluster_time_line": "cluster time of the session: 22.6 min after the services were healthy; runs not started because of the cap: []",
+   "done": true,
+   "aborted": null,
+   "host_cpu_first": "host CPU 42.0% (Windows total); top 5 processes: Code 7.7%, python 2.9%, icacls 2.5%, msedgewebview2 0.9%, claude 0.3%",
+   "host_cpu_lines": 22,
+   "streaming_lines": [
+    "UC1 is streaming 123 s before the replay starts",
+    "UC2+UC4 is streaming 123 s before the replay starts",
+    "UC1 is streaming 124 s before the replay starts",
+    "UC2+UC4 is streaming 124 s before the replay starts",
+    "UC1 is streaming 130 s before the replay starts",
+    "UC2+UC4 is streaming 130 s before the replay starts"
+   ]
+  },
+  "e": {
+   "first_line": "session cells tag e (defaults of the code; cases: uc1killcommit uc1kill9r2 uc4kill9r2); window 2019-07-06T02:45:00Z + 60 min at speed 20, lead 150 s; cap 40 min; keep-awake: True; power: Online; HEAD b590565; origin/main b590565; C: free 15 GB",
+   "powercfg_ac": "powercfg AC: Current AC Power Setting Index: 0x00000000 | Current AC Power Setting Index: 0x00000000",
+   "tree": "tree: ?? scripts/p7x4-matrix.ps1; ?? scripts/p7x4.ps1; ?? scripts/p7x4_report.py; ?? tests/test_p7x4_harness.py; ?? tests/test_p7x4_report.py",
+   "foreign_containers": "foreign containers (listed, not touched): 1 [agitated_brown hello-world exited]",
+   "rules_hash_before_and_after": true,
+   "seismic_listing_identical": true,
+   "no_service_restart": true,
+   "oom_events_zero": true,
+   "cluster_time_line": "cluster time of the session: 22.6 min after the services were healthy; runs not started because of the cap: []",
+   "done": true,
+   "aborted": null,
+   "host_cpu_first": "host CPU 45.0% (Windows total); top 5 processes: Code 0.7%, msedgewebview2 0.4%, com.docker.backend 0.1%, powershell 0.1%, AggregatorHost 0.0%",
+   "host_cpu_lines": 22,
+   "streaming_lines": [
+    "UC1 is streaming 130 s before the replay starts",
+    "UC2+UC4 is streaming 130 s before the replay starts",
+    "UC1 is streaming 131 s before the replay starts",
+    "UC2+UC4 is streaming 131 s before the replay starts",
+    "UC1 is streaming 131 s before the replay starts",
+    "UC2+UC4 is streaming 131 s before the replay starts"
+   ]
+  }
+ },
+ "runs": [
+  {
+   "container": "seismic-uc1-p7x4-b-uc1kill9",
+   "start": "2026-12-18T10:57:38.489Z",
+   "end": "2026-12-18T11:03:57.424Z",
+   "seconds": 378.9,
+   "exit": 0,
+   "wave_log": "p7x4_b_uc1kill9_wave_log.jsonl",
+   "uc1_log_last_segment": "b-cells_uc1kill9_uc1_out.txt",
+   "gate_ms": 1797591713139,
+   "burst_wall_ms": 1797591713139,
+   "kill_placed": false,
+   "messages": 178200,
+   "wall_zero_ms": 1797591608489,
+   "export_dir": "p7x4-b",
+   "case": "uc1kill9",
+   "rep": 1,
+   "uc1_container": "seismic-uc1-p7x4-b-uc1kill9",
+   "cap_case": "uc1kill9",
+   "kill_delay_ms": 1200,
+   "uc1_caught_up_s": 342,
+   "gate_shift_ms": 0,
+   "run_id": "p7x4-b-uc1kill9",
+   "uc4_log_last_segment": "b-cells_uc1kill9_uc4_out.txt",
+   "uc4_container": "seismic-uc4-p7x4-b-uc1kill9",
+   "target": "uc1",
+   "mode": "kill9",
+   "speed": 20,
+   "session": "b",
+   "name": "uc1kill9",
+   "host_cpu_mean": 35.3,
+   "host_cpu_max": 68.2,
+   "vm_cpu_mean": 10.5,
+   "cpu_samples": 76,
+   "uc1_peak_mib": 1259.5,
+   "uc2_uc4_peak_mib": 1292.3,
+   "stack_peak_mib": 4241,
+   "uc1_lag_s": {
+    "n": 1570,
+    "median": 2.457,
+    "p95": 10.524,
+    "max": 18.016,
+    "median_by_third_of_the_run": [
+     3.204,
+     2.715,
+     2.163
+    ]
+   },
+   "topic": {
+    "result_messages": 4709,
+    "distinct": 4709,
+    "repeated_messages": 0,
+    "keys_repeated": 0,
+    "missing_against_uninterrupted": 0,
+    "extra_against_uninterrupted": 0,
+    "reference_result_messages": 4709
+   },
+   "equality": {
+    "candidate_transitions_avro": {
+     "baseline": 514,
+     "run": 514,
+     "equal": true,
+     "only_baseline": 0,
+     "only_run": 0
+    },
+    "candidates_avro": {
+     "baseline": 514,
+     "run": 514,
+     "equal": true,
+     "only_baseline": 0,
+     "only_run": 0
+    },
+    "late_chunks": {
+     "baseline": 0,
+     "run": 0,
+     "equal": true,
+     "only_baseline": 0,
+     "only_run": 0
+    },
+    "late_triggers": {
+     "baseline": 0,
+     "run": 0,
+     "equal": true,
+     "only_baseline": 0,
+     "only_run": 0
+    },
+    "predictions_avro": {
+     "baseline": 149,
+     "run": 149,
+     "equal": true,
+     "only_baseline": 0,
+     "only_run": 0
+    },
+    "station_health_avro": {
+     "baseline": 2360,
+     "run": 2360,
+     "equal": true,
+     "only_baseline": 0,
+     "only_run": 0
+    },
+    "triggers_avro": {
+     "baseline": 3139,
+     "run": 3139,
+     "equal": true,
+     "only_baseline": 0,
+     "only_run": 0
+    },
+    "uc4_features": {
+     "baseline": 149,
+     "run": 149,
+     "equal": true,
+     "only_baseline": 0,
+     "only_run": 0
+    },
+    "uc4_unscored": {
+     "baseline": 0,
+     "run": 0,
+     "equal": true,
+     "only_baseline": 0,
+     "only_run": 0
+    },
+    "equal": true,
+    "rows_against_reference": {
+     "triggers_avro": [
+      3139,
+      3139
+     ],
+     "station_health_avro": [
+      2360,
+      2360
+     ],
+     "candidates_avro": [
+      514,
+      514
+     ],
+     "candidate_transitions_avro": [
+      514,
+      514
+     ],
+     "uc4_features": [
+      149,
+      149
+     ],
+     "predictions_avro": [
+      149,
+      149
+     ],
+     "uc4_unscored": [
+      0,
+      0
+     ],
+     "late_chunks": [
+      0,
+      0
+     ],
+     "late_triggers": [
+      0,
+      0
+     ]
+    }
+   },
+   "reconcile": {
+    "differences": 0,
+    "equal": true,
+    "keys": {
+     "triggers": [
+      3139,
+      3139
+     ],
+     "station_health": [
+      2360,
+      2360
+     ],
+     "candidates": [
+      149,
+      149
+     ],
+     "matches": [
+      75,
+      75
+     ],
+     "predictions": [
+      149,
+      149
+     ],
+     "uc4_features": [
+      149,
+      149
+     ],
+     "uc4_unscored": [
+      0,
+      0
+     ]
+    }
+   },
+   "segments": {
+    "segment_1_batches": 66,
+    "segment_2_batches": 0
+   },
+   "stage": {
+    "hit": false,
+    "why": "the interruption was not placed"
+   },
+   "case_ok": false,
+   "label": "uc1kill9 (b)"
+  },
+  {
+   "container": "seismic-uc1-p7x4-b-uc4kill9",
+   "start": "2026-12-18T11:04:29.159Z",
+   "end": "2026-12-18T11:10:48.851Z",
+   "seconds": 379.7,
+   "exit": 0,
+   "wave_log": "p7x4_b_uc4kill9_wave_log.jsonl",
+   "uc1_log_last_segment": "b-cells_uc4kill9_uc1_out.txt",
+   "gate_ms": 1797592127809,
+   "burst_wall_ms": 1797592123809,
+   "kill_placed": false,
+   "messages": 178200,
+   "wall_zero_ms": 1797592019159,
+   "export_dir": "p7x4-b",
+   "case": "uc4kill9",
+   "rep": 1,
+   "uc1_container": "seismic-uc1-p7x4-b-uc4kill9",
+   "cap_case": "uc4kill9",
+   "kill_delay_ms": 1200,
+   "uc1_caught_up_s": 345,
+   "gate_shift_ms": 0,
+   "run_id": "p7x4-b-uc4kill9",
+   "uc4_log_last_segment": "b-cells_uc4kill9_uc4_out.txt",
+   "uc4_container": "seismic-uc4-p7x4-b-uc4kill9",
+   "target": "uc4",
+   "mode": "kill9",
+   "speed": 20,
+   "session": "b",
+   "name": "uc4kill9",
+   "host_cpu_mean": 29.8,
+   "host_cpu_max": 48.0,
+   "vm_cpu_mean": 11.2,
+   "cpu_samples": 76,
+   "uc1_peak_mib": 1267.7,
+   "uc2_uc4_peak_mib": 1301.5,
+   "stack_peak_mib": 4267,
+   "uc1_lag_s": {
+    "n": 1570,
+    "median": 2.308,
+    "p95": 7.5,
+    "max": 17.525,
+    "median_by_third_of_the_run": [
+     2.551,
+     2.172,
+     2.25
+    ]
+   },
+   "topic": {
+    "result_messages": 4709,
+    "distinct": 4709,
+    "repeated_messages": 0,
+    "keys_repeated": 0,
+    "missing_against_uninterrupted": 0,
+    "extra_against_uninterrupted": 0,
+    "reference_result_messages": 4709
+   },
+   "equality": {
+    "candidate_transitions_avro": {
+     "baseline": 514,
+     "run": 514,
+     "equal": true,
+     "only_baseline": 0,
+     "only_run": 0
+    },
+    "candidates_avro": {
+     "baseline": 514,
+     "run": 514,
+     "equal": true,
+     "only_baseline": 0,
+     "only_run": 0
+    },
+    "late_chunks": {
+     "baseline": 0,
+     "run": 0,
+     "equal": true,
+     "only_baseline": 0,
+     "only_run": 0
+    },
+    "late_triggers": {
+     "baseline": 0,
+     "run": 0,
+     "equal": true,
+     "only_baseline": 0,
+     "only_run": 0
+    },
+    "predictions_avro": {
+     "baseline": 149,
+     "run": 149,
+     "equal": true,
+     "only_baseline": 0,
+     "only_run": 0
+    },
+    "station_health_avro": {
+     "baseline": 2360,
+     "run": 2360,
+     "equal": true,
+     "only_baseline": 0,
+     "only_run": 0
+    },
+    "triggers_avro": {
+     "baseline": 3139,
+     "run": 3139,
+     "equal": true,
+     "only_baseline": 0,
+     "only_run": 0
+    },
+    "uc4_features": {
+     "baseline": 149,
+     "run": 149,
+     "equal": true,
+     "only_baseline": 0,
+     "only_run": 0
+    },
+    "uc4_unscored": {
+     "baseline": 0,
+     "run": 0,
+     "equal": true,
+     "only_baseline": 0,
+     "only_run": 0
+    },
+    "equal": true,
+    "rows_against_reference": {
+     "triggers_avro": [
+      3139,
+      3139
+     ],
+     "station_health_avro": [
+      2360,
+      2360
+     ],
+     "candidates_avro": [
+      514,
+      514
+     ],
+     "candidate_transitions_avro": [
+      514,
+      514
+     ],
+     "uc4_features": [
+      149,
+      149
+     ],
+     "predictions_avro": [
+      149,
+      149
+     ],
+     "uc4_unscored": [
+      0,
+      0
+     ],
+     "late_chunks": [
+      0,
+      0
+     ],
+     "late_triggers": [
+      0,
+      0
+     ]
+    }
+   },
+   "reconcile": {
+    "differences": 0,
+    "equal": true,
+    "keys": {
+     "triggers": [
+      3139,
+      3139
+     ],
+     "station_health": [
+      2360,
+      2360
+     ],
+     "candidates": [
+      149,
+      149
+     ],
+     "matches": [
+      75,
+      75
+     ],
+     "predictions": [
+      149,
+      149
+     ],
+     "uc4_features": [
+      149,
+      149
+     ],
+     "uc4_unscored": [
+      0,
+      0
+     ]
+    }
+   },
+   "segments": {
+    "segment_1_batches": 76,
+    "segment_2_batches": 0
+   },
+   "stage": {
+    "hit": false,
+    "why": "the interruption was not placed"
+   },
+   "case_ok": false,
+   "label": "uc4kill9 (b)"
+  },
+  {
+   "container": "seismic-uc1-p7x4-b-uc1grace",
+   "start": "2026-12-18T11:11:22.997Z",
+   "end": "2026-12-18T11:17:33.375Z",
+   "seconds": 370.4,
+   "exit": 0,
+   "wave_log": "p7x4_b_uc1grace_wave_log.jsonl",
+   "streaming_ms": 1797592583498,
+   "target": "uc1",
+   "run_id": "p7x4-b-uc1grace",
+   "uc1_container": "seismic-uc1-p7x4-b-uc1grace",
+   "committed": 44,
+   "gate_ms": 1797592538648,
+   "gate_shift_ms": 0,
+   "uc4_container": "seismic-uc4-p7x4-b-uc1grace",
+   "exit_ms": 1797592550451,
+   "planned": 44,
+   "uc1_log_last_segment": "b-cells_uc1grace_uc1_seg2_out.txt",
+   "burst_wall_ms": 1797592537648,
+   "case": "uc1grace",
+   "speed": 20,
+   "first_output_ms": 1797592583705,
+   "restart_ms": 1797592556264,
+   "state_listed_before_new_batches": false,
+   "restart_after_kill_ms": 5813,
+   "uc4_log_last_segment": "b-cells_uc1grace_uc4_out.txt",
+   "uc1_caught_up_s": 341,
+   "messages": 178200,
+   "kill_delay_ms": 1200,
+   "seg1_exit": 0,
+   "rep": 1,
+   "wall_zero_ms": 1797592432998,
+   "kill_placed": true,
+   "in_flight": false,
+   "stop_request_ms": 1797592538684,
+   "open": 0,
+   "mode": "grace",
+   "last_batch_seg1": 43,
+   "cap_case": "uc1grace",
+   "export_dir": "p7x4-b",
+   "session": "b",
+   "name": "uc1grace",
+   "host_cpu_mean": 28.2,
+   "host_cpu_max": 52.6,
+   "vm_cpu_mean": 12.3,
+   "cpu_samples": 74,
+   "uc1_peak_mib": 1226.8,
+   "uc2_uc4_peak_mib": 1319.9,
+   "stack_peak_mib": 4222,
+   "uc1_lag_s": {
+    "n": 1570,
+    "median": 2.673,
+    "p95": 21.17,
+    "max": 34.469,
+    "median_by_third_of_the_run": [
+     2.774,
+     2.2,
+     3.093
+    ]
+   },
+   "topic": {
+    "result_messages": 4709,
+    "distinct": 4709,
+    "repeated_messages": 0,
+    "keys_repeated": 0,
+    "missing_against_uninterrupted": 0,
+    "extra_against_uninterrupted": 0,
+    "reference_result_messages": 4709
+   },
+   "equality": {
+    "candidate_transitions_avro": {
+     "baseline": 514,
+     "run": 514,
+     "equal": true,
+     "only_baseline": 0,
+     "only_run": 0
+    },
+    "candidates_avro": {
+     "baseline": 514,
+     "run": 514,
+     "equal": true,
+     "only_baseline": 0,
+     "only_run": 0
+    },
+    "late_chunks": {
+     "baseline": 0,
+     "run": 0,
+     "equal": true,
+     "only_baseline": 0,
+     "only_run": 0
+    },
+    "late_triggers": {
+     "baseline": 0,
+     "run": 0,
+     "equal": true,
+     "only_baseline": 0,
+     "only_run": 0
+    },
+    "predictions_avro": {
+     "baseline": 149,
+     "run": 149,
+     "equal": true,
+     "only_baseline": 0,
+     "only_run": 0
+    },
+    "station_health_avro": {
+     "baseline": 2360,
+     "run": 2360,
+     "equal": true,
+     "only_baseline": 0,
+     "only_run": 0
+    },
+    "triggers_avro": {
+     "baseline": 3139,
+     "run": 3139,
+     "equal": true,
+     "only_baseline": 0,
+     "only_run": 0
+    },
+    "uc4_features": {
+     "baseline": 149,
+     "run": 149,
+     "equal": true,
+     "only_baseline": 0,
+     "only_run": 0
+    },
+    "uc4_unscored": {
+     "baseline": 0,
+     "run": 0,
+     "equal": true,
+     "only_baseline": 0,
+     "only_run": 0
+    },
+    "equal": true,
+    "rows_against_reference": {
+     "triggers_avro": [
+      3139,
+      3139
+     ],
+     "station_health_avro": [
+      2360,
+      2360
+     ],
+     "candidates_avro": [
+      514,
+      514
+     ],
+     "candidate_transitions_avro": [
+      514,
+      514
+     ],
+     "uc4_features": [
+      149,
+      149
+     ],
+     "predictions_avro": [
+      149,
+      149
+     ],
+     "uc4_unscored": [
+      0,
+      0
+     ],
+     "late_chunks": [
+      0,
+      0
+     ],
+     "late_triggers": [
+      0,
+      0
+     ]
+    }
+   },
+   "reconcile": {
+    "differences": 0,
+    "equal": true,
+    "keys": {
+     "triggers": [
+      3139,
+      3139
+     ],
+     "station_health": [
+      2360,
+      2360
+     ],
+     "candidates": [
+      149,
+      149
+     ],
+     "matches": [
+      75,
+      75
+     ],
+     "predictions": [
+      149,
+      149
+     ],
+     "uc4_features": [
+      149,
+      149
+     ],
+     "uc4_unscored": [
+      0,
+      0
+     ]
+    }
+   },
+   "segments": {
+    "segment_1_batches": 44,
+    "segment_2_batches": 17
+   },
+   "interruption_ms": 1797592538684,
+   "files_listed_after_the_kill": {
+    "candidates_avro": [
+     47,
+     48,
+     49
+    ],
+    "predictions_avro": [
+     45,
+     48,
+     49
+    ],
+    "station_health_avro": [
+     40,
+     41,
+     43
+    ],
+    "triggers_avro": [
+     38,
+     41,
+     42
+    ],
+    "candidate_transitions_avro": [
+     47,
+     48,
+     49
+    ],
+    "uc4_features": [
+     45,
+     48,
+     49
+    ]
+   },
+   "burst_rows_of_the_killed_batch": {
+    "candidates_avro": {
+     "rows": 17,
+     "in_burst": 0
+    },
+    "predictions_avro": {
+     "rows": 6,
+     "in_burst": 0
+    },
+    "station_health_avro": {
+     "rows": 400,
+     "in_burst": 0
+    },
+    "triggers_avro": {
+     "rows": 479,
+     "in_burst": 0
+    },
+    "candidate_transitions_avro": {
+     "rows": 17,
+     "in_burst": 0
+    },
+    "uc4_features": {
+     "rows": 6,
+     "in_burst": 0
+    }
+   },
+   "stage": {
+    "hit": true,
+    "killed_batch": 44,
+    "burst_rows_in_the_files_of_that_batch": 0,
+    "stop_request_s_after_the_burst_start": 1.04,
+    "arrival_window_of_the_burst_at_this_job_s": [
+     0.0,
+     3.4
+    ],
+    "stop_request_inside_the_burst_arrival_window": true,
+    "clean_exit_and_nothing_open": true,
+    "stop_took_effect_s_after_the_burst_start": 12.8
+   },
+   "recovery": {
+    "batches": 17,
+    "first_batch": 44,
+    "first_batch_rows": 25629,
+    "backlog_batch": 44,
+    "backlog_rows": 25629,
+    "reference_p95_rows": 3465,
+    "first_output_s_after_interruption": 43.9,
+    "first_output_s_after_restart": 26.3,
+    "caught_up_batch": 46,
+    "caught_up_s_after_restart": 30.9,
+    "caught_up_s_after_interruption": 48.4,
+    "harness_first_output_s_after_interruption": 45.0,
+    "restart_s_after_interruption": 17.6,
+    "segment_2_streaming_s_after_restart": 27.2,
+    "segment_1_exit": 0
+   },
+   "case_ok": true,
+   "label": "uc1grace"
+  },
+  {
+   "container": "seismic-uc1-p7x4-c-uc1kill9",
+   "start": "2026-12-18T11:25:08.548Z",
+   "end": "2026-12-18T11:31:00.186Z",
+   "seconds": 351.6,
+   "exit": 0,
+   "kill_ms": 1797593366396,
+   "streaming_ms": 1797593384497,
+   "kill_after_burst_ms": 3196,
+   "target": "uc1",
+   "wave_log": "p7x4_c_uc1kill9_wave_log.jsonl",
+   "run_id": "p7x4-c-uc1kill9",
+   "burst_wall_ms": 1797593363200,
+   "committed": 31,
+   "gate_ms": 1797593363200,
+   "gate_shift_ms": 0,
+   "uc4_container": "seismic-uc4-p7x4-c-uc1kill9",
+   "exit_ms": 1797593367429,
+   "planned": 32,
+   "uc1_log_last_segment": "c-cells_uc1kill9_uc1_seg2_out.txt",
+   "anchor_t_ms": 1797593364673,
+   "speed": 20,
+   "case": "uc1kill9",
+   "first_output_ms": 1797593395611,
+   "restart_ms": 1797593367749,
+   "uc1_container": "seismic-uc1-p7x4-c-uc1kill9",
+   "state_listed_before_new_batches": true,
+   "restart_after_kill_ms": 1353,
+   "uc4_log_last_segment": "c-cells_uc1kill9_uc4_out.txt",
+   "uc1_caught_up_s": 336,
+   "messages": 178200,
+   "kill_delay_ms": 1200,
+   "seg1_exit": 137,
+   "rep": 1,
+   "wall_zero_ms": 1797593258550,
+   "anchor_after_burst_ms": 1473,
+   "kill_placed": true,
+   "in_flight": false,
+   "open": 1,
+   "mode": "kill9",
+   "last_batch_seg1": 30,
+   "cap_case": "uc1kill9",
+   "export_dir": "p7x4-c",
+   "session": "c",
+   "name": "uc1kill9",
+   "host_cpu_mean": 30.5,
+   "host_cpu_max": 63.6,
+   "vm_cpu_mean": 13.0,
+   "cpu_samples": 70,
+   "uc1_peak_mib": 1170.4,
+   "uc2_uc4_peak_mib": 1279.0,
+   "stack_peak_mib": 3895,
+   "uc1_lag_s": {
+    "n": 1570,
+    "median": 3.155,
+    "p95": 20.156,
+    "max": 32.515,
+    "median_by_third_of_the_run": [
+     3.345,
+     3.663,
+     2.712
+    ]
+   },
+   "topic": {
+    "result_messages": 4709,
+    "distinct": 4709,
+    "repeated_messages": 0,
+    "keys_repeated": 0,
+    "missing_against_uninterrupted": 0,
+    "extra_against_uninterrupted": 0,
+    "reference_result_messages": 4709
+   },
+   "equality": {
+    "candidate_transitions_avro": {
+     "baseline": 514,
+     "run": 514,
+     "equal": true,
+     "only_baseline": 0,
+     "only_run": 0
+    },
+    "candidates_avro": {
+     "baseline": 514,
+     "run": 514,
+     "equal": true,
+     "only_baseline": 0,
+     "only_run": 0
+    },
+    "late_chunks": {
+     "baseline": 0,
+     "run": 0,
+     "equal": true,
+     "only_baseline": 0,
+     "only_run": 0
+    },
+    "late_triggers": {
+     "baseline": 0,
+     "run": 0,
+     "equal": true,
+     "only_baseline": 0,
+     "only_run": 0
+    },
+    "predictions_avro": {
+     "baseline": 149,
+     "run": 149,
+     "equal": true,
+     "only_baseline": 0,
+     "only_run": 0
+    },
+    "station_health_avro": {
+     "baseline": 2360,
+     "run": 2360,
+     "equal": true,
+     "only_baseline": 0,
+     "only_run": 0
+    },
+    "triggers_avro": {
+     "baseline": 3139,
+     "run": 3139,
+     "equal": true,
+     "only_baseline": 0,
+     "only_run": 0
+    },
+    "uc4_features": {
+     "baseline": 149,
+     "run": 149,
+     "equal": true,
+     "only_baseline": 0,
+     "only_run": 0
+    },
+    "uc4_unscored": {
+     "baseline": 0,
+     "run": 0,
+     "equal": true,
+     "only_baseline": 0,
+     "only_run": 0
+    },
+    "equal": true,
+    "rows_against_reference": {
+     "triggers_avro": [
+      3139,
+      3139
+     ],
+     "station_health_avro": [
+      2360,
+      2360
+     ],
+     "candidates_avro": [
+      514,
+      514
+     ],
+     "candidate_transitions_avro": [
+      514,
+      514
+     ],
+     "uc4_features": [
+      149,
+      149
+     ],
+     "predictions_avro": [
+      149,
+      149
+     ],
+     "uc4_unscored": [
+      0,
+      0
+     ],
+     "late_chunks": [
+      0,
+      0
+     ],
+     "late_triggers": [
+      0,
+      0
+     ]
+    }
+   },
+   "reconcile": {
+    "differences": 0,
+    "equal": true,
+    "keys": {
+     "triggers": [
+      3139,
+      3139
+     ],
+     "station_health": [
+      2360,
+      2360
+     ],
+     "candidates": [
+      149,
+      149
+     ],
+     "matches": [
+      75,
+      75
+     ],
+     "predictions": [
+      149,
+      149
+     ],
+     "uc4_features": [
+      149,
+      149
+     ],
+     "uc4_unscored": [
+      0,
+      0
+     ]
+    }
+   },
+   "segments": {
+    "segment_1_batches": 31,
+    "segment_2_batches": 20
+   },
+   "interruption_ms": 1797593366396,
+   "files_listed_after_the_kill": {
+    "candidates_avro": [
+     32,
+     33,
+     34
+    ],
+    "predictions_avro": [
+     31,
+     32,
+     33
+    ],
+    "station_health_avro": [
+     28,
+     29,
+     30
+    ],
+    "triggers_avro": [
+     27,
+     28,
+     29
+    ],
+    "candidate_transitions_avro": [
+     32,
+     33,
+     34
+    ],
+    "uc4_features": [
+     31,
+     32,
+     33
+    ]
+   },
+   "burst_rows_of_the_killed_batch": {
+    "candidates_avro": {
+     "rows": 7,
+     "in_burst": 0
+    },
+    "predictions_avro": {
+     "rows": 3,
+     "in_burst": 0
+    },
+    "station_health_avro": {
+     "rows": 40,
+     "in_burst": null
+    },
+    "triggers_avro": {
+     "rows": 50,
+     "in_burst": 50
+    },
+    "candidate_transitions_avro": {
+     "rows": 7,
+     "in_burst": 0
+    },
+    "uc4_features": {
+     "rows": 3,
+     "in_burst": 0
+    }
+   },
+   "stage": {
+    "hit": true,
+    "killed_batch": 31,
+    "burst_rows_in_the_files_of_that_batch": 50,
+    "last_record_of_segment_1_is_a_start_without_an_end": false,
+    "planned_not_committed_after_the_kill": true
+   },
+   "recovery": {
+    "batches": 20,
+    "first_batch": 31,
+    "first_batch_rows": 3156,
+    "backlog_batch": 32,
+    "backlog_rows": 30492,
+    "reference_p95_rows": 3465,
+    "first_output_s_after_interruption": 29.0,
+    "first_output_s_after_restart": 27.6,
+    "caught_up_batch": 34,
+    "caught_up_s_after_restart": 35.8,
+    "caught_up_s_after_interruption": 37.2,
+    "harness_first_output_s_after_interruption": 29.2,
+    "restart_s_after_interruption": 1.4,
+    "segment_2_streaming_s_after_restart": 16.7,
+    "segment_1_exit": 137
+   },
+   "case_ok": true,
+   "label": "uc1kill9 (c)"
+  },
+  {
+   "container": "seismic-uc1-p7x4-c-uc4kill9",
+   "start": "2026-12-18T11:31:20.124Z",
+   "end": "2026-12-18T11:37:10.829Z",
+   "seconds": 350.7,
+   "exit": 0,
+   "kill_ms": 1797593741065,
+   "streaming_ms": 1797593758939,
+   "kill_after_burst_ms": 6290,
+   "target": "uc4",
+   "wave_log": "p7x4_c_uc4kill9_wave_log.jsonl",
+   "run_id": "p7x4-c-uc4kill9",
+   "burst_wall_ms": 1797593734775,
+   "committed": 50,
+   "gate_ms": 1797593738775,
+   "gate_shift_ms": 0,
+   "uc4_container": "seismic-uc4-p7x4-c-uc4kill9",
+   "exit_ms": 1797593742082,
+   "planned": 51,
+   "uc1_log_last_segment": "c-cells_uc4kill9_uc1_out.txt",
+   "anchor_t_ms": 1797593739236,
+   "speed": 20,
+   "case": "uc4kill9",
+   "first_output_ms": 1797593768872,
+   "restart_ms": 1797593742346,
+   "uc1_container": "seismic-uc1-p7x4-c-uc4kill9",
+   "state_listed_before_new_batches": true,
+   "restart_after_kill_ms": 1281,
+   "uc4_log_last_segment": "c-cells_uc4kill9_uc4_seg2_out.txt",
+   "uc1_caught_up_s": 336,
+   "messages": 178200,
+   "kill_delay_ms": 1200,
+   "seg1_exit": 137,
+   "rep": 1,
+   "wall_zero_ms": 1797593630125,
+   "anchor_after_burst_ms": 4461,
+   "kill_placed": true,
+   "in_flight": false,
+   "open": 1,
+   "mode": "kill9",
+   "last_batch_seg1": 49,
+   "cap_case": "uc4kill9",
+   "export_dir": "p7x4-c",
+   "session": "c",
+   "name": "uc4kill9",
+   "host_cpu_mean": 28.1,
+   "host_cpu_max": 53.9,
+   "vm_cpu_mean": 13.4,
+   "cpu_samples": 70,
+   "uc1_peak_mib": 1204.2,
+   "uc2_uc4_peak_mib": 1342.5,
+   "stack_peak_mib": 3982,
+   "uc1_lag_s": {
+    "n": 1570,
+    "median": 2.21,
+    "p95": 8.589,
+    "max": 16.266,
+    "median_by_third_of_the_run": [
+     2.474,
+     2.307,
+     2.069
+    ]
+   },
+   "topic": {
+    "result_messages": 4709,
+    "distinct": 4709,
+    "repeated_messages": 0,
+    "keys_repeated": 0,
+    "missing_against_uninterrupted": 0,
+    "extra_against_uninterrupted": 0,
+    "reference_result_messages": 4709
+   },
+   "equality": {
+    "candidate_transitions_avro": {
+     "baseline": 514,
+     "run": 514,
+     "equal": true,
+     "only_baseline": 0,
+     "only_run": 0
+    },
+    "candidates_avro": {
+     "baseline": 514,
+     "run": 514,
+     "equal": true,
+     "only_baseline": 0,
+     "only_run": 0
+    },
+    "late_chunks": {
+     "baseline": 0,
+     "run": 0,
+     "equal": true,
+     "only_baseline": 0,
+     "only_run": 0
+    },
+    "late_triggers": {
+     "baseline": 0,
+     "run": 0,
+     "equal": true,
+     "only_baseline": 0,
+     "only_run": 0
+    },
+    "predictions_avro": {
+     "baseline": 149,
+     "run": 149,
+     "equal": true,
+     "only_baseline": 0,
+     "only_run": 0
+    },
+    "station_health_avro": {
+     "baseline": 2360,
+     "run": 2360,
+     "equal": true,
+     "only_baseline": 0,
+     "only_run": 0
+    },
+    "triggers_avro": {
+     "baseline": 3139,
+     "run": 3139,
+     "equal": true,
+     "only_baseline": 0,
+     "only_run": 0
+    },
+    "uc4_features": {
+     "baseline": 149,
+     "run": 149,
+     "equal": true,
+     "only_baseline": 0,
+     "only_run": 0
+    },
+    "uc4_unscored": {
+     "baseline": 0,
+     "run": 0,
+     "equal": true,
+     "only_baseline": 0,
+     "only_run": 0
+    },
+    "equal": true,
+    "rows_against_reference": {
+     "triggers_avro": [
+      3139,
+      3139
+     ],
+     "station_health_avro": [
+      2360,
+      2360
+     ],
+     "candidates_avro": [
+      514,
+      514
+     ],
+     "candidate_transitions_avro": [
+      514,
+      514
+     ],
+     "uc4_features": [
+      149,
+      149
+     ],
+     "predictions_avro": [
+      149,
+      149
+     ],
+     "uc4_unscored": [
+      0,
+      0
+     ],
+     "late_chunks": [
+      0,
+      0
+     ],
+     "late_triggers": [
+      0,
+      0
+     ]
+    }
+   },
+   "reconcile": {
+    "differences": 0,
+    "equal": true,
+    "keys": {
+     "triggers": [
+      3139,
+      3139
+     ],
+     "station_health": [
+      2360,
+      2360
+     ],
+     "candidates": [
+      149,
+      149
+     ],
+     "matches": [
+      75,
+      75
+     ],
+     "predictions": [
+      149,
+      149
+     ],
+     "uc4_features": [
+      149,
+      149
+     ],
+     "uc4_unscored": [
+      0,
+      0
+     ]
+    }
+   },
+   "segments": {
+    "segment_1_batches": 50,
+    "segment_2_batches": 20
+   },
+   "interruption_ms": 1797593741065,
+   "files_listed_after_the_kill": {
+    "candidates_avro": [
+     47,
+     48,
+     49
+    ],
+    "predictions_avro": [
+     43,
+     44,
+     45
+    ],
+    "station_health_avro": [
+     46,
+     47,
+     49
+    ],
+    "triggers_avro": [
+     47,
+     48,
+     49
+    ],
+    "candidate_transitions_avro": [
+     47,
+     48,
+     49
+    ],
+    "uc4_features": [
+     43,
+     44,
+     45
+    ]
+   },
+   "burst_rows_of_the_killed_batch": {
+    "candidates_avro": {
+     "rows": 6,
+     "in_burst": 6
+    },
+    "predictions_avro": {
+     "rows": 3,
+     "in_burst": 3
+    },
+    "triggers_avro": {
+     "rows": 37,
+     "in_burst": 0
+    },
+    "candidate_transitions_avro": {
+     "rows": 6,
+     "in_burst": 6
+    },
+    "uc4_features": {
+     "rows": 3,
+     "in_burst": 3
+    }
+   },
+   "stage": {
+    "hit": true,
+    "killed_batch": 50,
+    "burst_rows_in_the_files_of_that_batch": 18,
+    "last_record_of_segment_1_is_a_start_without_an_end": false,
+    "planned_not_committed_after_the_kill": true
+   },
+   "recovery": {
+    "batches": 20,
+    "first_batch": 50,
+    "first_batch_rows": 103,
+    "backlog_batch": 51,
+    "backlog_rows": 987,
+    "reference_p95_rows": 264,
+    "first_output_s_after_interruption": 28.0,
+    "first_output_s_after_restart": 26.7,
+    "caught_up_batch": 52,
+    "caught_up_s_after_restart": 32.6,
+    "caught_up_s_after_interruption": 33.9,
+    "harness_first_output_s_after_interruption": 27.8,
+    "restart_s_after_interruption": 1.3,
+    "segment_2_streaming_s_after_restart": 16.6,
+    "segment_1_exit": 137
+   },
+   "case_ok": true,
+   "label": "uc4kill9 (c)"
+  },
+  {
+   "container": "seismic-uc1-p7x4-c-uc4grace",
+   "start": "2026-12-18T11:37:29.811Z",
+   "end": "2026-12-18T11:43:21.431Z",
+   "seconds": 351.6,
+   "exit": 0,
+   "wave_log": "p7x4_c_uc4grace_wave_log.jsonl",
+   "streaming_ms": 1797594161324,
+   "target": "uc4",
+   "run_id": "p7x4-c-uc4grace",
+   "uc1_container": "seismic-uc1-p7x4-c-uc4grace",
+   "committed": 60,
+   "gate_ms": 1797594108461,
+   "gate_shift_ms": 0,
+   "uc4_container": "seismic-uc4-p7x4-c-uc4grace",
+   "exit_ms": 1797594144346,
+   "planned": 60,
+   "uc1_log_last_segment": "c-cells_uc4grace_uc1_out.txt",
+   "burst_wall_ms": 1797594104461,
+   "case": "uc4grace",
+   "speed": 20,
+   "first_output_ms": 1797594172118,
+   "restart_ms": 1797594144607,
+   "state_listed_before_new_batches": true,
+   "restart_after_kill_ms": 261,
+   "uc4_log_last_segment": "c-cells_uc4grace_uc4_seg2_out.txt",
+   "uc1_caught_up_s": 337,
+   "messages": 178200,
+   "kill_delay_ms": 1200,
+   "seg1_exit": 0,
+   "rep": 1,
+   "wall_zero_ms": 1797593999811,
+   "kill_placed": true,
+   "in_flight": false,
+   "stop_request_ms": 1797594108470,
+   "open": 0,
+   "mode": "grace",
+   "last_batch_seg1": 59,
+   "cap_case": "uc4grace",
+   "export_dir": "p7x4-c",
+   "session": "c",
+   "name": "uc4grace",
+   "host_cpu_mean": 28.7,
+   "host_cpu_max": 54.2,
+   "vm_cpu_mean": 12.5,
+   "cpu_samples": 70,
+   "uc1_peak_mib": 1270.8,
+   "uc2_uc4_peak_mib": 1292.3,
+   "stack_peak_mib": 4058,
+   "uc1_lag_s": {
+    "n": 1570,
+    "median": 2.313,
+    "p95": 7.59,
+    "max": 17.558,
+    "median_by_third_of_the_run": [
+     2.33,
+     2.104,
+     2.462
+    ]
+   },
+   "topic": {
+    "result_messages": 4709,
+    "distinct": 4709,
+    "repeated_messages": 0,
+    "keys_repeated": 0,
+    "missing_against_uninterrupted": 0,
+    "extra_against_uninterrupted": 0,
+    "reference_result_messages": 4709
+   },
+   "equality": {
+    "candidate_transitions_avro": {
+     "baseline": 514,
+     "run": 514,
+     "equal": true,
+     "only_baseline": 0,
+     "only_run": 0
+    },
+    "candidates_avro": {
+     "baseline": 514,
+     "run": 514,
+     "equal": true,
+     "only_baseline": 0,
+     "only_run": 0
+    },
+    "late_chunks": {
+     "baseline": 0,
+     "run": 0,
+     "equal": true,
+     "only_baseline": 0,
+     "only_run": 0
+    },
+    "late_triggers": {
+     "baseline": 0,
+     "run": 0,
+     "equal": true,
+     "only_baseline": 0,
+     "only_run": 0
+    },
+    "predictions_avro": {
+     "baseline": 149,
+     "run": 149,
+     "equal": true,
+     "only_baseline": 0,
+     "only_run": 0
+    },
+    "station_health_avro": {
+     "baseline": 2360,
+     "run": 2360,
+     "equal": true,
+     "only_baseline": 0,
+     "only_run": 0
+    },
+    "triggers_avro": {
+     "baseline": 3139,
+     "run": 3139,
+     "equal": true,
+     "only_baseline": 0,
+     "only_run": 0
+    },
+    "uc4_features": {
+     "baseline": 149,
+     "run": 149,
+     "equal": true,
+     "only_baseline": 0,
+     "only_run": 0
+    },
+    "uc4_unscored": {
+     "baseline": 0,
+     "run": 0,
+     "equal": true,
+     "only_baseline": 0,
+     "only_run": 0
+    },
+    "equal": true,
+    "rows_against_reference": {
+     "triggers_avro": [
+      3139,
+      3139
+     ],
+     "station_health_avro": [
+      2360,
+      2360
+     ],
+     "candidates_avro": [
+      514,
+      514
+     ],
+     "candidate_transitions_avro": [
+      514,
+      514
+     ],
+     "uc4_features": [
+      149,
+      149
+     ],
+     "predictions_avro": [
+      149,
+      149
+     ],
+     "uc4_unscored": [
+      0,
+      0
+     ],
+     "late_chunks": [
+      0,
+      0
+     ],
+     "late_triggers": [
+      0,
+      0
+     ]
+    }
+   },
+   "reconcile": {
+    "differences": 0,
+    "equal": true,
+    "keys": {
+     "triggers": [
+      3139,
+      3139
+     ],
+     "station_health": [
+      2360,
+      2360
+     ],
+     "candidates": [
+      149,
+      149
+     ],
+     "matches": [
+      75,
+      75
+     ],
+     "predictions": [
+      149,
+      149
+     ],
+     "uc4_features": [
+      149,
+      149
+     ],
+     "uc4_unscored": [
+      0,
+      0
+     ]
+    }
+   },
+   "segments": {
+    "segment_1_batches": 60,
+    "segment_2_batches": 8
+   },
+   "interruption_ms": 1797594108470,
+   "files_listed_after_the_kill": {
+    "candidates_avro": [
+     57,
+     58,
+     59
+    ],
+    "predictions_avro": [
+     57,
+     58,
+     59
+    ],
+    "station_health_avro": [
+     60,
+     61,
+     62
+    ],
+    "triggers_avro": [
+     60,
+     61,
+     62
+    ],
+    "candidate_transitions_avro": [
+     57,
+     58,
+     59
+    ],
+    "uc4_features": [
+     57,
+     58,
+     59
+    ]
+   },
+   "burst_rows_of_the_killed_batch": {
+    "candidates_avro": {
+     "rows": 113,
+     "in_burst": 0
+    },
+    "predictions_avro": {
+     "rows": 29,
+     "in_burst": 0
+    },
+    "station_health_avro": {
+     "rows": 80,
+     "in_burst": 0
+    },
+    "triggers_avro": {
+     "rows": 181,
+     "in_burst": 0
+    },
+    "candidate_transitions_avro": {
+     "rows": 113,
+     "in_burst": 0
+    },
+    "uc4_features": {
+     "rows": 29,
+     "in_burst": 0
+    }
+   },
+   "stage": {
+    "hit": true,
+    "killed_batch": 60,
+    "burst_rows_in_the_files_of_that_batch": 0,
+    "stop_request_s_after_the_burst_start": 4.01,
+    "arrival_window_of_the_burst_at_this_job_s": [
+     2.5,
+     8.0
+    ],
+    "stop_request_inside_the_burst_arrival_window": true,
+    "clean_exit_and_nothing_open": true,
+    "stop_took_effect_s_after_the_burst_start": 39.9
+   },
+   "recovery": {
+    "batches": 8,
+    "first_batch": 60,
+    "first_batch_rows": 950,
+    "backlog_batch": 60,
+    "backlog_rows": 950,
+    "reference_p95_rows": 264,
+    "first_output_s_after_interruption": 63.4,
+    "first_output_s_after_restart": 27.2,
+    "caught_up_batch": 62,
+    "caught_up_s_after_restart": 33.1,
+    "caught_up_s_after_interruption": 69.3,
+    "harness_first_output_s_after_interruption": 63.6,
+    "restart_s_after_interruption": 36.1,
+    "segment_2_streaming_s_after_restart": 16.7,
+    "segment_1_exit": 0
+   },
+   "case_ok": true,
+   "label": "uc4grace"
+  },
+  {
+   "container": "seismic-uc1-p7x4-d-uc1killfile",
+   "start": "2026-12-18T11:49:37.711Z",
+   "end": "2026-12-18T11:55:29.955Z",
+   "seconds": 352.2,
+   "exit": 0,
+   "kill_ms": 1797594836298,
+   "streaming_ms": 1797594853710,
+   "kill_after_burst_ms": 3936,
+   "target": "uc1",
+   "wave_log": "p7x4_d_uc1killfile_wave_log.jsonl",
+   "run_id": "p7x4-d-uc1killfile",
+   "burst_wall_ms": 1797594832362,
+   "committed": 28,
+   "gate_ms": 1797594832362,
+   "gate_shift_ms": 0,
+   "uc4_container": "seismic-uc4-p7x4-d-uc1killfile",
+   "exit_ms": 1797594837368,
+   "planned": 29,
+   "uc1_log_last_segment": "d-cells_uc1killfile_uc1_seg2_out.txt",
+   "anchor_t_ms": 1797594832749,
+   "stage_line": "SINK deleted own staging /spike/phase7/p7x4-d/work/uc1killfile/staging/p7x4-d-uc1killfile/triggers_avro/p7x4-d-uc1killfile-b000028",
+   "speed": 20,
+   "case": "uc1killfile",
+   "first_output_ms": 1797594865298,
+   "restart_ms": 1797594837648,
+   "uc1_container": "seismic-uc1-p7x4-d-uc1killfile",
+   "state_listed_before_new_batches": true,
+   "restart_after_kill_ms": 1350,
+   "uc4_log_last_segment": "d-cells_uc1killfile_uc4_out.txt",
+   "uc1_caught_up_s": 337,
+   "messages": 178200,
+   "kill_delay_ms": 1200,
+   "seg1_exit": 137,
+   "rep": 1,
+   "wall_zero_ms": 1797594727712,
+   "anchor_after_burst_ms": 387,
+   "kill_placed": true,
+   "in_flight": false,
+   "open": 1,
+   "mode": "killfile",
+   "last_batch_seg1": 27,
+   "cap_case": "uc1killfile",
+   "export_dir": "p7x4-d",
+   "session": "d",
+   "name": "uc1killfile",
+   "host_cpu_mean": 32.3,
+   "host_cpu_max": 70.2,
+   "vm_cpu_mean": 12.9,
+   "cpu_samples": 69,
+   "uc1_peak_mib": 1195.0,
+   "uc2_uc4_peak_mib": 1225.7,
+   "stack_peak_mib": 3905,
+   "uc1_lag_s": {
+    "n": 1571,
+    "median": 2.928,
+    "p95": 22.209,
+    "max": 35.378,
+    "median_by_third_of_the_run": [
+     2.884,
+     3.741,
+     2.708
+    ]
+   },
+   "topic": {
+    "result_messages": 4714,
+    "distinct": 4709,
+    "repeated_messages": 5,
+    "keys_repeated": 5,
+    "missing_against_uninterrupted": 0,
+    "extra_against_uninterrupted": 0,
+    "reference_result_messages": 4709
+   },
+   "equality": {
+    "candidate_transitions_avro": {
+     "baseline": 514,
+     "run": 514,
+     "equal": true,
+     "only_baseline": 0,
+     "only_run": 0
+    },
+    "candidates_avro": {
+     "baseline": 514,
+     "run": 514,
+     "equal": true,
+     "only_baseline": 0,
+     "only_run": 0
+    },
+    "late_chunks": {
+     "baseline": 0,
+     "run": 0,
+     "equal": true,
+     "only_baseline": 0,
+     "only_run": 0
+    },
+    "late_triggers": {
+     "baseline": 0,
+     "run": 0,
+     "equal": true,
+     "only_baseline": 0,
+     "only_run": 0
+    },
+    "predictions_avro": {
+     "baseline": 149,
+     "run": 149,
+     "equal": true,
+     "only_baseline": 0,
+     "only_run": 0
+    },
+    "station_health_avro": {
+     "baseline": 2360,
+     "run": 2360,
+     "equal": true,
+     "only_baseline": 0,
+     "only_run": 0
+    },
+    "triggers_avro": {
+     "baseline": 3139,
+     "run": 3139,
+     "equal": true,
+     "only_baseline": 0,
+     "only_run": 0
+    },
+    "uc4_features": {
+     "baseline": 149,
+     "run": 149,
+     "equal": true,
+     "only_baseline": 0,
+     "only_run": 0
+    },
+    "uc4_unscored": {
+     "baseline": 0,
+     "run": 0,
+     "equal": true,
+     "only_baseline": 0,
+     "only_run": 0
+    },
+    "equal": true,
+    "rows_against_reference": {
+     "triggers_avro": [
+      3139,
+      3139
+     ],
+     "station_health_avro": [
+      2360,
+      2360
+     ],
+     "candidates_avro": [
+      514,
+      514
+     ],
+     "candidate_transitions_avro": [
+      514,
+      514
+     ],
+     "uc4_features": [
+      149,
+      149
+     ],
+     "predictions_avro": [
+      149,
+      149
+     ],
+     "uc4_unscored": [
+      0,
+      0
+     ],
+     "late_chunks": [
+      0,
+      0
+     ],
+     "late_triggers": [
+      0,
+      0
+     ]
+    }
+   },
+   "reconcile": {
+    "differences": 0,
+    "equal": true,
+    "keys": {
+     "triggers": [
+      3139,
+      3139
+     ],
+     "station_health": [
+      2360,
+      2360
+     ],
+     "candidates": [
+      149,
+      149
+     ],
+     "matches": [
+      75,
+      75
+     ],
+     "predictions": [
+      149,
+      149
+     ],
+     "uc4_features": [
+      149,
+      149
+     ],
+     "uc4_unscored": [
+      0,
+      0
+     ]
+    }
+   },
+   "segments": {
+    "segment_1_batches": 28,
+    "segment_2_batches": 20
+   },
+   "interruption_ms": 1797594836298,
+   "files_listed_after_the_kill": {
+    "candidates_avro": [
+     33,
+     34,
+     35
+    ],
+    "predictions_avro": [
+     30,
+     32,
+     33
+    ],
+    "station_health_avro": [
+     25,
+     26,
+     27
+    ],
+    "triggers_avro": [
+     25,
+     26,
+     28
+    ],
+    "candidate_transitions_avro": [
+     33,
+     34,
+     35
+    ],
+    "uc4_features": [
+     30,
+     32,
+     33
+    ]
+   },
+   "burst_rows_of_the_killed_batch": {
+    "candidates_avro": {
+     "rows": 14,
+     "in_burst": 0
+    },
+    "predictions_avro": {
+     "rows": 5,
+     "in_burst": 0
+    },
+    "triggers_avro": {
+     "rows": 4,
+     "in_burst": 4
+    },
+    "candidate_transitions_avro": {
+     "rows": 14,
+     "in_burst": 0
+    },
+    "uc4_features": {
+     "rows": 5,
+     "in_burst": 0
+    }
+   },
+   "stage": {
+    "hit": true,
+    "killed_batch": 28,
+    "burst_rows_in_the_files_of_that_batch": 4,
+    "last_record_of_segment_1_is_a_start_without_an_end": false,
+    "planned_not_committed_after_the_kill": true,
+    "file_of_the_killed_batch_in_place_before_the_restart": true,
+    "next_table_file_missing_before_the_restart": true
+   },
+   "recovery": {
+    "batches": 20,
+    "first_batch": 28,
+    "first_batch_rows": 1881,
+    "backlog_batch": 29,
+    "backlog_rows": 32286,
+    "reference_p95_rows": 3465,
+    "first_output_s_after_interruption": 29.0,
+    "first_output_s_after_restart": 27.6,
+    "caught_up_batch": 31,
+    "caught_up_s_after_restart": 37.6,
+    "caught_up_s_after_interruption": 38.9,
+    "harness_first_output_s_after_interruption": 29.0,
+    "restart_s_after_interruption": 1.4,
+    "segment_2_streaming_s_after_restart": 16.1,
+    "segment_1_exit": 137
+   },
+   "case_ok": true,
+   "label": "uc1killfile"
+  },
+  {
+   "container": "seismic-uc1-p7x4-d-uc4killfile",
+   "start": "2026-12-18T11:55:51.519Z",
+   "end": "2026-12-18T12:01:48.241Z",
+   "seconds": 356.7,
+   "exit": 0,
+   "kill_ms": 1797595212667,
+   "streaming_ms": 1797595236822,
+   "kill_after_burst_ms": 6497,
+   "target": "uc4",
+   "wave_log": "p7x4_d_uc4killfile_wave_log.jsonl",
+   "run_id": "p7x4-d-uc4killfile",
+   "burst_wall_ms": 1797595206170,
+   "committed": 44,
+   "gate_ms": 1797595206170,
+   "gate_shift_ms": 0,
+   "uc4_container": "seismic-uc4-p7x4-d-uc4killfile",
+   "exit_ms": 1797595213691,
+   "planned": 45,
+   "uc1_log_last_segment": "d-cells_uc4killfile_uc1_out.txt",
+   "anchor_t_ms": 1797595206355,
+   "stage_line": "SINK deleted own staging /spike/phase7/p7x4-d/work/uc4killfile/staging/p7x4-d-uc4killfile/predictions_avro/p7x4-d-uc4killfile-b000044",
+   "speed": 20,
+   "case": "uc4killfile",
+   "first_output_ms": 1797595251751,
+   "restart_ms": 1797595213955,
+   "uc1_container": "seismic-uc1-p7x4-d-uc4killfile",
+   "state_listed_before_new_batches": true,
+   "restart_after_kill_ms": 1288,
+   "uc4_log_last_segment": "d-cells_uc4killfile_uc4_seg2_out.txt",
+   "uc1_caught_up_s": 340,
+   "messages": 178200,
+   "kill_delay_ms": 1200,
+   "seg1_exit": 137,
+   "rep": 1,
+   "wall_zero_ms": 1797595101520,
+   "anchor_after_burst_ms": 185,
+   "kill_placed": true,
+   "in_flight": false,
+   "open": 1,
+   "mode": "killfile",
+   "last_batch_seg1": 43,
+   "cap_case": "uc4killfile",
+   "export_dir": "p7x4-d",
+   "session": "d",
+   "name": "uc4killfile",
+   "host_cpu_mean": 34.4,
+   "host_cpu_max": 72.2,
+   "vm_cpu_mean": 13.9,
+   "cpu_samples": 71,
+   "uc1_peak_mib": 1126.4,
+   "uc2_uc4_peak_mib": 1193.0,
+   "stack_peak_mib": 3817,
+   "uc1_lag_s": {
+    "n": 1570,
+    "median": 2.619,
+    "p95": 10.64,
+    "max": 17.738,
+    "median_by_third_of_the_run": [
+     2.87,
+     2.294,
+     2.685
+    ]
+   },
+   "topic": {
+    "result_messages": 4709,
+    "distinct": 4709,
+    "repeated_messages": 0,
+    "keys_repeated": 0,
+    "missing_against_uninterrupted": 0,
+    "extra_against_uninterrupted": 0,
+    "reference_result_messages": 4709
+   },
+   "equality": {
+    "candidate_transitions_avro": {
+     "baseline": 514,
+     "run": 514,
+     "equal": true,
+     "only_baseline": 0,
+     "only_run": 0
+    },
+    "candidates_avro": {
+     "baseline": 514,
+     "run": 514,
+     "equal": true,
+     "only_baseline": 0,
+     "only_run": 0
+    },
+    "late_chunks": {
+     "baseline": 0,
+     "run": 0,
+     "equal": true,
+     "only_baseline": 0,
+     "only_run": 0
+    },
+    "late_triggers": {
+     "baseline": 0,
+     "run": 0,
+     "equal": true,
+     "only_baseline": 0,
+     "only_run": 0
+    },
+    "predictions_avro": {
+     "baseline": 149,
+     "run": 149,
+     "equal": true,
+     "only_baseline": 0,
+     "only_run": 0
+    },
+    "station_health_avro": {
+     "baseline": 2360,
+     "run": 2360,
+     "equal": true,
+     "only_baseline": 0,
+     "only_run": 0
+    },
+    "triggers_avro": {
+     "baseline": 3139,
+     "run": 3139,
+     "equal": true,
+     "only_baseline": 0,
+     "only_run": 0
+    },
+    "uc4_features": {
+     "baseline": 149,
+     "run": 149,
+     "equal": true,
+     "only_baseline": 0,
+     "only_run": 0
+    },
+    "uc4_unscored": {
+     "baseline": 0,
+     "run": 0,
+     "equal": true,
+     "only_baseline": 0,
+     "only_run": 0
+    },
+    "equal": true,
+    "rows_against_reference": {
+     "triggers_avro": [
+      3139,
+      3139
+     ],
+     "station_health_avro": [
+      2360,
+      2360
+     ],
+     "candidates_avro": [
+      514,
+      514
+     ],
+     "candidate_transitions_avro": [
+      514,
+      514
+     ],
+     "uc4_features": [
+      149,
+      149
+     ],
+     "predictions_avro": [
+      149,
+      149
+     ],
+     "uc4_unscored": [
+      0,
+      0
+     ],
+     "late_chunks": [
+      0,
+      0
+     ],
+     "late_triggers": [
+      0,
+      0
+     ]
+    }
+   },
+   "reconcile": {
+    "differences": 0,
+    "equal": true,
+    "keys": {
+     "triggers": [
+      3139,
+      3139
+     ],
+     "station_health": [
+      2360,
+      2360
+     ],
+     "candidates": [
+      149,
+      149
+     ],
+     "matches": [
+      75,
+      75
+     ],
+     "predictions": [
+      149,
+      149
+     ],
+     "uc4_features": [
+      149,
+      149
+     ],
+     "uc4_unscored": [
+      0,
+      0
+     ]
+    }
+   },
+   "segments": {
+    "segment_1_batches": 44,
+    "segment_2_batches": 15
+   },
+   "interruption_ms": 1797595212667,
+   "files_listed_after_the_kill": {
+    "candidates_avro": [
+     42,
+     43,
+     44
+    ],
+    "predictions_avro": [
+     40,
+     41,
+     44
+    ],
+    "station_health_avro": [
+     42,
+     44,
+     45
+    ],
+    "triggers_avro": [
+     43,
+     44,
+     45
+    ],
+    "candidate_transitions_avro": [
+     42,
+     43,
+     44
+    ],
+    "uc4_features": [
+     40,
+     41,
+     44
+    ]
+   },
+   "burst_rows_of_the_killed_batch": {
+    "candidates_avro": {
+     "rows": 7,
+     "in_burst": 6
+    },
+    "predictions_avro": {
+     "rows": 3,
+     "in_burst": 3
+    },
+    "station_health_avro": {
+     "rows": 40,
+     "in_burst": null
+    },
+    "triggers_avro": {
+     "rows": 49,
+     "in_burst": 0
+    },
+    "candidate_transitions_avro": {
+     "rows": 7,
+     "in_burst": 6
+    },
+    "uc4_features": {
+     "rows": 3,
+     "in_burst": 3
+    }
+   },
+   "stage": {
+    "hit": true,
+    "killed_batch": 44,
+    "burst_rows_in_the_files_of_that_batch": 18,
+    "last_record_of_segment_1_is_a_start_without_an_end": false,
+    "planned_not_committed_after_the_kill": true,
+    "file_of_the_killed_batch_in_place_before_the_restart": true,
+    "segment_2_took_the_replay_check_path": true
+   },
+   "recovery": {
+    "batches": 15,
+    "first_batch": 44,
+    "first_batch_rows": 105,
+    "backlog_batch": 45,
+    "backlog_rows": 1438,
+    "reference_p95_rows": 264,
+    "first_output_s_after_interruption": 39.1,
+    "first_output_s_after_restart": 37.8,
+    "caught_up_batch": 46,
+    "caught_up_s_after_restart": 43.9,
+    "caught_up_s_after_interruption": 45.2,
+    "harness_first_output_s_after_interruption": 39.1,
+    "restart_s_after_interruption": 1.3,
+    "segment_2_streaming_s_after_restart": 22.9,
+    "segment_1_exit": 137
+   },
+   "case_ok": true,
+   "label": "uc4killfile"
+  },
+  {
+   "container": "seismic-uc1-p7x4-d-uc1killcommit",
+   "start": "2026-12-18T12:02:11.851Z",
+   "end": "2026-12-18T12:08:02.605Z",
+   "seconds": 350.8,
+   "exit": 0,
+   "kill_ms": 1797595592448,
+   "streaming_ms": 1797595609582,
+   "kill_after_burst_ms": 5947,
+   "target": "uc1",
+   "wave_log": "p7x4_d_uc1killcommit_wave_log.jsonl",
+   "run_id": "p7x4-d-uc1killcommit",
+   "burst_wall_ms": 1797595586501,
+   "committed": 38,
+   "gate_ms": 1797595586501,
+   "gate_shift_ms": 0,
+   "uc4_container": "seismic-uc4-p7x4-d-uc1killcommit",
+   "exit_ms": 1797595593465,
+   "planned": 39,
+   "uc1_log_last_segment": "d-cells_uc1killcommit_uc1_seg2_out.txt",
+   "anchor_t_ms": 1797595588528,
+   "stage_line": "SINK {\"batch\": 37, \"rows\": 160, \"triggers_avro\": 67, \"station_health_avro\": 40, \"late_chunks\": 0}",
+   "speed": 20,
+   "case": "uc1killcommit",
+   "first_output_ms": 1797595619934,
+   "restart_ms": 1797595593746,
+   "uc1_container": "seismic-uc1-p7x4-d-uc1killcommit",
+   "state_listed_before_new_batches": true,
+   "restart_after_kill_ms": 1298,
+   "uc4_log_last_segment": "d-cells_uc1killcommit_uc4_out.txt",
+   "uc1_caught_up_s": 336,
+   "messages": 178200,
+   "kill_delay_ms": 1200,
+   "seg1_exit": 137,
+   "rep": 1,
+   "wall_zero_ms": 1797595481851,
+   "anchor_after_burst_ms": 2027,
+   "kill_placed": true,
+   "in_flight": false,
+   "open": 1,
+   "mode": "killcommit",
+   "last_batch_seg1": 37,
+   "cap_case": "uc1killcommit",
+   "export_dir": "p7x4-d",
+   "session": "d",
+   "name": "uc1killcommit",
+   "host_cpu_mean": 29.2,
+   "host_cpu_max": 56.3,
+   "vm_cpu_mean": 13.4,
+   "cpu_samples": 70,
+   "uc1_peak_mib": 1255.4,
+   "uc2_uc4_peak_mib": 1260.5,
+   "stack_peak_mib": 4048,
+   "uc1_lag_s": {
+    "n": 1570,
+    "median": 2.663,
+    "p95": 16.741,
+    "max": 28.337,
+    "median_by_third_of_the_run": [
+     3.119,
+     2.226,
+     2.65
+    ]
+   },
+   "topic": {
+    "result_messages": 4709,
+    "distinct": 4709,
+    "repeated_messages": 0,
+    "keys_repeated": 0,
+    "missing_against_uninterrupted": 0,
+    "extra_against_uninterrupted": 0,
+    "reference_result_messages": 4709
+   },
+   "equality": {
+    "candidate_transitions_avro": {
+     "baseline": 514,
+     "run": 514,
+     "equal": true,
+     "only_baseline": 0,
+     "only_run": 0
+    },
+    "candidates_avro": {
+     "baseline": 514,
+     "run": 514,
+     "equal": true,
+     "only_baseline": 0,
+     "only_run": 0
+    },
+    "late_chunks": {
+     "baseline": 0,
+     "run": 0,
+     "equal": true,
+     "only_baseline": 0,
+     "only_run": 0
+    },
+    "late_triggers": {
+     "baseline": 0,
+     "run": 0,
+     "equal": true,
+     "only_baseline": 0,
+     "only_run": 0
+    },
+    "predictions_avro": {
+     "baseline": 149,
+     "run": 149,
+     "equal": true,
+     "only_baseline": 0,
+     "only_run": 0
+    },
+    "station_health_avro": {
+     "baseline": 2360,
+     "run": 2360,
+     "equal": true,
+     "only_baseline": 0,
+     "only_run": 0
+    },
+    "triggers_avro": {
+     "baseline": 3139,
+     "run": 3139,
+     "equal": true,
+     "only_baseline": 0,
+     "only_run": 0
+    },
+    "uc4_features": {
+     "baseline": 149,
+     "run": 149,
+     "equal": true,
+     "only_baseline": 0,
+     "only_run": 0
+    },
+    "uc4_unscored": {
+     "baseline": 0,
+     "run": 0,
+     "equal": true,
+     "only_baseline": 0,
+     "only_run": 0
+    },
+    "equal": true,
+    "rows_against_reference": {
+     "triggers_avro": [
+      3139,
+      3139
+     ],
+     "station_health_avro": [
+      2360,
+      2360
+     ],
+     "candidates_avro": [
+      514,
+      514
+     ],
+     "candidate_transitions_avro": [
+      514,
+      514
+     ],
+     "uc4_features": [
+      149,
+      149
+     ],
+     "predictions_avro": [
+      149,
+      149
+     ],
+     "uc4_unscored": [
+      0,
+      0
+     ],
+     "late_chunks": [
+      0,
+      0
+     ],
+     "late_triggers": [
+      0,
+      0
+     ]
+    }
+   },
+   "reconcile": {
+    "differences": 0,
+    "equal": true,
+    "keys": {
+     "triggers": [
+      3139,
+      3139
+     ],
+     "station_health": [
+      2360,
+      2360
+     ],
+     "candidates": [
+      149,
+      149
+     ],
+     "matches": [
+      75,
+      75
+     ],
+     "predictions": [
+      149,
+      149
+     ],
+     "uc4_features": [
+      149,
+      149
+     ],
+     "uc4_unscored": [
+      0,
+      0
+     ]
+    }
+   },
+   "segments": {
+    "segment_1_batches": 38,
+    "segment_2_batches": 22
+   },
+   "interruption_ms": 1797595592448,
+   "files_listed_after_the_kill": {
+    "candidates_avro": [
+     40,
+     41,
+     43
+    ],
+    "predictions_avro": [
+     39,
+     40,
+     43
+    ],
+    "station_health_avro": [
+     35,
+     36,
+     37
+    ],
+    "triggers_avro": [
+     33,
+     34,
+     37
+    ],
+    "candidate_transitions_avro": [
+     40,
+     41,
+     43
+    ],
+    "uc4_features": [
+     39,
+     40,
+     43
+    ]
+   },
+   "burst_rows_of_the_killed_batch": {
+    "candidates_avro": {
+     "rows": 7,
+     "in_burst": 0
+    },
+    "predictions_avro": {
+     "rows": 3,
+     "in_burst": 0
+    },
+    "station_health_avro": {
+     "rows": 40,
+     "in_burst": null
+    },
+    "triggers_avro": {
+     "rows": 25,
+     "in_burst": 25
+    },
+    "candidate_transitions_avro": {
+     "rows": 7,
+     "in_burst": 0
+    },
+    "uc4_features": {
+     "rows": 3,
+     "in_burst": 0
+    }
+   },
+   "stage": {
+    "hit": false,
+    "killed_batch": 38,
+    "burst_rows_in_the_files_of_that_batch": 25,
+    "last_record_of_segment_1_is_a_start_without_an_end": false,
+    "planned_not_committed_after_the_kill": true,
+    "files_of_the_killed_batch_in_place_before_the_restart": [
+     "candidate_transitions_avro",
+     "candidates_avro",
+     "predictions_avro",
+     "uc4_features"
+    ],
+    "trigger_topic_messages_repeated": 0
+   },
+   "recovery": {
+    "batches": 22,
+    "first_batch": 38,
+    "first_batch_rows": 3057,
+    "backlog_batch": 39,
+    "backlog_rows": 27732,
+    "reference_p95_rows": 3465,
+    "first_output_s_after_interruption": 27.1,
+    "first_output_s_after_restart": 25.8,
+    "caught_up_batch": 40,
+    "caught_up_s_after_restart": 31.3,
+    "caught_up_s_after_interruption": 32.6,
+    "harness_first_output_s_after_interruption": 27.5,
+    "restart_s_after_interruption": 1.3,
+    "segment_2_streaming_s_after_restart": 15.8,
+    "segment_1_exit": 137
+   },
+   "case_ok": false,
+   "label": "uc1killcommit (d)"
+  },
+  {
+   "container": "seismic-uc1-p7x4-e-uc1killcommit",
+   "start": "2026-12-18T12:16:40.158Z",
+   "end": "2026-12-18T12:22:28.930Z",
+   "seconds": 348.8,
+   "exit": 0,
+   "kill_ms": 1797596460671,
+   "wall_zero_ms": 1797596350161,
+   "kill_after_burst_ms": 5860,
+   "target": "uc1",
+   "streaming_ms": 1797596477969,
+   "run_id": "p7x4-e-uc1killcommit",
+   "burst_wall_ms": 1797596454811,
+   "committed": 31,
+   "gate_ms": 1797596454811,
+   "gate_shift_ms": 0,
+   "uc4_container": "seismic-uc4-p7x4-e-uc1killcommit",
+   "exit_ms": 1797596461720,
+   "planned": 32,
+   "uc1_log_last_segment": "e-cells_uc1killcommit_uc1_seg2_out.txt",
+   "anchor_t_ms": 1797596457849,
+   "stage_line": "SINK deleted own staging /spike/phase7/p7x4-e/work/uc1killcommit/staging/p7x4-e-uc1killcommit/station_health_avro/p7x4-e-uc1killcommit-b000031",
+   "speed": 20,
+   "case": "uc1killcommit",
+   "first_output_ms": 1797596490141,
+   "restart_ms": 1797596462046,
+   "commit_stage": "lastfile",
+   "uc1_container": "seismic-uc1-p7x4-e-uc1killcommit",
+   "state_listed_before_new_batches": true,
+   "restart_after_kill_ms": 1375,
+   "uc4_log_last_segment": "e-cells_uc1killcommit_uc4_out.txt",
+   "uc1_caught_up_s": 336,
+   "messages": 178200,
+   "kill_delay_ms": 1200,
+   "seg1_exit": 137,
+   "rep": 1,
+   "wave_log": "p7x4_e_uc1killcommit_wave_log.jsonl",
+   "anchor_after_burst_ms": 3038,
+   "kill_placed": true,
+   "in_flight": false,
+   "open": 1,
+   "mode": "killcommit",
+   "last_batch_seg1": 30,
+   "cap_case": "uc1killcommit",
+   "export_dir": "p7x4-e",
+   "session": "e",
+   "name": "uc1killcommit",
+   "host_cpu_mean": 27.2,
+   "host_cpu_max": 52.6,
+   "vm_cpu_mean": 12.5,
+   "cpu_samples": 70,
+   "uc1_peak_mib": 1202.2,
+   "uc2_uc4_peak_mib": 1259.5,
+   "stack_peak_mib": 3947,
+   "uc1_lag_s": {
+    "n": 1616,
+    "median": 2.93,
+    "p95": 23.185,
+    "max": 30.216,
+    "median_by_third_of_the_run": [
+     2.714,
+     3.216,
+     2.834
+    ]
+   },
+   "topic": {
+    "result_messages": 4846,
+    "distinct": 4709,
+    "repeated_messages": 137,
+    "keys_repeated": 137,
+    "missing_against_uninterrupted": 0,
+    "extra_against_uninterrupted": 0,
+    "reference_result_messages": 4709
+   },
+   "equality": {
+    "candidate_transitions_avro": {
+     "baseline": 514,
+     "run": 514,
+     "equal": true,
+     "only_baseline": 0,
+     "only_run": 0
+    },
+    "candidates_avro": {
+     "baseline": 514,
+     "run": 514,
+     "equal": true,
+     "only_baseline": 0,
+     "only_run": 0
+    },
+    "late_chunks": {
+     "baseline": 0,
+     "run": 0,
+     "equal": true,
+     "only_baseline": 0,
+     "only_run": 0
+    },
+    "late_triggers": {
+     "baseline": 0,
+     "run": 0,
+     "equal": true,
+     "only_baseline": 0,
+     "only_run": 0
+    },
+    "predictions_avro": {
+     "baseline": 149,
+     "run": 149,
+     "equal": true,
+     "only_baseline": 0,
+     "only_run": 0
+    },
+    "station_health_avro": {
+     "baseline": 2360,
+     "run": 2360,
+     "equal": true,
+     "only_baseline": 0,
+     "only_run": 0
+    },
+    "triggers_avro": {
+     "baseline": 3139,
+     "run": 3139,
+     "equal": true,
+     "only_baseline": 0,
+     "only_run": 0
+    },
+    "uc4_features": {
+     "baseline": 149,
+     "run": 149,
+     "equal": true,
+     "only_baseline": 0,
+     "only_run": 0
+    },
+    "uc4_unscored": {
+     "baseline": 0,
+     "run": 0,
+     "equal": true,
+     "only_baseline": 0,
+     "only_run": 0
+    },
+    "equal": true,
+    "rows_against_reference": {
+     "triggers_avro": [
+      3139,
+      3139
+     ],
+     "station_health_avro": [
+      2360,
+      2360
+     ],
+     "candidates_avro": [
+      514,
+      514
+     ],
+     "candidate_transitions_avro": [
+      514,
+      514
+     ],
+     "uc4_features": [
+      149,
+      149
+     ],
+     "predictions_avro": [
+      149,
+      149
+     ],
+     "uc4_unscored": [
+      0,
+      0
+     ],
+     "late_chunks": [
+      0,
+      0
+     ],
+     "late_triggers": [
+      0,
+      0
+     ]
+    }
+   },
+   "reconcile": {
+    "differences": 0,
+    "equal": true,
+    "keys": {
+     "triggers": [
+      3139,
+      3139
+     ],
+     "station_health": [
+      2360,
+      2360
+     ],
+     "candidates": [
+      149,
+      149
+     ],
+     "matches": [
+      75,
+      75
+     ],
+     "predictions": [
+      149,
+      149
+     ],
+     "uc4_features": [
+      149,
+      149
+     ],
+     "uc4_unscored": [
+      0,
+      0
+     ]
+    }
+   },
+   "segments": {
+    "segment_1_batches": 31,
+    "segment_2_batches": 21
+   },
+   "interruption_ms": 1797596460671,
+   "files_listed_after_the_kill": {
+    "candidates_avro": [
+     35,
+     36,
+     37
+    ],
+    "predictions_avro": [
+     34,
+     35,
+     37
+    ],
+    "station_health_avro": [
+     29,
+     30,
+     31
+    ],
+    "triggers_avro": [
+     27,
+     28,
+     31
+    ],
+    "candidate_transitions_avro": [
+     35,
+     36,
+     37
+    ],
+    "uc4_features": [
+     34,
+     35,
+     37
+    ]
+   },
+   "burst_rows_of_the_killed_batch": {
+    "candidates_avro": {
+     "rows": 14,
+     "in_burst": 0
+    },
+    "predictions_avro": {
+     "rows": 4,
+     "in_burst": 0
+    },
+    "station_health_avro": {
+     "rows": 40,
+     "in_burst": null
+    },
+    "triggers_avro": {
+     "rows": 91,
+     "in_burst": 91
+    },
+    "candidate_transitions_avro": {
+     "rows": 14,
+     "in_burst": 0
+    },
+    "uc4_features": {
+     "rows": 4,
+     "in_burst": 0
+    }
+   },
+   "stage": {
+    "hit": true,
+    "killed_batch": 31,
+    "burst_rows_in_the_files_of_that_batch": 91,
+    "last_record_of_segment_1_is_a_start_without_an_end": false,
+    "planned_not_committed_after_the_kill": true,
+    "files_of_the_killed_batch_in_place_before_the_restart": [
+     "candidate_transitions_avro",
+     "candidates_avro",
+     "predictions_avro",
+     "station_health_avro",
+     "triggers_avro",
+     "uc4_features"
+    ],
+    "trigger_topic_messages_repeated": 137
+   },
+   "recovery": {
+    "batches": 21,
+    "first_batch": 31,
+    "first_batch_rows": 3081,
+    "backlog_batch": 32,
+    "backlog_rows": 31866,
+    "reference_p95_rows": 3465,
+    "first_output_s_after_interruption": 29.3,
+    "first_output_s_after_restart": 27.9,
+    "caught_up_batch": 34,
+    "caught_up_s_after_restart": 35.5,
+    "caught_up_s_after_interruption": 36.9,
+    "harness_first_output_s_after_interruption": 29.5,
+    "restart_s_after_interruption": 1.4,
+    "segment_2_streaming_s_after_restart": 15.9,
+    "segment_1_exit": 137
+   },
+   "case_ok": true,
+   "label": "uc1killcommit (e)"
+  },
+  {
+   "container": "seismic-uc1-p7x4-e-uc1kill9r2",
+   "start": "2026-12-18T12:22:48.699Z",
+   "end": "2026-12-18T12:28:42.416Z",
+   "seconds": 353.7,
+   "exit": 0,
+   "kill_ms": 1797596825294,
+   "streaming_ms": 1797596842741,
+   "kill_after_burst_ms": 1945,
+   "target": "uc1",
+   "wave_log": "p7x4_e_uc1kill9r2_wave_log.jsonl",
+   "run_id": "p7x4-e-uc1kill9r2",
+   "burst_wall_ms": 1797596823349,
+   "committed": 43,
+   "gate_ms": 1797596823349,
+   "gate_shift_ms": 0,
+   "uc4_container": "seismic-uc4-p7x4-e-uc1kill9r2",
+   "exit_ms": 1797596826312,
+   "planned": 44,
+   "uc1_log_last_segment": "e-cells_uc1kill9r2_uc1_seg2_out.txt",
+   "anchor_t_ms": 1797596823556,
+   "speed": 20,
+   "case": "uc1kill9",
+   "first_output_ms": 1797596851874,
+   "restart_ms": 1797596826590,
+   "commit_stage": "lastfile",
+   "uc1_container": "seismic-uc1-p7x4-e-uc1kill9r2",
+   "state_listed_before_new_batches": true,
+   "restart_after_kill_ms": 1296,
+   "uc4_log_last_segment": "e-cells_uc1kill9r2_uc4_out.txt",
+   "uc1_caught_up_s": 338,
+   "messages": 178200,
+   "kill_delay_ms": 1200,
+   "seg1_exit": 137,
+   "rep": 2,
+   "wall_zero_ms": 1797596718699,
+   "anchor_after_burst_ms": 207,
+   "kill_placed": true,
+   "in_flight": false,
+   "open": 1,
+   "mode": "kill9",
+   "last_batch_seg1": 42,
+   "cap_case": "uc1kill9",
+   "export_dir": "p7x4-e",
+   "session": "e",
+   "name": "uc1kill9r2",
+   "host_cpu_mean": 26.2,
+   "host_cpu_max": 47.6,
+   "vm_cpu_mean": 13.3,
+   "cpu_samples": 70,
+   "uc1_peak_mib": 1255.4,
+   "uc2_uc4_peak_mib": 1368.1,
+   "stack_peak_mib": 4081,
+   "uc1_lag_s": {
+    "n": 1570,
+    "median": 2.327,
+    "p95": 16.198,
+    "max": 29.733,
+    "median_by_third_of_the_run": [
+     2.231,
+     2.511,
+     2.285
+    ]
+   },
+   "topic": {
+    "result_messages": 4709,
+    "distinct": 4709,
+    "repeated_messages": 0,
+    "keys_repeated": 0,
+    "missing_against_uninterrupted": 0,
+    "extra_against_uninterrupted": 0,
+    "reference_result_messages": 4709
+   },
+   "equality": {
+    "candidate_transitions_avro": {
+     "baseline": 514,
+     "run": 514,
+     "equal": true,
+     "only_baseline": 0,
+     "only_run": 0
+    },
+    "candidates_avro": {
+     "baseline": 514,
+     "run": 514,
+     "equal": true,
+     "only_baseline": 0,
+     "only_run": 0
+    },
+    "late_chunks": {
+     "baseline": 0,
+     "run": 0,
+     "equal": true,
+     "only_baseline": 0,
+     "only_run": 0
+    },
+    "late_triggers": {
+     "baseline": 0,
+     "run": 0,
+     "equal": true,
+     "only_baseline": 0,
+     "only_run": 0
+    },
+    "predictions_avro": {
+     "baseline": 149,
+     "run": 149,
+     "equal": true,
+     "only_baseline": 0,
+     "only_run": 0
+    },
+    "station_health_avro": {
+     "baseline": 2360,
+     "run": 2360,
+     "equal": true,
+     "only_baseline": 0,
+     "only_run": 0
+    },
+    "triggers_avro": {
+     "baseline": 3139,
+     "run": 3139,
+     "equal": true,
+     "only_baseline": 0,
+     "only_run": 0
+    },
+    "uc4_features": {
+     "baseline": 149,
+     "run": 149,
+     "equal": true,
+     "only_baseline": 0,
+     "only_run": 0
+    },
+    "uc4_unscored": {
+     "baseline": 0,
+     "run": 0,
+     "equal": true,
+     "only_baseline": 0,
+     "only_run": 0
+    },
+    "equal": true,
+    "rows_against_reference": {
+     "triggers_avro": [
+      3139,
+      3139
+     ],
+     "station_health_avro": [
+      2360,
+      2360
+     ],
+     "candidates_avro": [
+      514,
+      514
+     ],
+     "candidate_transitions_avro": [
+      514,
+      514
+     ],
+     "uc4_features": [
+      149,
+      149
+     ],
+     "predictions_avro": [
+      149,
+      149
+     ],
+     "uc4_unscored": [
+      0,
+      0
+     ],
+     "late_chunks": [
+      0,
+      0
+     ],
+     "late_triggers": [
+      0,
+      0
+     ]
+    }
+   },
+   "reconcile": {
+    "differences": 0,
+    "equal": true,
+    "keys": {
+     "triggers": [
+      3139,
+      3139
+     ],
+     "station_health": [
+      2360,
+      2360
+     ],
+     "candidates": [
+      149,
+      149
+     ],
+     "matches": [
+      75,
+      75
+     ],
+     "predictions": [
+      149,
+      149
+     ],
+     "uc4_features": [
+      149,
+      149
+     ],
+     "uc4_unscored": [
+      0,
+      0
+     ]
+    }
+   },
+   "segments": {
+    "segment_1_batches": 43,
+    "segment_2_batches": 25
+   },
+   "interruption_ms": 1797596825294,
+   "files_listed_after_the_kill": {
+    "candidates_avro": [
+     46,
+     47,
+     48
+    ],
+    "predictions_avro": [
+     44,
+     45,
+     46
+    ],
+    "station_health_avro": [
+     39,
+     40,
+     41
+    ],
+    "triggers_avro": [
+     38,
+     39,
+     40
+    ],
+    "candidate_transitions_avro": [
+     46,
+     47,
+     48
+    ],
+    "uc4_features": [
+     44,
+     45,
+     46
+    ]
+   },
+   "burst_rows_of_the_killed_batch": {
+    "station_health_avro": {
+     "rows": 40,
+     "in_burst": null
+    }
+   },
+   "stage": {
+    "hit": false,
+    "killed_batch": 43,
+    "burst_rows_in_the_files_of_that_batch": 0,
+    "last_record_of_segment_1_is_a_start_without_an_end": false,
+    "planned_not_committed_after_the_kill": true
+   },
+   "recovery": {
+    "batches": 25,
+    "first_batch": 43,
+    "first_batch_rows": 2760,
+    "backlog_batch": 44,
+    "backlog_rows": 27819,
+    "reference_p95_rows": 3465,
+    "first_output_s_after_interruption": 26.3,
+    "first_output_s_after_restart": 25.0,
+    "caught_up_batch": 46,
+    "caught_up_s_after_restart": 32.6,
+    "caught_up_s_after_interruption": 33.9,
+    "harness_first_output_s_after_interruption": 26.6,
+    "restart_s_after_interruption": 1.3,
+    "segment_2_streaming_s_after_restart": 16.2,
+    "segment_1_exit": 137
+   },
+   "case_ok": false,
+   "label": "uc1kill9r2"
+  },
+  {
+   "container": "seismic-uc1-p7x4-e-uc4kill9r2",
+   "start": "2026-12-18T12:29:02.954Z",
+   "end": "2026-12-18T12:34:55.679Z",
+   "seconds": 352.7,
+   "exit": 0,
+   "kill_ms": 1797597204399,
+   "streaming_ms": 1797597222307,
+   "kill_after_burst_ms": 6794,
+   "target": "uc4",
+   "wave_log": "p7x4_e_uc4kill9r2_wave_log.jsonl",
+   "run_id": "p7x4-e-uc4kill9r2",
+   "burst_wall_ms": 1797597197605,
+   "committed": 50,
+   "gate_ms": 1797597201605,
+   "gate_shift_ms": 0,
+   "uc4_container": "seismic-uc4-p7x4-e-uc4kill9r2",
+   "exit_ms": 1797597205415,
+   "planned": 51,
+   "uc1_log_last_segment": "e-cells_uc4kill9r2_uc1_out.txt",
+   "anchor_t_ms": 1797597202723,
+   "speed": 20,
+   "case": "uc4kill9",
+   "first_output_ms": 1797597233800,
+   "restart_ms": 1797597205708,
+   "commit_stage": "lastfile",
+   "uc1_container": "seismic-uc1-p7x4-e-uc4kill9r2",
+   "state_listed_before_new_batches": true,
+   "restart_after_kill_ms": 1309,
+   "uc4_log_last_segment": "e-cells_uc4kill9r2_uc4_seg2_out.txt",
+   "uc1_caught_up_s": 337,
+   "messages": 178200,
+   "kill_delay_ms": 1200,
+   "seg1_exit": 137,
+   "rep": 2,
+   "wall_zero_ms": 1797597092955,
+   "anchor_after_burst_ms": 5118,
+   "kill_placed": true,
+   "in_flight": false,
+   "open": 1,
+   "mode": "kill9",
+   "last_batch_seg1": 49,
+   "cap_case": "uc4kill9",
+   "export_dir": "p7x4-e",
+   "session": "e",
+   "name": "uc4kill9r2",
+   "host_cpu_mean": 26.1,
+   "host_cpu_max": 46.2,
+   "vm_cpu_mean": 13.2,
+   "cpu_samples": 71,
+   "uc1_peak_mib": 1264.6,
+   "uc2_uc4_peak_mib": 1219.6,
+   "stack_peak_mib": 4013,
+   "uc1_lag_s": {
+    "n": 1570,
+    "median": 2.288,
+    "p95": 7.015,
+    "max": 16.991,
+    "median_by_third_of_the_run": [
+     2.732,
+     1.819,
+     2.314
+    ]
+   },
+   "topic": {
+    "result_messages": 4709,
+    "distinct": 4709,
+    "repeated_messages": 0,
+    "keys_repeated": 0,
+    "missing_against_uninterrupted": 0,
+    "extra_against_uninterrupted": 0,
+    "reference_result_messages": 4709
+   },
+   "equality": {
+    "candidate_transitions_avro": {
+     "baseline": 514,
+     "run": 514,
+     "equal": true,
+     "only_baseline": 0,
+     "only_run": 0
+    },
+    "candidates_avro": {
+     "baseline": 514,
+     "run": 514,
+     "equal": true,
+     "only_baseline": 0,
+     "only_run": 0
+    },
+    "late_chunks": {
+     "baseline": 0,
+     "run": 0,
+     "equal": true,
+     "only_baseline": 0,
+     "only_run": 0
+    },
+    "late_triggers": {
+     "baseline": 0,
+     "run": 0,
+     "equal": true,
+     "only_baseline": 0,
+     "only_run": 0
+    },
+    "predictions_avro": {
+     "baseline": 149,
+     "run": 149,
+     "equal": true,
+     "only_baseline": 0,
+     "only_run": 0
+    },
+    "station_health_avro": {
+     "baseline": 2360,
+     "run": 2360,
+     "equal": true,
+     "only_baseline": 0,
+     "only_run": 0
+    },
+    "triggers_avro": {
+     "baseline": 3139,
+     "run": 3139,
+     "equal": true,
+     "only_baseline": 0,
+     "only_run": 0
+    },
+    "uc4_features": {
+     "baseline": 149,
+     "run": 149,
+     "equal": true,
+     "only_baseline": 0,
+     "only_run": 0
+    },
+    "uc4_unscored": {
+     "baseline": 0,
+     "run": 0,
+     "equal": true,
+     "only_baseline": 0,
+     "only_run": 0
+    },
+    "equal": true,
+    "rows_against_reference": {
+     "triggers_avro": [
+      3139,
+      3139
+     ],
+     "station_health_avro": [
+      2360,
+      2360
+     ],
+     "candidates_avro": [
+      514,
+      514
+     ],
+     "candidate_transitions_avro": [
+      514,
+      514
+     ],
+     "uc4_features": [
+      149,
+      149
+     ],
+     "predictions_avro": [
+      149,
+      149
+     ],
+     "uc4_unscored": [
+      0,
+      0
+     ],
+     "late_chunks": [
+      0,
+      0
+     ],
+     "late_triggers": [
+      0,
+      0
+     ]
+    }
+   },
+   "reconcile": {
+    "differences": 0,
+    "equal": true,
+    "keys": {
+     "triggers": [
+      3139,
+      3139
+     ],
+     "station_health": [
+      2360,
+      2360
+     ],
+     "candidates": [
+      149,
+      149
+     ],
+     "matches": [
+      75,
+      75
+     ],
+     "predictions": [
+      149,
+      149
+     ],
+     "uc4_features": [
+      149,
+      149
+     ],
+     "uc4_unscored": [
+      0,
+      0
+     ]
+    }
+   },
+   "segments": {
+    "segment_1_batches": 50,
+    "segment_2_batches": 21
+   },
+   "interruption_ms": 1797597204399,
+   "files_listed_after_the_kill": {
+    "candidates_avro": [
+     46,
+     48,
+     49
+    ],
+    "predictions_avro": [
+     44,
+     45,
+     46
+    ],
+    "station_health_avro": [
+     45,
+     47,
+     48
+    ],
+    "triggers_avro": [
+     46,
+     47,
+     48
+    ],
+    "candidate_transitions_avro": [
+     46,
+     48,
+     49
+    ],
+    "uc4_features": [
+     44,
+     45,
+     46
+    ]
+   },
+   "burst_rows_of_the_killed_batch": {
+    "candidates_avro": {
+     "rows": 6,
+     "in_burst": 6
+    },
+    "predictions_avro": {
+     "rows": 2,
+     "in_burst": 2
+    },
+    "station_health_avro": {
+     "rows": 40,
+     "in_burst": null
+    },
+    "triggers_avro": {
+     "rows": 39,
+     "in_burst": 0
+    },
+    "candidate_transitions_avro": {
+     "rows": 6,
+     "in_burst": 6
+    },
+    "uc4_features": {
+     "rows": 2,
+     "in_burst": 2
+    }
+   },
+   "stage": {
+    "hit": true,
+    "killed_batch": 50,
+    "burst_rows_in_the_files_of_that_batch": 16,
+    "last_record_of_segment_1_is_a_start_without_an_end": false,
+    "planned_not_committed_after_the_kill": true
+   },
+   "recovery": {
+    "batches": 21,
+    "first_batch": 50,
+    "first_batch_rows": 103,
+    "backlog_batch": 51,
+    "backlog_rows": 964,
+    "reference_p95_rows": 264,
+    "first_output_s_after_interruption": 29.3,
+    "first_output_s_after_restart": 28.0,
+    "caught_up_batch": 52,
+    "caught_up_s_after_restart": 34.3,
+    "caught_up_s_after_interruption": 35.6,
+    "harness_first_output_s_after_interruption": 29.4,
+    "restart_s_after_interruption": 1.3,
+    "segment_2_streaming_s_after_restart": 16.6,
+    "segment_1_exit": 137
+   },
+   "case_ok": true,
+   "label": "uc4kill9r2"
+  }
+ ],
+ "reference_rows": {
+  "triggers_avro": 3139,
+  "station_health_avro": 2360,
+  "candidates_avro": 514,
+  "candidate_transitions_avro": 514,
+  "uc4_features": 149,
+  "predictions_avro": 149,
+  "uc4_unscored": 0,
+  "late_chunks": 0,
+  "late_triggers": 0
+ },
+ "cases_ok": {
+  "uc1kill9 (b)": false,
+  "uc4kill9 (b)": false,
+  "uc1grace": true,
+  "uc1kill9 (c)": true,
+  "uc4kill9 (c)": true,
+  "uc4grace": true,
+  "uc1killfile": true,
+  "uc4killfile": true,
+  "uc1killcommit (d)": false,
+  "uc1killcommit (e)": true,
+  "uc1kill9r2": false,
+  "uc4kill9r2": true
+ },
+ "figure_files": [
+  "docs/figures/p7x4/recovery_times.png",
+  "docs/figures/p7x4/uc1_lag_around_the_interruption.png",
+  "docs/figures/p7x4/rows_and_repeats.png"
+ ],
+ "deviations": [
+  "session a (tag a) was aborted by the operator after its first case: the kill moment was read from the job's redirect file, which PowerShell delivers in large delayed blocks; not evidence",
+  "session b: the kill of uc1kill9 and uc4kill9 could not be placed (a saturated job prints no TRIGGER_ACTIVE start lines; the anchor then also reads the BATCH records); both ran uninterrupted and are kept as two uninterrupted controls; uc1grace of session b is valid",
+  "session b: the events file lost lines while a reader held it open (tail -F); the complete log is the console file, copied over the events file",
+  "uc1killcommit of session d missed its stage (the kill came after the commit of the previous batch); rerun once in session e with the fixed trigger 'last table file in place'",
+  "uc1kill9r2 (repeat) killed a batch that started in the burst but whose files hold no trigger of the burst window: stage not proven; not rerun (the 2-hour cluster limit)",
+  "the 2-hour cluster limit: total cluster time of the step about 110 minutes, of which about 35 minutes went to the harness defects above",
+  "no Hive query was run in this step: the row comparison is on the HDFS export (as the recovery checks of Phases 1b, 3d and 6b) and the course reconcile tool"
+ ]
+}
