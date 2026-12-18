@@ -80,8 +80,9 @@ function Run-Session([string]$kind, $p, [bool]$first, [bool]$last) {
     if (-not (Test-Path -LiteralPath "out\p7g\$Tag-$kind-$($p.mmdd)_done.txt")) { Stop-Block $p.day "no done marker of session $kind-$($p.mmdd)"; return $false }
     # the experiment_runs row of the run is in /seismic (listing after the session)
     $run = if ($kind -eq 'live') { $p.live_run } else { $p.bounded_run }
-    $row = @(Get-Content "out\p7g\$Tag-$kind-$($p.mmdd)_seismic_after.txt" | Where-Object { $_ -like "*bounded/experiment_runs/part-$run.parquet*" })
-    if ($row.Count -ne 1) { Stop-Block $p.day "the experiment_runs row of $run is not in /seismic ($($row.Count) entries)"; return $false }
+    # counted in the listing section only: a full listing (first and last session of a block) names every path again in its checksum section (B1, 07-10)
+    $rowCount = [int](& $py -B scripts\p8_plan.py row-count --listing "out\p7g\$Tag-$kind-$($p.mmdd)_seismic_after.txt" --needle "bounded/experiment_runs/part-$run.parquet")
+    if ($rowCount -ne 1) { Stop-Block $p.day "the experiment_runs row of $run is not in /seismic ($rowCount entries)"; return $false }
     Say "experiment_runs row of $run present in /seismic"
     return $true
 }

@@ -6,6 +6,7 @@ Pure functions (tested on the host, no cluster); scripts/p8d.ps1 and scripts/p7g
   p8_plan.py prefix-map --map "2019-07-04..2019-07-06=p7-exp1b-,2019-07-07=p7-exp1c-,2019-07-08..2019-07-17=p8-"     lines 'MMDD prefix'
   p8_plan.py prefixes --map ... [--uc3 p7-exp1c-]                                                                   the distinct prefixes, comma separated
   p8_plan.py like --map ... [--uc3 p7-exp1c-]                                                                       SQL condition on run_id for all of them
+  p8_plan.py row-count --listing F --needle bounded/experiment_runs/part-p8-0708-live.parquet                       entries in the listing section of a listing
 
 Names follow scripts/p7g.ps1: topics p6.p7g-<tag>-<MMDD>.waveform.chunks / .catalog.feed / .live.triggers / .bounded.triggers, run ids <prefix><MMDD>-live /
 -bounded. The expected waveform message count of a day comes from the per-file chunk counts (scripts/p8_expected.py) with the source-missing station-days
@@ -100,6 +101,20 @@ def like_condition(pfx: list[str]) -> str:
     return "(" + " OR ".join(f"run_id LIKE '{p}%'" for p in pfx) + ")"
 
 
+def listing_entries(lines, needle: str) -> int:
+    """Entries of /seismic whose path contains `needle`, counted in the listing section only. A full listing (scripts/list-seismic.sh) names every file twice:
+    in '== listing' and again in '== checksums'; a light listing has the first section only. (B1, 07-10: the full listing after the last session made the
+    driver count 2 entries for the experiment_runs row and stop.)"""
+    n = 0
+    for ln in lines:
+        ln = ln.rstrip("\r\n")
+        if ln.startswith("== checksums") or ln.startswith("== totals"):
+            break
+        if needle in ln and not ln.startswith("=="):
+            n += 1
+    return n
+
+
 def format_plan(plan: list[dict], tag: str, expected_head: str = "<HEAD>") -> list[str]:
     lines = [f"block tag {tag}: {len(plan)} days, {2 * len(plan)} sessions (live, then bounded, one cluster session each), at most {BLOCK_LIMIT_MIN} min, "
              f"no day starts after {START_LIMIT_MIN} min, nominal {NOMINAL_DAY_MIN * len(plan):.0f} min"]
@@ -120,6 +135,7 @@ def main(argv: list[str]) -> int:
     sub = ap.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("plan"); p.add_argument("--days", required=True); p.add_argument("--tag", required=True); p.add_argument("--expected", required=True)
     p.add_argument("--manifest"); p.add_argument("--prefix", default=PREFIX); p.add_argument("--json", action="store_true")
+    r = sub.add_parser("row-count"); r.add_argument("--listing", required=True); r.add_argument("--needle", required=True)
     for name in ("prefix-map", "prefixes", "like"):
         q = sub.add_parser(name); q.add_argument("--map", required=True)
         if name != "prefix-map":
@@ -137,6 +153,10 @@ def main(argv: list[str]) -> int:
                 print("\n".join(problems), file=sys.stderr)
                 return 1
         print(json.dumps(plan) if a.json else "\n".join(format_plan(plan, a.tag)))
+        return 0
+    if a.cmd == "row-count":
+        with open(a.listing, encoding="utf-8", errors="replace") as f:
+            print(listing_entries(f, a.needle))
         return 0
     m = parse_prefix_map(a.map)
     if a.cmd == "prefix-map":
