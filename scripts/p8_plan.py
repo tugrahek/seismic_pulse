@@ -7,7 +7,8 @@ Pure functions (tested on the host, no cluster); scripts/p8d.ps1 and scripts/p7g
   p8_plan.py plan ... --rerun 2019-07-15=full:p8b-  that day is run as a FULL day again (live, then bounded, fresh topics of this tag), run ids p8b-0715-live / -bounded (8d5)
   p8_plan.py plan ... --tiebreak 2019-07-15         the waveform producer of that day is the course producer with the tiebreak of src/replay/waveform_tiebreak.py (8d5);
                                                     only days with duplicate chunks in their source files may select it (TIEBREAK_DAYS)
-  p8_plan.py prefix-map --map "2019-07-04..2019-07-06=p7-exp1b-,2019-07-07=p7-exp1c-,2019-07-08..2019-07-17=p8-"     lines 'MMDD prefix'
+  p8_plan.py prefix-map --map "2019-07-04..2019-07-06=p7-exp1b-,2019-07-07=p7-exp1c-,2019-07-08..2019-07-13=p8-,2019-07-14=p8-,2019-07-14:bounded=p8b-,2019-07-15=p8b-,2019-07-16..2019-07-17=p8-"
+                                                                                                                   lines 'MMDD prefix' (the serve stage uses p8_serve.py map: 8e)
   p8_plan.py prefixes --map ... [--uc3 p7-exp1c-]                                                                   the distinct prefixes, comma separated
   A map entry '2019-07-14:bounded=p8b-' gives the bounded run of that day another prefix (the rerun of an aborted bounded run, 8d4); prefix-map prints it as
   'MMDD:bounded prefix', and prefixes / like include it.

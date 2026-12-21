@@ -517,6 +517,15 @@ function Run-Serve([string[]]$dayList, [string]$baseline) {
     $groups['uc3'] = @(if ($smoke) { "${prefix}uc3-live" } else { "${prefix}uc3-live"; "${prefix}uc3-bounded" })    # @(): a single run id stays an array
     if ($Uc3Prefix) { $groups['uc3'] = @("${Uc3Prefix}uc3-live", "${Uc3Prefix}uc3-bounded") }          # 8d: UC3 is p7-exp1c-uc3-*, not <prefix>uc3-*
     $allIds = @($groups.Values | ForEach-Object { $_ })
+    if ($pmap.Count) {
+        # 8e: only the run ids of the allowlist (scripts/p8_serve.py) are exported, counted, reconciled and scored; an aborted or unknown run id of the experiment stops the stage
+        $req = & $py -B scripts\p8_serve.py require --ids ($allIds -join ',') --map ($pmap -join ',') --uc3 $Uc3Prefix
+        if ($LASTEXITCODE -ne 0) { Stop-All "a run id of the serve stage is not in the allowlist: $req" }
+        $scan = & $py -B scripts\p8_serve.py scan-export --export $seismicExport --map ($pmap -join ',') --uc3 $Uc3Prefix
+        $scanRc = $LASTEXITCODE
+        Say "run ids of the export (files): $scan"
+        if ($scanRc -ne 0) { Stop-All 'the export holds a run id of this experiment that is neither evidence nor aborted: stopped' }
+    }
     foreach ($g in $groups.Keys) {
         $o = & $py -B scripts\p7g_subset.py --export $seismicExport --run-id @($groups[$g]) --out "$subRoot\$g\seismic"
         if ($LASTEXITCODE -ne 0) { Stop-All "no files of $($groups[$g] -join ', ') in the export" }
@@ -582,6 +591,12 @@ function Run-Serve([string[]]$dayList, [string]$baseline) {
         Add-Content "$log`_counts.jsonl" "$($s.k) $ht $c" -Encoding ascii
         Say "hive counts $($s.k) against the export (exit $crc): $c"
         if ($crc -ne 0) { $hiveFailed++ }
+        if ($pmap.Count) {
+            $cls = & $py -B scripts\p8_serve.py classify --hive "$log`_q_count_$($s.k).tsv" --map ($pmap -join ',') --uc3 $Uc3Prefix
+            $clsRc = $LASTEXITCODE
+            Say "run ids in Hive $($s.k) (rows; aborted ids are ignored, not counted): $cls"
+            if ($clsRc -ne 0) { Stop-All "Hive holds a run id of this experiment that is neither evidence nor aborted ($ht): stopped" }
+        }
     }
     if ($smoke) {
         # the batched registration of a large partition set (730 daily partitions, the UC3 output of Run C of 7f): 5d and Run C raised a RetryException here
