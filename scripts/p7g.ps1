@@ -21,6 +21,11 @@
 #   -PrevListingFile F           the listing the first session of a new tag has to find again (the last full listing of the block before)
 #   -MinFreeGB N                 the free space of C: below which the session is not started and, checked every 30 s in every wait, is aborted (Stop-All); 0 (default) keeps the
 #                                7g behaviour (only the 8 GB at the start); scripts/p8d.ps1 passes 9
+#   -TopicTag G -LiveRunPrefix P  (bounded only) the rerun of the bounded session of a day whose bounded run was aborted: the waveform and catalog topics, their replay logs and
+#                                the done marker and topics file of the live session are those of tag G, the bounded run id is <-RunPrefix><MMDD>-bounded (p8b-) and the
+#                                experiment_runs row of the live run is looked for as <P><MMDD>-live; checkpoints, staging and the bounded triggers topic are fresh (this tag)
+#   -Tiebreak                    (live only) 8d5: the waveform producer is the course producer with the tiebreak of src/replay/waveform_tiebreak.py (run_producer.py --tiebreak): for the day
+#                                with duplicate chunks in its source files (2019-07-15); every other day runs the course producer unchanged
 #   -PrefixMap 'a..b=p7-exp1b-,c=p7-exp1c-,d..e=p8-' (serve)   the run id prefix of every day, -Uc3Prefix the one of UC3; Hive counts and the whole-experiment diff then cover all of them
 # Guards of 7f (scripts/p7f-guard.ps1): power watchdog and keep-awake, UC1 memory guard (1,900 MiB), OOM scan of every job log, samplers for the length of the
 # stage, VM sampler, -ExpectedHead (the commit the session must run on; required), rules hash before and after, no service restart.
@@ -33,7 +38,7 @@ param([Parameter(Mandatory)][ValidateSet('live', 'bounded', 'uc3', 'serve', 'smo
       [string]$SmokeFrom = '2019-07-06T03:17:00Z', [int]$SmokeMinutes = 5, [int]$LeadSeconds = 300, [int]$MsckBatch = 100, [switch]$SkipExport,
       [string]$RunPrefix = '', [string]$Label = 'd1', [int]$BoundedMaxOffsets = 0,
       [string]$ReuseTag = '', [long]$ExpectedMessages = 4276481, [string]$OtherPrefix = '', [string[]]$OtherPrefixDays = @(), [string]$BaselineListing = '',
-      [switch]$LightListing, [switch]$FullBefore, [switch]$FullAfter, [string]$PrevListingFile = '', [string[]]$PrefixMap = @(), [string]$Uc3Prefix = '', [double]$MinFreeGB = 0)
+      [switch]$LightListing, [switch]$FullBefore, [switch]$FullAfter, [string]$PrevListingFile = '', [string[]]$PrefixMap = @(), [string]$Uc3Prefix = '', [string]$TopicTag = '', [string]$LiveRunPrefix = '', [switch]$Tiebreak, [double]$MinFreeGB = 0)
 $ErrorActionPreference = 'Continue'
 $root = Split-Path -Parent $PSScriptRoot
 Set-Location $root
@@ -270,13 +275,19 @@ function Run-Day([string]$d, [string]$start, [string]$end, [string]$minTotal, [s
     $mmdd = $d.Substring(5).Replace('-', '')
     $script:wave = "p6.p7g-$tp-$mmdd.waveform.chunks"; $script:catalog = "p6.p7g-$tp-$mmdd.catalog.feed"
     $script:waveLog = "p7g_${tp}_${mmdd}_wave_log.jsonl"; $script:catLog = "p7g_${tp}_${mmdd}_cat_log.jsonl"
+    if ($TopicTag) {      # 8d4: the rerun of a bounded session reads the topics (and the replay logs) of the tag of the live session
+        $script:wave = "p6.p7g-$TopicTag-$mmdd.waveform.chunks"; $script:catalog = "p6.p7g-$TopicTag-$mmdd.catalog.feed"
+        $script:waveLog = "p7g_${TopicTag}_${mmdd}_wave_log.jsonl"; $script:catLog = "p7g_${TopicTag}_${mmdd}_cat_log.jsonl"
+    }
     $script:work = "$workBase/$mmdd"
     $liveRun = "$prefix$mmdd-live"; $boundedRun = "$prefix$mmdd-bounded"
+    if ($LiveRunPrefix) { $liveRun = "$LiveRunPrefix$mmdd-live" }          # 8d4: the live run of the rerun of a bounded session has the prefix of the block before
     $catStart = ([DateTime]::Parse($start).ToUniversalTime().AddHours(-2)).ToString('yyyy-MM-ddTHH:mm:ssZ')
     $trigLive = "p6.p7g-$tp-$mmdd.live.triggers"; $trigBounded = "p6.p7g-$tp-$mmdd.bounded.triggers"
     $uc1Live = "seismic-uc1-p7g-$mmdd-live"; $uc4Live = "seismic-uc4-p7g-$mmdd-live"
     $uc1Bounded = "seismic-uc1-p7g-$mmdd-bounded"; $uc4Bounded = "seismic-uc4-p7g-$mmdd-bounded"
-    $liveDone = "out\p7g\$Tag-live-$mmdd`_done.txt"; $liveTopics = "out\p7g\$Tag-live-$mmdd`_topics.txt"
+    $liveTag = if ($TopicTag) { $TopicTag } else { $Tag }
+    $liveDone = "out\p7g\$liveTag-live-$mmdd`_done.txt"; $liveTopics = "out\p7g\$liveTag-live-$mmdd`_topics.txt"
     function Uc1Args([string]$run, [string]$mode, [string]$triggers) {
         $a = @('--topic', $script:wave, '--output-root', $outRoot, '--work-root', $script:work, '--replay-log', "/out/replay/$($script:waveLog)", '--uc4-features', '--model', $model,
                '--mode', $mode, '--run-id', $run, '--triggers-topic', $triggers, '--progress-log')
@@ -298,9 +309,15 @@ function Run-Day([string]$d, [string]$start, [string]$end, [string]$minTotal, [s
         # ---- live
         $wallZero = [long]([DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds())
         if ($env:REPLAY_MEMORY) { Stop-All 'REPLAY_MEMORY is set: the producers run with the default of replay.ps1' }
+        if ($Tiebreak) {      # 8d5: a day with duplicate chunks in its source files: the same producer and arguments, with the tiebreak of src/replay/waveform_tiebreak.py
+            $pw = Start-Process powershell -PassThru -WindowStyle Hidden -RedirectStandardOutput "$log`_producer_wave_out.txt" -RedirectStandardError "$log`_producer_wave_err.txt" `
+                -ArgumentList '-NoProfile', '-File', 'scripts\replay.ps1', 'run_producer', 'waveform', $script:wave, '--bootstrap', 'kafka:19092', '--stations', 'all', '--start', $start, '--end', $end,
+                '--speed', 'max', '--wall-zero', "$wallZero", '--data-dir', '/cache', '--log', "/out/replay/$($script:waveLog)", '--tiebreak'
+        } else {
         $pw = Start-Process powershell -PassThru -WindowStyle Hidden -RedirectStandardOutput "$log`_producer_wave_out.txt" -RedirectStandardError "$log`_producer_wave_err.txt" `
             -ArgumentList '-NoProfile', '-File', 'scripts\replay.ps1', 'run_producer', 'waveform', $script:wave, '--bootstrap', 'kafka:19092', '--stations', 'all', '--start', $start, '--end', $end,
             '--speed', 'max', '--wall-zero', "$wallZero", '--data-dir', '/cache', '--log', "/out/replay/$($script:waveLog)"
+        }
         $pc = Start-Process powershell -PassThru -WindowStyle Hidden -RedirectStandardOutput "$log`_producer_cat_out.txt" -RedirectStandardError "$log`_producer_cat_err.txt" `
             -ArgumentList '-NoProfile', '-File', 'scripts\replay.ps1', 'run_producer', 'catalog', $script:catalog, '--bootstrap', 'kafka:19092', '--start', $catStart, '--end', $end,
             '--align-at', $start, '--pace-until', $end, '--speed', 'max', '--wall-zero', "$wallZero", '--log', "/out/replay/$($script:catLog)"
@@ -495,6 +512,7 @@ function Run-Serve([string[]]$dayList, [string]$baseline) {
         $dp = if ($OtherPrefix -and ($otherDays -contains $d)) { $OtherPrefix } else { $prefix }       # 7g: days 07-04 to 07-06 are p7-exp1b-*, 07-07 is p7-exp1c-*
         if ($dayPrefix.Count) { if (-not $dayPrefix.ContainsKey($m)) { Stop-All "$d is not in -PrefixMap" }; $dp = $dayPrefix[$m] }     # 8d: one prefix per day
         $groups[$m] = @("$dp$m-live", "$dp$m-bounded")
+        if ($dayPrefix.ContainsKey("$m`:bounded")) { $groups[$m] = @("$dp$m-live", "$($dayPrefix["$m`:bounded"])$m-bounded") }          # 8d4: p8b-0714-bounded replaces the aborted p8-0714-bounded
     }
     $groups['uc3'] = @(if ($smoke) { "${prefix}uc3-live" } else { "${prefix}uc3-live"; "${prefix}uc3-bounded" })    # @(): a single run id stays an array
     if ($Uc3Prefix) { $groups['uc3'] = @("${Uc3Prefix}uc3-live", "${Uc3Prefix}uc3-bounded") }          # 8d: UC3 is p7-exp1c-uc3-*, not <prefix>uc3-*
@@ -640,11 +658,16 @@ $free = [math]::Round((Get-PSDrive C).Free / 1GB, 1)
 $sleepLid = (& powercfg /query SCHEME_CURRENT SUB_SLEEP STANDBYIDLE | Select-String 'Current AC Power Setting').Line.Trim() + ' | ' + (& powercfg /qh SCHEME_CURRENT SUB_BUTTONS LIDACTION | Select-String 'Current AC Power Setting').Line.Trim()
 Say "session $sessionName kind $Kind tag $Tag (defaults of the code, no switch; day=$Day; days=$($Days -join ','); smoke window $SmokeFrom + $SmokeMinutes min; msck batch $MsckBatch; output root $outRoot); keep-awake: $kept; power: $power; HEAD $head; origin/main $((& git rev-parse --short origin/main).Trim()); C: free $free GB"
 Say "powercfg AC: $sleepLid"
+if ($Tiebreak) { Say 'waveform producer: course producer with the TIEBREAK (run_producer.py --tiebreak, src/replay/waveform_tiebreak.py)' }
+if ($TopicTag) { Say "rerun of the bounded session: topics, replay logs and live marker of tag $TopicTag, live run id prefix $LiveRunPrefix, bounded run id prefix $prefix (fresh triggers topic, checkpoints and staging of tag $Tag)" }
 Say "tree: $((& git status --porcelain) -join '; ')"
 if ($power -ne 'Online' -or -not $kept) { Say 'on battery or keep-awake refused: stopped'; exit 3 }
 if (-not $head.StartsWith($ExpectedHead) -or (& git rev-parse origin/main) -ne (& git rev-parse HEAD)) { Say "HEAD is not $ExpectedHead == origin/main: stopped"; exit 3 }
 if ($free -lt 8) { Say 'less than 8 GB free on C: stopped'; exit 3 }
 if ($MinFreeGB -gt 0 -and $free -lt $MinFreeGB) { Say "less than $MinFreeGB GB free on C: ($free GB): stopped before anything was started"; exit 3 }
+if (($TopicTag -or $LiveRunPrefix) -and $Kind -ne 'bounded') { Say '-TopicTag and -LiveRunPrefix are for the bounded session only: stopped'; exit 2 }
+if ($TopicTag -and $TopicTag -eq $Tag) { Say '-TopicTag must be the tag of the live session, not this one: stopped'; exit 2 }
+if ($Tiebreak -and $Kind -ne 'live') { Say '-Tiebreak is for the live session (the one with the waveform producer): stopped'; exit 2 }
 if (Test-Path -LiteralPath "$log`_events.txt") { if (@(Get-Content "$log`_events.txt").Count -gt 4) { Say "session $sessionName tag $Tag ran before: use a new -Tag"; exit 2 } }
 Check-Rules 'before'
 $foreign = @(& docker ps -a --format '{{.Names}} {{.Image}} {{.State}}' | Where-Object { $_ -notmatch '^seismic-' })
