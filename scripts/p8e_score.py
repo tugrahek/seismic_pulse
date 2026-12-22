@@ -85,9 +85,10 @@ def valid_result(path: str, run_id: str, start: str, end: str) -> bool:
 
 
 # ---------------------------------------------------------------------------------------------------- the pool (at most MAX_PROCS at the same time)
-def run_pool(jobs: list[dict], start, max_procs: int = MAX_PROCS, poll: float = 0.5, sleep=time.sleep) -> list[dict]:
+def run_pool(jobs: list[dict], start, max_procs: int = MAX_PROCS, poll: float = 0.5, sleep=time.sleep, clock=time.time, on_done=None) -> list[dict]:
     """jobs: dicts with 'name'. start(job) returns an object with poll() (None while running, else the exit code). Never more than max_procs running; the results are
-    the jobs with 'rc' set. max_procs above MAX_PROCS is refused."""
+    the jobs with 'rc' set. max_procs above MAX_PROCS is refused. Every job gets its own 'seconds' (start of that job until the poll that saw its end) and on_done(job) is called
+    at that moment, so a short job is finalized while a long one still runs."""
     if not 1 <= max_procs <= MAX_PROCS:
         raise ValueError(f"at most {MAX_PROCS} scorer processes at a time")
     queue = list(jobs)
@@ -96,6 +97,7 @@ def run_pool(jobs: list[dict], start, max_procs: int = MAX_PROCS, poll: float = 
     while queue or running:
         while queue and len(running) < max_procs:
             j = queue.pop(0)
+            j["t_start"] = clock()
             running.append((j, start(j)))
         still = []
         for j, p in running:
@@ -104,6 +106,9 @@ def run_pool(jobs: list[dict], start, max_procs: int = MAX_PROCS, poll: float = 
                 still.append((j, p))
             else:
                 j["rc"] = rc
+                j["seconds"] = round(clock() - j["t_start"])
+                if on_done:
+                    on_done(j)
                 done.append(j)
         running = still
         if running:
@@ -124,6 +129,8 @@ def finish_job(job: dict) -> dict:
         if valid_result(tmp, job["run_id"], job["start"], job["end"]):
             os.replace(tmp, final)
             ok = True
+    if not ok and os.path.exists(tmp):          # the raw output of a failed scorer is no result: kept as .failed (stderr in the _err file)
+        os.replace(tmp, final + ".failed")
     job["status"] = "scored" if ok else f"FAILED (exit {job['rc']}, no valid JSON of {job['run_id']}; see {job['err']})"
     return job
 
@@ -155,7 +162,6 @@ def launch(job: dict):
     out, err = open(job["tmp"], "wb"), open(job["err"], "wb")
     p = subprocess.Popen(job["cmd"], cwd=ROOT, stdout=out, stderr=err, env=env)
     p._files = (out, err)           # closed when it ends
-    job["t0"] = time.time()
     return p
 
 
@@ -187,20 +193,20 @@ def cmd_score(a) -> int:
         if not os.path.isdir(j["export"]):
             print(f"{say({**j, 'status': 'FAILED (subset ' + j['export'] + ' does not exist)'})}", flush=True)
             return 1
-    started = {}
 
     def start(job):
-        started[job["name"]] = time.time()
         print(f"{'[' + LABEL + '] ' if job['derived'] else ''}scorer {job['run_id']} started (--uc {UCS}, window {job['start']} .. {job['end']})", flush=True)
         return _Watch(launch(job))
 
-    results = run_pool(todo, start, a.max_procs)           # more than 3 is refused
     failed = 0
-    for j in results:
-        j["seconds"] = round(time.time() - started[j["name"]])
+
+    def finalize(j):                    # called when this job has ended: its result file and its own duration, not the end of the pool
+        nonlocal failed
         finish_job(j)
         print(say(j), flush=True)
         failed += 0 if j["status"] == "scored" else 1
+
+    results = run_pool(todo, start, a.max_procs, on_done=finalize)           # more than 3 is refused
     print(json.dumps({"scored": len(results) - failed, "skipped": len(skipped), "failed": failed}), flush=True)
     return 1 if failed else 0
 

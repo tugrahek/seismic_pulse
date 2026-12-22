@@ -7,8 +7,10 @@ Kafka; results are written to HDFS and queried through Hive.
 Status: Phases 0-7 are done (cluster, replay and Spark runtime, UC1 station triggers and UC2 event candidates on the Dev
 tier, the batch and serving layer in Hive, UC3 7-day forecasts with a trained model, scored for 2018 and 2019, UC4 early magnitude
 with `eew_magnitude` v1 on the Dev day and two real-speed hours), and `region_profiles_pq` has so far been written only by scratch runs. Phase 7 (scorer integration and the five experiments) is summarized in
-[docs/results/phase7-summary.md](docs/results/phase7-summary.md). Results and what is left are in
-`docs/ROADMAP.md`.
+[docs/results/phase7-summary.md](docs/results/phase7-summary.md). Phase 8A is done too: all 14 days (2019-07-04 to 07-17, one live and one
+bounded run per day, 40 stations) are in `/seismic`, served in Hive and scored; the figures are in the section "14 days" of the same summary and in
+[docs/results/p8e-14day.json](docs/results/p8e-14day.json) (made by `scripts/p8f_results.py`; figures in `docs/figures/p8e/`, made by `scripts/p8f_figures.py`).
+Phase 8B (demo hardening) is in progress. Results and what is left are in `docs/ROADMAP.md`.
 
 ## Prerequisites
 
@@ -412,6 +414,7 @@ four scorer runs take about a quarter of an hour on a full day).
 | `docs/ROADMAP.md` | phases, status, deviations, change log |
 | `docs/results/` | scorer output per run id, reconciliation reports |
 | `docs/figures/uc3/` | UC3 figures (Phase 5e) |
+| `docs/figures/p8e/` | the three figures of the 14 days (Phase 8f) |
 | `requirements.txt`, `requirements-replay.txt` | pinned Python packages (host; replay image) |
 | `course-assets-v1/` | fixed course package (not tracked) |
 

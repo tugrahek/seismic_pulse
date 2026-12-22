@@ -1,6 +1,6 @@
 # Phase 7 summary: scorer integration and evaluation
 
-Scope: steps 7a to 7k of Phase 7 (plan approved 2026-12-16), the five experiments of course section 5 that were run in this phase, and the defaults the pipeline has after it.
+Scope: steps 7a to 7k of Phase 7 (and, since Phase 8f, the section "14 days" for Experiment 1) (plan approved 2026-12-16), the five experiments of course section 5 that were run in this phase, and the defaults the pipeline has after it.
 Every number below is taken from a committed result file under `docs/results/` or from the Phase 7 sections of [`../ROADMAP.md`](../ROADMAP.md); the source of each table is named under it.
 Where a number exists only in the ROADMAP it is marked "ROADMAP". All runs are scratch runs (`p6.*` topics, `/spike`) except the Experiment 1 runs and Phase 6 runs, which are in `/seismic` (append-only).
 Time is UTC. "40 st" means the 40 stations of the full tier. Experiments are numbered as in the ROADMAP: Experiment 1 = 7g, Experiment 2 = late data (7j, files named `p7i*`), Experiment 3 = 7k, Experiment 4 = fault tolerance (7i, files named `p7x4*`), Experiment 5 = 7h.
@@ -19,6 +19,7 @@ Time is UTC. "40 st" means the 40 stations of the full tier. Experiments are num
 | 7j | Experiment 2 (late data) | [`p7i-late-data.json`](p7i-late-data.json) | done |
 | 7k | Experiment 3 (reprocessing with v2) | [`p7k-reprocessing-v2.json`](p7k-reprocessing-v2.json), [`p7k-v2-training.json`](p7k-v2-training.json) | done, v2 not adopted |
 | 7l | this document | | done |
+| 8f | Experiment 1 at 14 days (section "14 days") | [`p8e-14day.json`](p8e-14day.json), figures in [`../figures/p8e/`](../figures/p8e/) | done |
 
 ## 7a. Wording fix
 
@@ -251,6 +252,86 @@ Time is UTC. "40 st" means the 40 stations of the full tier. Experiments are num
 - Decision: v2 is a documented trade-off and is not adopted; defaults stay rules v1 and `eew_magnitude` v1; no further tuning. Lesson: the 2018 validation (matched events only, one row at magnitude 4 or above) could not see the false-alarm cost.
 - Deviations: no bounded v2 run (live-against-bounded reconcile not run; full topic consumption shown instead); tag a aborted (argument split, nothing written); the M6.4 (2019-07-04) is outside the day; v2 latencies come from a backlog read and are not comparable; the 2018 4.0+ bin is one row.
 
+## 14 days (Phase 8d to 8f): Experiment 1 completed
+
+- Question: the plan of Experiment 1 asked for 14 days; 4 were run in 7g. Phase 8 ran the other 10 days, so that the 40-station Kappa pipeline now has one live and one bounded run for each of the 14 days 2019-07-04 to 2019-07-17, plus the UC3 runs.
+- Setup: per-day runs into `/seismic` (run ids `p7-exp1b-<MMDD>`, `p7-exp1c-0707`, `p8-<MMDD>`, `p8b-<MMDD>`, each `-live` and `-bounded`), UC3 `p7-exp1c-uc3-live` / `-bounded`: 30 evidence run ids. One serve session (tag `k`: one export of `/seismic`, Hive registration, counts and reconcile), then scoring with the unmodified course scorer on the host with the cluster stopped (`--uc 1,2,4`, one window per day).
+- Source: [`p8e-14day.json`](p8e-14day.json) (made by `scripts/p8f_results.py` from the scorer JSONs, the reconcile JSONs and the serve logs; it lists the SHA-256 of all 44 source files) and the ROADMAP sections 8d to 8f. Figures: [`../figures/p8e/`](../figures/p8e/), made by `scripts/p8f_figures.py` from that file only.
+
+### The 14 live runs
+
+UC1 triggers, picks and matched are the scorer's figures (triggers are the `TRIGGER_ON` rows; 841,196 rows of `triggers_avro` in Hive over the 14 live runs also hold the OFF rows). Precision = matched / triggers, recall = matched / picks. UC2 matched rate = candidates matched to an official event / candidates that are not discarded; false candidates per day = the others; M2.5 recall = catalog events of magnitude 2.5 or more within 100 km of the array centre that a matched candidate found / all such events; time to match is the median in seconds. UC4 hits, misses and false alarms are defined in the note below the table.
+
+| Day | Run id | UC1 triggers | UC1 picks | UC1 matched | UC1 precision | UC1 recall | UC2 candidates | UC2 matched rate | UC2 false candidates per day | UC2 M2.5 recall | UC2 time to match, median s | UC4 predictions | UC4 MAE | UC4 hits | UC4 misses | UC4 false alarms |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 2019-07-04 | `p7-exp1b-0704-live` | 17,405 | 10,316 | 3,817 | 0.219 | 0.370 | 1,845 | 0.377 | 700.0 | 0.749 | 420 | 1,845 | 0.728 | 4 | 12 | 42 |
+| 2019-07-05 | `p7-exp1b-0705-live` | 33,743 | 39,693 | 12,984 | 0.385 | 0.327 | 3,200 | 0.587 | 1,075.0 | 0.917 | 554 | 3,200 | 1.197 | 1 | 3 | 3 |
+| 2019-07-06 | `p7-exp1b-0706-live` | 42,431 | 25,175 | 10,699 | 0.252 | 0.425 | 4,112 | 0.611 | 1,344.0 | 0.715 | 542 | 4,100 | 0.675 | 24 | 48 | 95 |
+| 2019-07-07 | `p7-exp1c-0707-live` | 37,118 | 15,998 | 8,125 | 0.219 | 0.508 | 3,817 | 0.393 | 1,926.0 | 0.974 | 577 | 3,812 | 0.753 | 1 | 1 | 2 |
+| 2019-07-08 | `p8-0708-live` | 35,070 | 17,004 | 8,394 | 0.239 | 0.494 | 3,832 | 0.351 | 2,074.0 | 0.963 | 519 | 3,832 | 0.874 | 0 | 0 | 0 |
+| 2019-07-09 | `p8-0709-live` | 32,527 | 18,569 | 8,638 | 0.266 | 0.465 | 3,633 | 0.457 | 1,609.0 | 0.944 | 544 | 3,633 | 1.099 | 0 | 0 | 0 |
+| 2019-07-10 | `p8-0710-live` | 32,653 | 18,716 | 8,743 | 0.268 | 0.467 | 3,740 | 0.448 | 1,686.0 | 0.962 | 522 | 3,740 | 1.114 | 0 | 4 | 6 |
+| 2019-07-11 | `p8-0711-live` | 30,484 | 14,680 | 7,461 | 0.245 | 0.508 | 3,485 | 0.419 | 1,648.0 | 0.922 | 538 | 3,485 | 1.104 | 0 | 5 | 2 |
+| 2019-07-12 | `p8-0712-live` | 29,339 | 13,964 | 7,184 | 0.245 | 0.514 | 3,494 | 0.436 | 1,525.0 | 0.868 | 567 | 3,494 | 1.154 | 1 | 0 | 3 |
+| 2019-07-13 | `p8-0713-live` | 26,631 | 9,691 | 5,868 | 0.220 | 0.606 | 3,243 | 0.295 | 1,765.0 | 0.969 | 538 | 3,243 | 1.068 | 0 | 0 | 0 |
+| 2019-07-14 | `p8-0714-live` | 26,456 | 8,496 | 5,380 | 0.203 | 0.633 | 3,216 | 0.265 | 1,831.0 | 1.000 | 534 | 3,216 | 1.077 | 0 | 0 | 6 |
+| 2019-07-15 | `p8b-0715-live` | 25,963 | 8,339 | 5,257 | 0.202 | 0.630 | 3,278 | 0.259 | 1,826.0 | 1.000 | 534 | 3,278 | 1.042 | 0 | 1 | 0 |
+| 2019-07-16 | `p8-0716-live` | 24,959 | 7,755 | 4,992 | 0.200 | 0.644 | 3,192 | 0.249 | 1,793.0 | 0.974 | 507 | 3,192 | 1.085 | 0 | 1 | 0 |
+| 2019-07-17 | `p8-0717-live` | 25,852 | 8,167 | 4,986 | 0.193 | 0.611 | 3,411 | 0.242 | 1,934.0 | 0.970 | 486 | 3,411 | 1.132 | 0 | 1 | 1 |
+| **14 days, derived** | `p8-14d-live` | 420,631 | 216,563 | 102,528 | 0.244 | 0.473 | 47,498 | 0.394 | 1,624.0 | 0.806 | 534 | 47,481 | 0.994 | 31 | 76 | 160 |
+The last row is **derived from 14 per-day runs, no state across midnight**: the Avro rows of the 14 live runs with `run_id` relabelled to `p8-14d-live`, scored once for the window 2019-07-04 to 2019-07-18 (nothing written to HDFS, no `experiment_runs` row). It is not a continuous 14-day run (see the limits). Its counts equal the sums of the 14 days exactly: UC1 triggers, picks and matched, UC2 candidates, UC4 predictions, hits, misses and false alarms, station-health rows, duplicates and gap seconds, and the false candidates per day (22,736 / 14); the 14 checks have 0 differences ("consistency_checks" in the result file). The 47,498 candidate ids of the set occur in one day each. Its ratios are pooled over all events, so the days with more events weigh more than in the mean of the 14 daily ratios.
+
+Note on UC4: a *hit* is a catalog event of magnitude 4.0 or more that a matched, non-discarded candidate raised an alert for; a *miss* is such an event within 100 km of the array centre without a hit; a *false alarm* is an alert that is not a hit. On 07-08, 07-09 and 07-13 hits and misses are both 0: the catalog has no magnitude 4.0 event within 100 km on those days (by the definition), so these days say nothing about the alerts except that none was false.
+
+### UC3 (full period, 7g result, not changed)
+
+UC3 uses the same two run ids as before (`p7-exp1c-uc3-live` and `-bounded`; the scorer result is identical for both): 204,400 forecasts for each of the years 2018 and 2019, Brier skill **0.288** for 2018 (Brier 0.01113 against 0.01563 for the base rate) and **0.262** for 2019 (0.01477 against 0.02000), 0 forecasts without a label.
+
+### Live against bounded
+
+The scorer JSON of the live and the bounded run was compared field by field for 07-14, 07-15 and 07-17: 30 fields each, 26 equal, and the other 4 are the UC4 latency fields (scoring and end-to-end latency, median and p95). Those are left out of the comparison on purpose: the live run measures the pipeline in flight (median scoring latency 3.2 to 4.3 s and end-to-end 3.7 to 4.8 s in these three days) and the bounded run replays stored data in one pass (median 213 to 217 s), so the two cannot be equal. `run_id` differs by design and is also left out. The row-level reconcile of live against bounded (Hive tables, `not_compared`: `run_id`, `*_wall_ms`, `*_ts`) has 0 differences for all 14 days and UC3.
+
+### Serve session (tag `k`), acceptance figures
+
+| Check | Result |
+|---|---|
+| /seismic listing before the session against the end of block j | 20,631 files, 0 removed, 0 changed, 0 foreign, 0 new files after the session |
+| whole experiment, listing before the first 7g day (4,559 files) against the end | 20,631 files, 16,072 new, 1,592 new folders, 0 removed, 0 changed, 0 foreign |
+| export of `/seismic` (once) | 20,631 files, 1,716 s (limit 5,400 s), no unknown run id; the aborted ids are "aborted, ignored" |
+| partitions registered = in the export | 14 for the three Avro tables, the three Parquet tables and the transitions, 744 for predictions; every `MSCK REPAIR` ended without an error |
+| Hive rows per evidence run id = export | 0 unequal in all 9 tables: triggers 841,196, candidates 155,065, station health 800,325, predictions 456,281, transitions 310,130, the three Parquet copies equal their Avro tables, `experiment_runs` 30 rows for the 30 ids |
+| reconcile live against bounded | 0 differences for 14 days and UC3 |
+| time | export 1,716 s, subsets 10 s, Hive registration and counts 380 s, reconcile 5 to 8 s per day and 51 s for UC3; 39.4 min of cluster time |
+| memory | HiveServer2 cgroup peak 1,506.4 MiB of 1,536 MiB with 0 `max` events and 0 OOM; metastore 920.5 MiB of 1,024; the sampler peaks (88 samples): HiveServer2 1,351.7 MiB, Kafka 900.7, DataNode 611.9, NameNode 557.7 |
+| safety | 0 OOM, no restart, 0 `seis.*` topics before and after, rules hash unchanged, the cluster stopped with `compose stop` |
+
+The 1,506 MiB peak of HiveServer2 is a risk for the demo, not a failure: it is 98 % of its limit, and the limit is unchanged (owner decision).
+
+### Limits
+
+- **Per-day runs, not one continuous run.** Each day was replayed from its own start, so detector and candidate state does not cross midnight. The derived 14-day set only adds up per-day rows; the check that no candidate id occurs in two days shows that nothing was merged across midnight, not that a continuous run would give the same result. A continuous run could differ near 00:00 UTC; this was not measured.
+- **3 missing station-days of `CI.CLC..HHZ`** (07-12, 07-13, 07-14; the files are missing at the source, ROADMAP 8b). The station-health rows of those days are 56,121 instead of 57,560, that is 1,439 rows (one station) fewer.
+- **Tiebreak wrapper for 07-15.** The course waveform producer fails on 07-15 (14 duplicate chunk starts in the `CI.CLC..HHZ` file make it compare two dicts in its heap). `p8b-0715-live` / `-bounded` used a wrapper (`src/replay/waveform_tiebreak.py`; the course file is untouched) that keeps the 14 duplicate chunks; on 07-14 it was shown offline to give the same messages as the course producer. 07-15 is therefore not a run of the unmodified course producer.
+- **Aborted runs, not evidence** (their files stay in `/seismic`, they are not exported, registered or scored): `p8-0714-bounded` (stopped by the free-space rule of C:, 140 files), `p8-0715-live` (producer crash above, 458 files), and from Phase 7 `p7-exp1-0704-live`, `p7-exp1-0704-bounded`, `p7-exp1b-0707-live`. The bounded run of 07-14 is `p8b-0714-bounded`, run alone on the topics of the live session.
+- Live against bounded was compared in the scorer for 3 of the 10 new days (plus the 4 days of 7g); all 14 days were compared by the row-level reconcile. All scoring is at `--speed max`: live latencies are not real-time figures.
+- The result files are summaries of one pass; there is no repeat of any day, so there is no figure for run-to-run spread.
+
+### An honest reading
+
+- **UC4 is weak in this data.** Over the 14 days: 31 hits, 76 misses, 160 false alarms. Hits + misses = 107, so 31 / 107 = 0.29 of the magnitude 4.0+ events had an alert, and 31 of the 191 alerts (0.16) were hits. 28 of the 31 hits, 60 of the 76 misses and 137 of the 160 false alarms are on 07-04 and 07-06 (the days of the M6.4 and M7.1 mainshocks); 07-08 to 07-17 together have 1 hit, 12 misses and 18 false alarms. The magnitude error (MAE) is 0.675 to 0.874 on 07-04, 07-06, 07-07 and 07-08 and 1.04 to 1.20 on the other days (0.994 pooled). The scorer's counts are small (107 events), so single events move these figures. Why the alerts miss is not shown by any committed result. Hypotheses: the alert threshold of `eew_magnitude` v1 is too high for events of magnitude 4 to 5; the later, smaller events are harder for a model whose features come from the first seconds; the sequence decays so that late days have few events to hit. None of these was tested.
+- **UC1 finds about half of the picks and most triggers are not matched.** Precision 0.244 and recall 0.473 pooled. Precision is 0.385 on 07-05 and 0.193 to 0.203 on 07-14 to 07-17, with a downward drift from 07-12; recall rises from 0.37 (07-04) to 0.61 to 0.64 (07-13 to 07-17). What the files show: from 07-08 to 07-17 the triggers fall from 35,070 to 25,852 (−26 %) but the picks fall from 17,004 to 8,167 (−52 %), so the unmatched triggers fall only from 26,676 to 20,866. Hypothesis (not proven): the number of real events, and so of reference picks, decays with the aftershock sequence while the noise-driven triggers, or triggers of events missing from the reference pick list (the 7b hypothesis), stay roughly constant; that would lower precision and, because the denominator (picks) shrinks with the weak picks, raise recall. The scorer matches within 2 s, one trigger to one pick, and only picks at stations that triggered at all.
+- **UC2: the matched rate falls towards the last days.** It is 0.611 on 07-06 and 0.242 on 07-17 (0.295 or less from 07-13, 0.394 pooled), while the number of candidates per day stays between 3,192 and 3,832 from 07-07 and the false candidates per day are 1,525 to 2,074. Hypothesis (not proven): the candidates per day are driven mainly by the noise-triggered station groups, which do not decay, while the official events that can be matched do; the result files do not give the number of catalog events per day, so this cannot be checked from them. The share of discarded candidates rises slowly from 0.16 to 0.25 over the same days.
+- **Why the M2.5 recall of UC2 is higher than the recall of UC1.** They measure different things. UC1 recall is a count of *picks*: every P pick of the reference pick list at a station in the 14 days, including weak ones at far stations, is a case that a trigger within 2 s of it must find (0.473 pooled). UC2's M2.5 recall is a count of *events*: a catalog event of magnitude 2.5 or more within 100 km counts as found when at least one candidate is matched to it, however many of its picks UC1 missed (0.806 pooled, 0.87 to 1.0 on 07-07 to 07-17). One matched candidate is enough for an event, while every pick is a separate case for UC1, and the event set is restricted to M2.5+ near the array while the pick list is not restricted by magnitude. So the two ratios cannot be compared with each other.
+- **M2.5 recall is lowest on the busy days** (0.749 on 07-04, 0.715 on 07-06) and the pooled value (0.806) is lower than 12 of the 14 daily values. The pooled value weights the days by their number of events, so the busy days dominate it (consistent with the two days of the mainshocks having the most events; the number of events per day is not in the result file). Overlapping events may merge into one candidate or exceed the candidate capacity; this is a hypothesis.
+
+Source: [`p8e-14day.json`](p8e-14day.json); definitions: `course-assets-v1/scorer/scorer.py` (read, never edited); ROADMAP 8b, 8d, 8e, 8f.
+
+![UC1 precision and recall per day](../figures/p8e/uc1_precision_recall_per_day.png)
+
+![UC2 matched rate and M2.5 recall per day](../figures/p8e/uc2_matched_rate_and_m25_recall_per_day.png)
+
+![UC4 hits, misses and false alarms per day](../figures/p8e/uc4_hits_misses_false_alarms_per_day.png)
+
 ## Aborted runs, not evidence
 
 | Run id | What happened | Files left behind |
@@ -259,10 +340,12 @@ Time is UTC. "40 st" means the 40 stations of the full tier. Experiments are num
 | `p7-exp1-0704-live` | first start of Experiment 1; the live chain ran through but the bounded UC1 of the same session was stopped by the memory guard | 86 files in each of 6 tables and 2 segment files in `/seismic`, no `experiment_runs` row |
 | `p7-exp1-0704-bounded` | stopped by the UC1 memory guard at 1,907.7 MiB after 59 of 86 batches | 59 files each in `bounded/triggers_avro` and `bounded/station_health_avro`, no `experiment_runs` row |
 | `p7-exp1b-0707-live` | UC1 died with `No space left on device` (512 MiB tmpfs full) after 46 of 86 batches | 281 files in `/seismic`, no `experiment_runs` row |
+| `p8-0714-bounded` | stopped by the free-space rule of C: (a drop of 1.32 GB inside one session, cause external) | 140 files in `/seismic`, no `experiment_runs` row |
+| `p8-0715-live` | the course waveform producer crashed after 560 s on 14 duplicate chunk starts of `CI.CLC..HHZ` (Phase 8d4) | 458 files in `/seismic`, no `experiment_runs` row |
 | 7i session a | log redirect delay; scratch only | nothing in `/seismic` |
 | 7k tag a | script argument split, nothing started; scratch only | nothing in `/seismic` |
 
-The files in `/seismic` stay there (append-only); the aborted run ids are not exported, registered, reconciled or scored. Source: ROADMAP (Phase 6e results; Phase 7g sections; Phase 7i and 7k deviations).
+The files in `/seismic` stay there (append-only); the aborted run ids are not exported, registered, reconciled or scored. Source: ROADMAP (Phase 6e results; Phase 7g sections; Phase 7i and 7k deviations; Phase 8d3 and 8d4).
 
 ## Current defaults after Phase 7
 
@@ -286,4 +369,4 @@ Source: ROADMAP (Phase 7d, 7e, 7f, 7g, 7h and 7k sections).
 - Experiment 1 gives the numbers for the final tables; its scorer figures are day-scale figures of live runs at 40 stations (see the open item under 7g).
 - Experiments 2, 3 and 4 use one 40-station hour or day; Experiment 5 uses one hour per cell (4 batches), which hides the gain from 2 to 4 threads under the start-up cost.
 - Scorer latencies at `--speed max` or from a backlog are not real-time figures.
-- The plan said 14 days for Experiment 1 and the performance day set; 4 days were run (decision of 2026-12-17).
+- The plan said 14 days for Experiment 1 and the performance day set; 4 days were run (decision of 2026-12-17). Phase 8 then ran the 14 days of Experiment 1 (section "14 days" above).
