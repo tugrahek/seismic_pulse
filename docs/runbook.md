@@ -1,0 +1,255 @@
+# Seismic Pulse runbook
+
+This is the operating guide for someone who has never seen the project. Every command is taken from a script or document in this
+repository. Measured times come from the runs named in [`ROADMAP.md`](ROADMAP.md); a step without a measured time has none.
+Steps marked **not yet tested from a clean clone** were run in this project, but never as one sequence on a fresh machine.
+
+Conventions:
+- Open PowerShell (Windows PowerShell 5.1) in the project root; every command below starts there.
+- All times in the data and in Hive are UTC.
+- `course-assets-v1/` is read-only. Never edit it.
+- Never run `.\scripts\compose.ps1 down -v`, `docker volume rm` or `docker system prune`: they delete all Kafka topics, HDFS
+  data and Hive tables. To halt the cluster use `stop` (or `scripts\demo-stop.ps1`), never `down`.
+- Run ids, topic names and output folders are never reused: a repeated run needs a new tag.
+
+## 1. Requirements
+
+| Item | What is needed | Evidence in this project |
+|---|---|---|
+| Windows | Windows 11, Windows PowerShell 5.1, Git and Git Bash | the development host |
+| Docker Desktop | WSL2 backend; the CLI lives in `%LOCALAPPDATA%\Programs\DockerDesktop\resources\bin` (the scripts add it to `PATH` themselves) | Docker Engine 29.10.1 |
+| WSL memory | cap the WSL VM in `%USERPROFILE%\.wslconfig`, for example `memory=8GB`; restart WSL and Docker Desktop after a change | 8 GB on a 15.7 GB host; the cluster limits add up to 5,248 MiB |
+| Free disk | at least 4 GB on C: and 10 GB on D: for a demo start (`demo-start.ps1` checks this); the 14-day waveforms take 6.5 GB in `data\waveforms`, an export of `/seismic` about 221 MB | |
+| Python | Python 3.12 (`py -3.12`) in `.venv` (section 2) | |
+| Course package | `course-assets-v1/` in the project root (section 2, step 2) | 8,020 files, checked with `SHA256SUMS` |
+| Data | miniSEED day files in `data\waveforms` (section 2, step 6) | 557 files for the 14 days at 40 stations |
+
+ObsPy cannot run on this Windows host (Smart App Control blocks its native library): everything that reads miniSEED runs in the
+Linux replay image `seismic-replay:1`. Do not switch Smart App Control off.
+
+## 2. First-time setup from a clean clone
+
+**Not yet tested from a clean clone** as a whole: each step was run during the project, at different times.
+
+1. Clone the repository and open PowerShell in it.
+2. Course package: extract `course-assets-v1.zip` into the project root, so that `course-assets-v1\README.md` exists. Check it in
+   Git Bash:
+   ```bash
+   cd course-assets-v1 && sha256sum -c --quiet SHA256SUMS
+   ```
+   You should see no output and exit code 0 (all 8,020 files match).
+3. Python environment:
+   ```powershell
+   py -3.12 -m venv .venv
+   .\.venv\Scripts\python -m pip install -r requirements.txt
+   ```
+4. Images (once). The replay image:
+   ```powershell
+   docker build -f docker/replay/Dockerfile -t seismic-replay:1 .
+   ```
+   The Spark image needs the Kafka and Avro jars that Spark does not ship. Resolve them with Maven as the header of
+   `docker/spark/pom.xml` shows (checksums in `docker/spark/jars.lock`), put them in `cache/jars`, then:
+   ```powershell
+   docker build -f docker/spark/Dockerfile -t seismic-spark:4.0.2 .
+   ```
+5. Containers, volumes and Hive tables (once per machine):
+   ```powershell
+   .\scripts\compose.ps1 config -q
+   .\scripts\compose.ps1 up -d --wait
+   ```
+   `up` creates the containers and the four named volumes (`seismic_kafka-data`, `seismic_namenode-data`, `seismic_datanode-data`,
+   `seismic_metastore-db`); it waits until every service is healthy (about one minute on a warm machine). Every later start is
+   `compose start` of these containers (section 3), never `up` again.
+   Apply the course contract once (the DDL is not idempotent). The README documents:
+   ```powershell
+   docker exec seismic-hiveserver2-1 beeline -u jdbc:hive2://localhost:10000 -n hive -f /contract/contract.hql
+   ```
+   This runs a client inside the HiveServer2 container, which has only 1,536 MiB and once reached 1,525 MiB that way (Phase 4c).
+   Run it once on an otherwise idle cluster. Then create the tables beside the contract and register the partitions:
+   ```powershell
+   .\scripts\hive-register.ps1
+   ```
+   HDFS folders: the contract tables point at `/seismic/live/...`, `/seismic/bounded/...` and `/seismic/side/...`; the jobs create
+   their folders when they write. No script contains a separate `mkdir` for `/seismic`.
+6. Waveform data into `data\waveforms` (public SCEDC bucket; the files are not in git):
+   ```powershell
+   .\scripts\fetch-waveforms.ps1                                              # the 5 Dev stations, 2019-07-06 (about 98 MB)
+   .\scripts\fetch-waveforms.ps1 -Dates 2019-07-04,2019-07-06 -Stations all  # the 40 stations of stations.csv
+   .\scripts\p7g-data.ps1 -Dates 2019-07-05,2019-07-07                       # 40 stations, 1.5 GB limit, ObsPy check, manifest
+   .\scripts\p8-data.ps1 -Dates 2019-07-08,2019-07-09,2019-07-10,2019-07-11,2019-07-12,2019-07-13,2019-07-14,2019-07-15,2019-07-16,2019-07-17 -LimitBytes 7000000000
+   ```
+   `p8-data.ps1` reported 397 files, 4.78 GB in 872 s, and three station-days that are missing at the source
+   (`CI.CLC..HHZ` on 07-12, 07-13 and 07-14); they are gaps, not errors. `p7g-data.ps1` and `p8-data.ps1` check the size of every
+   file before the first byte and write a SHA-256 manifest (`data\p7g_manifest.json`, `data\p8_manifest.json`, not committed).
+   The second command with `-Stations all` is **not yet tested from a clean clone** in this form (the 2019-07-04 files of the 40
+   stations were fetched in Phase 7e).
+7. Tests (about 13 minutes; one container test needs Docker and the replay image):
+   ```powershell
+   .\.venv\Scripts\python -B -m pytest -q -p no:cacheprovider tests
+   ```
+   You should see `passed` and one `skipped` (a test module that needs `pyspark` on the host).
+
+## 3. Daily start and stop
+
+Start (Docker Desktop is started by the script if it is not running):
+```powershell
+.\scripts\demo-start.ps1
+.\scripts\demo-start.ps1 -NoHive        # without metastore and HiveServer2 (no Hive checks)
+```
+Measured: 115 s to READY with Docker Desktop running and the cluster stopped, 163 s when Docker Desktop was not running
+(8g runs a and b); 39 s when everything was already up (it is safe to run twice). It only starts existing containers, in the
+order NameNode, DataNode, Kafka, metastore, HiveServer2, and waits for each to be healthy. The exit code is 0 only for READY.
+The log and the results are in `out\demo\start_<time>_*`.
+
+What you should see (run a of 8g):
+```text
+---- readiness summary
+OK   power          0.4 s  power line Online
+OK   keepawake      0.2 s  keep-awake requested: True
+OK   space          0.3 s  C: 203.5 GB, D: 243.3 GB free
+OK   docker         1.5 s  engine reachable (Docker Engine 29.10.1)
+OK   images         0.6 s  images present: seismic-spark:4.0.2, seismic-replay:1
+OK   rules          0.2 s  conf/rules.v1.json SHA-256 equals the accepted file
+OK   jobs           0.4 s  no job container is running
+OK   services      52.5 s  healthy: seismic-namenode-1, seismic-datanode-1, seismic-kafka-1
+OK   hive          24.7 s  healthy: seismic-metastore-1, seismic-hiveserver2-1
+OK   hdfs           6.3 s  safe mode OFF, missing blocks 0
+OK   seismic        3.8 s  /seismic readable (3 entries)
+OK   kafka          2.3 s  Kafka answers, 316 topics listed, 0 seis.* topics
+OK   tables         6.9 s  9 Hive tables exist
+OK   runs          14.4 s  experiment_runs has one row for each of p8-0717-live, p8-0717-bounded
+READY
+```
+The first failed check stops the script and prints `NOT READY: <check> failed (...). What to do: ...`. What to do for each
+check (the same text as `scripts/p8g_ready.py`):
+
+| Check | What it tests | What to do when it fails |
+|---|---|---|
+| power | mains power | plug in the adapter; on battery Windows suspends the containers |
+| keepawake | the script could ask Windows to stay awake | run it from a normal PowerShell window |
+| space | C: at least 4 GB, D: at least 10 GB free (`-MinFreeCGB`, `-MinFreeDGB`) | free space and run again |
+| docker | the engine answers (Docker Desktop started and awaited for up to `-DockerTimeoutSec` 300 s) | start Docker Desktop by hand, wait until its engine runs, run again |
+| images | `seismic-spark:4.0.2` and `seismic-replay:1` exist | build them (section 2, step 4) |
+| rules | `conf/rules.v1.json` has the accepted SHA-256 | `git checkout conf/rules.v1.json` |
+| jobs | no job container (any `seismic-*` container that is not one of the five services) runs | wait for it, or stop it with `docker stop <name>` |
+| services | NameNode, DataNode, Kafka healthy (`-CoreHealthSec` 300 each) | see `docker logs <container>`; a missing container is created only by `compose up` (section 2) |
+| hive | metastore and HiveServer2 healthy (`-HiveHealthSec` 600 each) | see `docker logs seismic-hiveserver2-1`; or start with `-NoHive` |
+| hdfs | safe mode OFF and `Missing blocks` 0 (retried for `-HdfsSec` 180) | wait a minute and run again; with missing blocks stop and ask before anything else |
+| seismic | `/seismic` can be listed | check the NameNode and DataNode logs |
+| kafka | the topic list can be read | `docker logs seismic-kafka-1` |
+| tables | the 9 tables of the serving layer exist (retried for `-HiveQuerySec` 180) | `.\scripts\hive-register.ps1` |
+| runs | `experiment_runs` has one row each for `p8-0717-live` and `p8-0717-bounded` | `.\scripts\hive-register.ps1` |
+
+Stop:
+```powershell
+.\scripts\demo-stop.ps1
+.\scripts\demo-stop.ps1 -Force          # also while a job container runs (that job's data is then not evidence)
+```
+It refuses (exit 2) while a job or replay container runs, then runs `compose stop` and prints exit code, OOMKilled and the end
+time of every service. Measured 7 to 9 s. Expected exit codes: 143 for every service except Kafka, which ends with 137 (see
+section 7).
+
+## 4. Running UC1, UC2, UC3 and UC4
+
+UC1 (station triggers), UC2 (event candidates) and UC4 (early magnitude) run as a chain: the waveform producer feeds UC1, UC1
+publishes its triggers to a topic, and one job (`src/jobs/uc4_magnitude.py`) does UC2 and UC4 on that topic and the catalog
+feed. UC3 (7-day forecasts) runs on its own over the catalog feed. Live mode is a continuous query; bounded mode reads the same
+topics once. Writing into `/seismic` is append-only and needs new run ids.
+
+### 4.1 One day of the experiment (what produced the evidence)
+
+`scripts/p7g.ps1` runs one session per call: prerequisites, guards (UC1 memory 1,900 MiB, power watchdog, OOM scan, C: free
+space), `/seismic` listings before and after, and `compose stop` at the end. It needs `-ExpectedHead`, the commit it must run on
+(`git rev-parse --short HEAD`).
+```powershell
+.\scripts\p7g.ps1 -Kind live -Day 2019-07-16 -Tag j -RunPrefix p8- -ExpectedHead <commit> -MinFreeGB 4
+.\scripts\p7g.ps1 -Kind bounded -Day 2019-07-16 -Tag j -RunPrefix p8- -ExpectedHead <commit> -MinFreeGB 4
+```
+The live session replays the day at `--speed max` with 40 stations and runs UC1 and the UC2+UC4 job live (10.9 to 15.9 minutes in
+8d6); the bounded session reads the same topics (10.1 to 12.3 minutes). Several days in a row: `scripts/p8d.ps1` (one block of days,
+see its header; `-DryRun` prints the plan without starting anything). UC3 over the whole catalog feed:
+`.\scripts\p7g.ps1 -Kind uc3 -Tag <tag> -RunPrefix <prefix> -ExpectedHead <commit>` (22.1 minutes in 7g).
+
+### 4.2 Single jobs
+
+Every Spark job runs in the Spark container through `scripts/spark-submit.ps1` (cluster up). Examples from the project:
+```powershell
+.\scripts\spark-submit.ps1 uc1_triggers --mode bounded --topic p2.hour.waveform.chunks
+.\scripts\spark-submit.ps1 uc1_triggers --mode live --topic p2.dev.waveform.chunks --run-id <id> --output-root /seismic --replay-log /out/replay/<log>.jsonl --stop-at-offset-sum 1468800
+.\scripts\spark-submit.ps1 finalize_run --run-id <run id> --output-root /seismic --work-root /spike/phase4
+```
+Live output is Avro under `<output root>/live/`, bounded output Parquet under `<output root>/bounded/`. Topics come from the
+replay wrapper (`scripts/replay.ps1 run_producer waveform|catalog ...`); the scripts use scratch topics (`p1.*` to `p6.*`) and
+never write the `seis.*` topics. The arguments of the UC2+UC4 and UC3 jobs are in `Uc4Args` and `Uc3Args` of `scripts/p7g.ps1`.
+
+A short real-speed run from a cold start to the first trigger (5 Dev stations, 2019-07-06 03:17 to 03:22, scratch only):
+```powershell
+.\scripts\p8g-run.ps1 -Tag <new tag> -FullListing
+```
+It runs `demo-start.ps1`, the producer and UC1 live, measures the time to the first trigger (5.2 and 6.0 minutes from the cold
+start in 8g, bound by the data: the M7.1 comes 173 s into the window), and ends with `demo-stop.ps1`.
+
+### 4.3 The scorer
+
+The course scorer reads an export of `/seismic` on the host. Export (a throwaway HDFS client container):
+```powershell
+.\scripts\export-hdfs.ps1 -Path /seismic -Name <name>
+```
+The export of 20,631 files took 1,716 s in 8e. Score one run:
+```powershell
+.\.venv\Scripts\python -B course-assets-v1\scorer\scorer.py --export out\export\<name>\seismic --assets course-assets-v1\data --run-id <run id> --uc 1,2,4 --start 2019-07-16T00:00:00Z --end 2019-07-17T00:00:00Z
+```
+Several runs, at most 3 at a time, on the per-day subsets of a serve session: `scripts/p8e_score.py score` (see its header). One
+day took 1 to 4 minutes; the derived 14-day set about 52 minutes.
+
+### 4.4 Hive queries
+
+Hive is queried only through `scripts/hive.ps1`, which runs beeline in a throwaway client container (512 MiB) in a UTC session:
+```powershell
+.\scripts\hive.ps1 -Query 'SHOW TABLES'
+.\scripts\hive.ps1 -Query 'SELECT run_id, count(*) FROM triggers_avro GROUP BY run_id'
+```
+After a job has written a new day or partition, register it: `.\scripts\hive-register.ps1`. Partitions of many days at once:
+the serve stage of `scripts/p7g.ps1` (`-Kind serve`, `MSCK REPAIR` in batches of `-MsckBatch` 100) did the 14 days in 380 s.
+After an interrupted query: `docker rm -f seismic-hiveclient`.
+
+## 5. Stop and resume
+
+- Graceful stop of a running job between two micro-batches: `docker exec <container> touch /tmp/stop` (the container name is
+  `SPARK_RUN_NAME`, for example `seismic-uc1-p7g-0716-live`). Measured: 12 s for UC1, 36 s for UC2+UC4 (Experiment 4).
+- After a killed job (`docker kill`, kill -9, a crash), start the same job again with the **same** `--run-id`: it continues from
+  its checkpoint (source offsets and the sink's commit log). In Experiment 4 all 12 interrupted runs were row-equal to an
+  uninterrupted run in all 9 tables, reconcile 0 differences; kill to first output again 26 to 29 s, restart to caught up 31 to
+  44 s. The trigger topic is at-least-once (a kill between publishing and committing repeats that batch); the UC2+UC4 job absorbs
+  the repeats, and the tables stay exactly-once.
+- A run that a harness marked aborted stays aborted: its files stay in `/seismic` (append-only), it is never exported, registered
+  or scored, and the next attempt uses a new run id (list of aborted runs: [`results/phase7-summary.md`](results/phase7-summary.md)).
+- The recovery tests themselves: `.\scripts\uc1-recovery.ps1 -Name <name> -Action graceful|kill|kill-publish` and
+  `.\scripts\uc2-recovery.ps1 -Tag <tag> -Source <hour run tag>`.
+
+## 6. Checks after a run
+
+- `/seismic` must never lose or change a file: `.\scripts\hdfs-client.ps1 -Script list-seismic.sh -Out out\logs\<name>.txt`
+  (full listing with checksums, 123 to 153 s for 20,631 files), then compare two listings with
+  `scripts/p7g_listing_diff.py` (see its options).
+- Live against bounded: `src/replay/reconcile.py` on an export ([README, "Live against bounded"](../README.md#live-against-bounded)).
+- HDFS commands only through `scripts/hdfs-client.ps1` (a throwaway client); never `docker exec seismic-namenode-1 hdfs ...`
+  (a client inside the NameNode took it from 430 to 680 of its 768 MiB).
+
+## 7. Troubleshooting (problems that occurred in this project)
+
+| Problem | What happened | Fix that worked |
+|---|---|---|
+| Sleep or battery | the host went on battery and slept during a real-speed replay; UC1 then failed with a Kafka timeout (`p6-lat-m64-a`, aborted) | run only on mains power with keep-awake; the harnesses stop on battery or on a gap of more than 60 s between two polls (power watchdog) and the run is repeated under a new tag |
+| UC1 memory guard | the bounded UC1 of a session that also ran the live chain reached 1,907.7 MiB and was stopped by the 1,900 MiB guard (`p7-exp1-0704-bounded`) | live and bounded in separate sessions (`p7g.ps1 -Kind live`, then `-Kind bounded`); the guard is never raised |
+| `No space left on device` in UC1 | Spark's block files filled the 512 MiB tmpfs of the Spark container (`p7-exp1b-0707-live`) | `spark.cleaner.periodicGC.interval` 1 minute as the UC1 default (7g) |
+| MSCK `RetryException` | the first `MSCK REPAIR TABLE predictions_avro` with 730 new partitions failed after 4 retries; the partitions were registered anyway | repeat the MSCK once (0.4 s, all partitions present); for many partitions use batches (`p7g.ps1 -Kind serve -MsckBatch 100`) |
+| HiveServer2 memory | beeline inside the HiveServer2 container took it to 1,525 of 1,536 MiB; the serve of 14 days peaked at 1,506 MiB with 0 `max` events | queries only through `scripts/hive.ps1` (client in its own container); the limit stays; treat the margin as a risk in the demo |
+| Kafka exit code 137 | on every `compose stop` Kafka ends with 137 after 3.6 to 3.8 s (before the 10 s grace period), OOMKilled false; the next start recovers all logs ("no clean shutdown file", 22 to 35 s) with 0 records lost | accepted as a known item, nothing changed; Kafka needed 28 to 48 s to become healthy after a start in 8g |
+| Times in Hive | `unix_timestamp()` of a `*_ts` column depends on the session time zone; a session in another zone fails the time checks for every row | `scripts/hive.ps1` sets `hive.local.time.zone=UTC` in every connection |
+| Waveform producer crash on 07-15 | the course producer stopped with `TypeError: '<' not supported between instances of 'dict' and 'dict'` on 14 duplicate chunk starts of `CI.CLC..HHZ` (`p8-0715-live`, aborted) | that day was run with the tiebreak wrapper (`p7g.ps1 -Tiebreak`, `src/replay/waveform_tiebreak.py`); the course file stays unchanged |
+| C: free space dropped during a run | C: lost 1.32 GB inside one session (`p8-0714-bounded`, aborted, cause external) | the harnesses stop below `-MinFreeGB` and on a drop of more than 1.0 GB in one session; repeat under a new run id |
+
+## 8. Demo
+
+completed in 8i

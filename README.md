@@ -10,24 +10,14 @@ with `eew_magnitude` v1 on the Dev day and two real-speed hours), and `region_pr
 [docs/results/phase7-summary.md](docs/results/phase7-summary.md). Phase 8A is done too: all 14 days (2019-07-04 to 07-17, one live and one
 bounded run per day, 40 stations) are in `/seismic`, served in Hive and scored; the figures are in the section "14 days" of the same summary and in
 [docs/results/p8e-14day.json](docs/results/p8e-14day.json) (made by `scripts/p8f_results.py`; figures in `docs/figures/p8e/`, made by `scripts/p8f_figures.py`).
-Phase 8B (demo hardening) is in progress. Results and what is left are in `docs/ROADMAP.md`.
+Phase 8B (demo hardening) is in progress: the clean start (`scripts/demo-start.ps1`, `scripts/demo-stop.ps1`) is done. To operate the
+project (setup, daily start and stop, the jobs, the scorer, Hive, troubleshooting) use the [runbook](docs/runbook.md). Results and
+what is left are in `docs/ROADMAP.md`.
 
-## Prerequisites
+## Prerequisites and course package
 
-- Windows 11 with Docker Desktop (WSL2 backend), Git, Git Bash, Python 3.12 (`py -3.12`)
-- 16 GB RAM recommended. The cluster limits add up to 5248 MB; cap the WSL VM in `%USERPROFILE%\.wslconfig`
-  (for example `memory=8GB`) and restart WSL and Docker Desktop after changing it.
-- Free disk space on the drive that holds Docker's data and this folder.
-
-## Course package
-
-`course-assets-v1/` is the fixed course input and is not tracked here. Restore it from the course zip:
-
-1. Extract `course-assets-v1.zip` into the project root, so that `course-assets-v1/README.md` exists.
-2. Verify it (Git Bash): `cd course-assets-v1 && sha256sum -c --quiet SHA256SUMS`. No output and exit code 0 means
-   all 8020 files match.
-
-Never edit files inside `course-assets-v1/`; the course scorer and producers read them as shipped.
+Requirements (Windows, Docker Desktop, the WSL memory cap, free disk, Python), where the course package and the data go, and the
+check of the course package are in the [runbook](docs/runbook.md), sections 1 and 2.
 
 ## Python environment
 
@@ -411,6 +401,7 @@ four scorer runs take about a quarter of an hour on a full day).
 | `tests/` | unit tests |
 | `conf/` | rule/config files, one per `rule_version` |
 | `sql/` | Hive DDL beside the course contract: scratch tables, history side table, serving layer |
+| `docs/runbook.md` | operating guide: setup, daily start and stop, jobs, scorer, Hive, troubleshooting |
 | `docs/ROADMAP.md` | phases, status, deviations, change log |
 | `docs/results/` | scorer output per run id, reconciliation reports |
 | `docs/figures/uc3/` | UC3 figures (Phase 5e) |
