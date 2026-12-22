@@ -27,6 +27,12 @@
 #   -Tiebreak                    (live only) 8d5: the waveform producer is the course producer with the tiebreak of src/replay/waveform_tiebreak.py (run_producer.py --tiebreak): for the day
 #                                with duplicate chunks in its source files (2019-07-15); every other day runs the course producer unchanged
 #   -PrefixMap 'a..b=p7-exp1b-,c=p7-exp1c-,d..e=p8-' (serve)   the run id prefix of every day, -Uc3Prefix the one of UC3; Hive counts and the whole-experiment diff then cover all of them
+# 8e (serve of the 14 days; every default below is unchanged when none of the new switches is given):
+#   -ExportTimeoutSec N          (serve) the time-out of the export of /seismic (default 2,400 s, the 7g value; 7g needed 1,115 s for 12,876 files, the 14 days are 20,631); the VM sampler of the
+#                                session is lengthened by the same difference
+#   -SkipScorer                  (serve) the stage ends after Hive and reconcile: the course scorer is not run in the session (the cluster is stopped when it is scored, scripts/p8e_score.py)
+#   -ExportName N                (serve) the folder of the export (out\export\N, subsets out\export\N-sub) instead of the default p7g-exp1 / p7g-<RunPrefix>; the session stops at the start
+#                                if that folder or its -sub exists (and -SkipExport is not given); an old export is never deleted
 # Guards of 7f (scripts/p7f-guard.ps1): power watchdog and keep-awake, UC1 memory guard (1,900 MiB), OOM scan of every job log, samplers for the length of the
 # stage, VM sampler, -ExpectedHead (the commit the session must run on; required), rules hash before and after, no service restart.
 # A failure stops the session (Stop-All): the producers and jobs are killed, the /seismic listing is taken, the cluster is stopped (compose stop) and what was
@@ -38,7 +44,8 @@ param([Parameter(Mandatory)][ValidateSet('live', 'bounded', 'uc3', 'serve', 'smo
       [string]$SmokeFrom = '2019-07-06T03:17:00Z', [int]$SmokeMinutes = 5, [int]$LeadSeconds = 300, [int]$MsckBatch = 100, [switch]$SkipExport,
       [string]$RunPrefix = '', [string]$Label = 'd1', [int]$BoundedMaxOffsets = 0,
       [string]$ReuseTag = '', [long]$ExpectedMessages = 4276481, [string]$OtherPrefix = '', [string[]]$OtherPrefixDays = @(), [string]$BaselineListing = '',
-      [switch]$LightListing, [switch]$FullBefore, [switch]$FullAfter, [string]$PrevListingFile = '', [string[]]$PrefixMap = @(), [string]$Uc3Prefix = '', [string]$TopicTag = '', [string]$LiveRunPrefix = '', [switch]$Tiebreak, [double]$MinFreeGB = 0)
+      [switch]$LightListing, [switch]$FullBefore, [switch]$FullAfter, [string]$PrevListingFile = '', [string[]]$PrefixMap = @(), [string]$Uc3Prefix = '', [string]$TopicTag = '', [string]$LiveRunPrefix = '',
+      [int]$ExportTimeoutSec = 2400, [switch]$SkipScorer, [string]$ExportName = '', [switch]$Tiebreak, [double]$MinFreeGB = 0)
 $ErrorActionPreference = 'Continue'
 $root = Split-Path -Parent $PSScriptRoot
 Set-Location $root
@@ -68,6 +75,7 @@ $log = "out\p7g\$Tag-$sessionName"
 $prevListing = "out\p7g\$Tag-prev_seismic_after.txt"
 $exp = if ($smoke) { "p7g-smk-$Tag" } else { 'p7g-exp1' }
 if ($RunPrefix -and -not $smoke) { $exp = 'p7g-' + $RunPrefix.TrimEnd('-') }
+if ($ExportName) { $exp = $ExportName }                                         # 8e: a new export folder for the serve of the 14 days (the 7g exports stay)
 $services = 'seismic-namenode-1', 'seismic-datanode-1', 'seismic-kafka-1'
 $gcOpts = '-Xlog:gc:stdout:uptime -XX:NativeMemoryTracking=summary'
 $script:vmMarker = $null; $script:vmProc = $null; $script:job = $null; $script:jobName = $null; $script:sampler = $null; $script:marker = $null
@@ -500,7 +508,7 @@ function Run-Serve([string[]]$dayList, [string]$baseline) {
         if (-not (Test-Path -LiteralPath $seismicExport)) { Stop-All "-SkipExport: $seismicExport does not exist" }
         Say 'export of an earlier pass used (-SkipExport)'
     } else {
-        Export-Guarded -Path $outRoot -Name $exp      # export-hdfs.ps1 under the wait guards (7i)
+        Export-Guarded -Path $outRoot -Name $exp -TimeoutSec $ExportTimeoutSec      # export-hdfs.ps1 under the wait guards (7i); 8e: the time-out is a switch (default 2,400 s)
         Stage-Seconds 'export of /seismic (once)' $t; $t = Get-Date
     }
     # the run ids of the experiment by group (a day, UC3)
@@ -637,7 +645,8 @@ function Run-Serve([string[]]$dayList, [string]$baseline) {
         if ($rrc -ne 0) { $reconcileFailed++ }
         Stage-Seconds "reconcile $g" $t; $t = Get-Date
     }
-    foreach ($g in $groups.Keys) {
+    if ($SkipScorer) { Say 'the course scorer is not run in this session (-SkipScorer): scored on the host with the cluster stopped (scripts/p8e_score.py)' }
+    foreach ($g in @($groups.Keys | Where-Object { -not $SkipScorer })) {
         foreach ($r in $groups[$g]) {
             if ($g -eq 'uc3') { $ucs = '3'; $win = @() }
             else {
@@ -651,7 +660,7 @@ function Run-Serve([string[]]$dayList, [string]$baseline) {
             Stage-Seconds "scorer $r" $t; $t = Get-Date
         }
     }
-    if ($smoke) {
+    if ($smoke -and -not $SkipScorer) {
         # the scorer on the whole export gives the same result as on the subset of the run (the subsets are what the experiment is scored on)
         $r = $groups[@($groups.Keys)[0]][0]
         $d0 = $dayList[0]; $ds = "${d0}T00:00:00Z"; $de = ([DateTime]::Parse($ds).ToUniversalTime().AddDays(1)).ToString('yyyy-MM-ddTHH:mm:ssZ')
@@ -684,6 +693,9 @@ if (($TopicTag -or $LiveRunPrefix) -and $Kind -ne 'bounded') { Say '-TopicTag an
 if ($TopicTag -and $TopicTag -eq $Tag) { Say '-TopicTag must be the tag of the live session, not this one: stopped'; exit 2 }
 if ($Tiebreak -and $Kind -ne 'live') { Say '-Tiebreak is for the live session (the one with the waveform producer): stopped'; exit 2 }
 if (Test-Path -LiteralPath "$log`_events.txt") { if (@(Get-Content "$log`_events.txt").Count -gt 4) { Say "session $sessionName tag $Tag ran before: use a new -Tag"; exit 2 } }
+if ($ExportName -and $Kind -eq 'serve' -and -not $SkipExport) {
+    foreach ($f in "out\export\$ExportName", "out\export\$ExportName-sub") { if (Test-Path -LiteralPath $f) { Say "$f exists: use a new -ExportName (an old export is never deleted)"; exit 2 } }
+}
 Check-Rules 'before'
 $foreign = @(& docker ps -a --format '{{.Names}} {{.Image}} {{.State}}' | Where-Object { $_ -notmatch '^seismic-' })
 Say "foreign containers (listed, not touched): $($foreign.Count) [$($foreign -join '; ')]"
@@ -706,7 +718,7 @@ $sessionSeconds = switch ($Kind) {
     'live'  { Get-SamplerSeconds 'day1' }
     'bounded' { Get-SamplerSeconds 'day2' }
     'uc3'   { Get-SamplerSeconds 'uc3' }
-    'serve' { (Get-SamplerSeconds 'serve') + 3600 }
+    'serve' { (Get-SamplerSeconds 'serve') + 3600 + [math]::Max(0, $ExportTimeoutSec - 2400) }      # 8e: a longer export lengthens the VM sampler by the same time
     'diag'  { (Get-SamplerSeconds 'day1') + (Get-SamplerSeconds 'day2') }
     'smoke' { (Get-SamplerSeconds 'day1') + (Get-SamplerSeconds 'day2') + (Get-SamplerSeconds 'uc3') + (Get-SamplerSeconds 'serve') + 3600 }
 }
