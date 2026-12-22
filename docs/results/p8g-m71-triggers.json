@@ -1,0 +1,31 @@
+{
+ "what": "UC1 trigger rows from the M7.1 origin (2019-07-06T03:19:53Z) on, 8g runs a and b (window 03:17:00 to 03:22:00 UTC, 5 dev stations, rules v1); equal in both runs",
+ "sources": [
+  "p8g_a_triggers_b64.txt",
+  "p8g_b_triggers_b64.txt"
+ ],
+ "written_by": "python -B scripts/demo_lib.py make-ref-8g",
+ "excluded_fields": [
+  "run_id",
+  "emitted_wall_ms"
+ ],
+ "fields": [
+  "trigger_id",
+  "seed_id",
+  "kind",
+  "trigger_event_ms",
+  "peak_ratio"
+ ],
+ "rows": [
+  {"trigger_id": "CI.CLC..HHZ|TRIGGER_ON|1562383193978", "seed_id": "CI.CLC..HHZ", "kind": "TRIGGER_ON", "trigger_event_ms": 1562383193978, "peak_ratio": 4.788018720067872},
+  {"trigger_id": "CI.TOW2..HHZ|TRIGGER_ON|1562383196338", "seed_id": "CI.TOW2..HHZ", "kind": "TRIGGER_ON", "trigger_event_ms": 1562383196338, "peak_ratio": 4.1240295368677495},
+  {"trigger_id": "CI.SRT..HHZ|TRIGGER_ON|1562383196518", "seed_id": "CI.SRT..HHZ", "kind": "TRIGGER_ON", "trigger_event_ms": 1562383196518, "peak_ratio": 4.772901181910176},
+  {"trigger_id": "CI.JRC2..HHZ|TRIGGER_ON|1562383198478", "seed_id": "CI.JRC2..HHZ", "kind": "TRIGGER_ON", "trigger_event_ms": 1562383198478, "peak_ratio": 4.5751530532612685},
+  {"trigger_id": "CI.SLA..HHZ|TRIGGER_ON|1562383198908", "seed_id": "CI.SLA..HHZ", "kind": "TRIGGER_ON", "trigger_event_ms": 1562383198908, "peak_ratio": 4.059451217858742},
+  {"trigger_id": "CI.CLC..HHZ|TRIGGER_OFF|1562383210738", "seed_id": "CI.CLC..HHZ", "kind": "TRIGGER_OFF", "trigger_event_ms": 1562383210738, "peak_ratio": 28.33931241760221},
+  {"trigger_id": "CI.JRC2..HHZ|TRIGGER_OFF|1562383215938", "seed_id": "CI.JRC2..HHZ", "kind": "TRIGGER_OFF", "trigger_event_ms": 1562383215938, "peak_ratio": 26.92992437945165},
+  {"trigger_id": "CI.SRT..HHZ|TRIGGER_OFF|1562383216008", "seed_id": "CI.SRT..HHZ", "kind": "TRIGGER_OFF", "trigger_event_ms": 1562383216008, "peak_ratio": 25.004586571533597},
+  {"trigger_id": "CI.TOW2..HHZ|TRIGGER_OFF|1562383217028", "seed_id": "CI.TOW2..HHZ", "kind": "TRIGGER_OFF", "trigger_event_ms": 1562383217028, "peak_ratio": 24.973313560419896},
+  {"trigger_id": "CI.SLA..HHZ|TRIGGER_OFF|1562383222878", "seed_id": "CI.SLA..HHZ", "kind": "TRIGGER_OFF", "trigger_event_ms": 1562383222878, "peak_ratio": 27.58185908666406}
+ ]
+}

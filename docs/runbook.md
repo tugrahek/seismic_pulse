@@ -252,4 +252,86 @@ After an interrupted query: `docker rm -f seismic-hiveclient`.
 
 ## 8. Demo
 
-completed in 8i
+The demo replays the M7.1 of 2019-07-06 at real speed on the 5 Dev stations, shows triggers, the candidate and the magnitude
+estimate as they appear, and then queries the same rows in Hive. It writes only scratch data: topics `p6.demo-<tag>.*`, files
+below `/spike/demo/<tag>`, external tables in Hive database `demo`. Nothing goes to `/seismic`, and no `seis.*` topic or contract table
+is touched.
+
+**Data window.** 03:17:00 to 03:22:00 UTC with a fast warm-up. The course producers (`--start 03:17:00 --align-at 03:19:00 --end 03:22:00
+--speed 1`, one shared `--wall-zero`) send the two minutes before 03:19:00 at once, then the rest in real time. The detectors
+then have the same history as in 8g when the M7.1 (03:19:53.04) arrives. A window that started at 03:19:00 gave an extra CLC
+trigger 9.6 s before the origin and an estimate of M 4.1 (rehearsal 2 of 8i). In 8i, both jobs had read the warm-up 49.9 and
+49.7 s before the M7.1 data was sent.
+
+### 8.1 Before the talk
+
+- Mains power and the lid open; rclone not running; at least 4 GB free on C: (`demo-start.ps1` checks power, keep-awake and space).
+- Docker Desktop running. If a cluster is up from earlier work, run `.\scripts\demo-stop.ps1`.
+- No job containers of other work running: `demo-start` refuses otherwise.
+- Open a PowerShell window in `D:\seismic_pulse` with a large font (the live view prints one line per event).
+- Have `docs/figures/p8e/` open in an image viewer for the Hive start (see 8.4).
+
+### 8.2 Commands, in order
+
+```powershell
+.\scripts\demo-run.ps1      # the live part: cluster without Hive, the two jobs, the producers, the live view, the summary
+.\scripts\demo-hive.ps1     # Hive: metastore and HiveServer2, external tables of database demo, the prepared queries
+.\scripts\demo-stop.ps1     # stop the cluster (never 'down')
+```
+- `demo-run` exits 0 only when every check passes: the M7.1 seen at all 5 stations, a candidate starting after the origin with
+  its prediction, trigger rows equal to 8g (`docs/results/p8g-m71-triggers.json`; if that file is missing the line says
+  "comparison skipped" and the run still completes), the warm-up read before the M7.1, no guard fired, 0 `seis.*` topics, rules unchanged.
+  It refuses while HiveServer2 or the metastore runs (stop them with `.\scripts\compose.ps1 stop hiveserver2 metastore`).
+- `demo-hive` takes the latest completed run (or `-Tag <tag>`), refuses while a demo job runs, and changes only tables of database `demo`.
+- Every phase has a time limit. A limit that is reached prints `TIMEOUT after N s: <what>`, stops only this run's containers,
+  and exits 1. Logs are in `out\demo\demo_<tag>_*`.
+
+### 8.3 What appears on screen, and when
+
+Measured in the two accepted 8i runs (A / B). Times count from the start of `demo-run.ps1`, except where a line says otherwise.
+
+| Step | A | B | On screen |
+|---|---|---|---|
+| cluster READY (without Hive) | 68.9 s | 71.5 s | readiness table, `READY` |
+| both jobs ready | 96.4 s | 99.6 s | `JOBS READY` (12.4 and 12.5 s after their start) |
+| producers started | 96.4 s | 99.6 s | `WARM-UP warm-up: 2 minutes of data ... sent at once`, then `COUNTDOWN real time from 03:19:00 UTC in 30 s` |
+| real time starts (wall zero) | 126.4 s | 129.6 s | `REPLAY 03:19:00 UTC real time from 03:19:00` |
+| warm-up read by both jobs | 3.2 s after the wall zero | 3.3 s after the wall zero | `WARM-UP warm-up read by both jobs ..., 49.9 s before the M7.1 data reaches them` (49.7 s in B) |
+| M7.1 origin | wall zero + 53.0 s | wall zero + 53.0 s | `REPLAY 03:19:53.0 UTC catalog reference: origin time of the M7.1 (not computed by the system)` |
+| first M7.1 trigger (CLC, data time origin + 0.94 s) | 7.4 s after the origin | 5.8 s after the origin | `TRIGGER CLC ON ...` (Kafka: about 5 to 8 s after its data time) |
+| candidate and magnitude | 20.0 s after the origin | 17.9 s after the origin | `CANDIDATE 63590e3b ... 3 stations PRELIMINARY`, then `MAGNITUDE M 4.7 predicted by the system ... emitted 14.4 s` (13.0 s in B) `after the M7.1 origin` |
+| candidate states | `CONFIRMED` 19 s, `PENDING_VALIDATION` 27 s after the first trigger | 24 s and 32 s | 4 and then 5 stations; these lines come from HDFS polls (median 5.3 s per poll) |
+| end of the live part | 323.8 s | 329.4 s | `SUMMARY` lines, `RESULT: OK` |
+| Hive READY | 65.2 s after `demo-hive` started | 66.1 s | readiness table with Hive |
+| end of the queries | 145.9 s after `demo-hive` started | 150.0 s | counts, triggers, candidates, magnitude, evidence run |
+| total, `demo-run` start to the end of the queries | 488.5 s | 500.1 s | |
+
+The view never shows the catalog magnitude, and it labels the catalog origin time as the catalog's. Warm-up rows show no latency,
+because they did not arrive in real time. A candidate that started before the origin would be printed with `BEFORE the M7.1 origin`.
+
+### 8.4 While Hive starts (about 65 s)
+
+Show the 14-day figures in `docs/figures/p8e/` (results in `docs/results/p8e-14day.json`): what the same pipeline produced over
+2019-07-04 to 07-17 on 40 stations. The demo shows one event in real time; the figures show the whole 14-day evaluation.
+
+### 8.5 What to say
+
+- **The low magnitude.** The system estimates M 4.74 for an M7.1 (4.76 in run `p6-lat-m71-a` and in the evidence run). This is
+  the known saturation of a model trained on 2018 events of M 2.5 to 4.45 with features from the first seconds of the P wave. The
+  highest estimate of any M >= 5 event in the Phase 6 results is 4.84. No tuning was done for the demo; models and rules are v1.
+- **The catalog match comes later.** In the demo window the candidate stays `PENDING_VALIDATION` with no catalog match, because
+  the catalog version of the M7.1 is published after the window ends. The last query shows the finished evidence run
+  `p7-exp1b-0706-live`: the same event, candidate `08e5e2fa`, becomes `MATCHED` with event 38457511 at 03:28:48, then `REVISED`
+  (catalog version 2) at 11:25:33 (event time).
+- **Ridgecrest and Trona are in the blind zone.** For them the estimate comes after the strong shaking (Phase 6e lead times).
+
+### 8.6 If the live run fails
+
+- Read the last lines of `demo-run`: `STOPPED ... <reason>` or `TIMEOUT after N s: <what>`. The script has already stopped this
+  run's containers; the services keep running.
+- Fallback: show the finished evidence runs in Hive. Run `.\scripts\demo-start.ps1` (full READY, with Hive), then
+  `.\scripts\hive.ps1 -File out\demo\demo_<tag>_evidence.sql -Format table`. That file is the `evidence` section of `sql/demo.sql`,
+  rendered for any tag by `python -B scripts\demo_lib.py render --tag <tag> --dir out\demo`; its query does not depend on the tag
+  (run id `p7-exp1b-0706-live`). Or point database `demo` at an earlier completed demo run: `.\scripts\demo-hive.ps1 -Tag <tag>`
+  (completed runs: `out\demo\demo_<tag>_summary.json` with `"completed": true`).
+- Then `.\scripts\demo-stop.ps1`. Do not repeat the live run during the talk; a new run needs about 8.5 minutes.

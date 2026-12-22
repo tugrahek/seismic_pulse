@@ -52,7 +52,9 @@ def test_the_options_of_the_scorer_and_the_jobs_exist():
 
 
 def test_the_demo_section_is_left_for_8i_and_untested_steps_are_marked():
-    assert "## 8. Demo\n\ncompleted in 8i" in RUNBOOK
+    demo = re.search(r"^## 8\. Demo\n(.*?)(?=^## |\Z)", RUNBOOK, re.S | re.M)
+    assert demo and demo.group(1).strip() and "completed in 8i" not in demo.group(1) and all(
+        s in demo.group(1) for s in ("demo-run.ps1", "demo-hive.ps1", "demo-stop.ps1"))
     assert RUNBOOK.count("not yet tested from a clean clone") >= 2
     for bad in ("down -v\n", "docker volume rm "):
         assert bad not in RUNBOOK.split("Never run")[1].split("\n", 1)[1]           # only named as something never to run
