@@ -61,10 +61,10 @@ def scope(name: str) -> str:
 # the order of the report (sections 5 to 15)
 ORDER = ("ml-registry", "uc1-counts", "uc2-counts", "uc2-revised", "uc2-late-match", "uc3-n30d", "uc3-forecasts", "uc4-m71",
          "exp1-counts", "exp2-cells", "exp3-v1-v2", "exp3-schema", "exp4-duplicates", "exp5-formats", "exp6-runs", "demo-hive")
-# the order of the interactive screenshot session, light to heavy (estimated from the data each query reads: a text file of 6 lines and the
-# demo tables first, single partitions and one candidate next, the 14-day scans and the course CSV last)
-LIGHT_TO_HEAVY = ("ml-registry", "demo-hive", "exp3-schema", "uc2-revised", "uc2-late-match", "uc4-m71", "uc3-forecasts", "exp2-cells",
-                  "exp3-v1-v2", "exp4-duplicates", "exp6-runs", "exp1-counts", "uc3-n30d", "exp5-formats", "uc2-counts", "uc1-counts")
+# the order of the interactive screenshot session, light to heavy: by the time each query took in the Hive pass of 9d
+# (docs/results/p9-hive-pass.json; 7.1 s for exp6-runs to 58.6 s for uc1-counts; the repeated queries by their repeat)
+LIGHT_TO_HEAVY = ("exp6-runs", "ml-registry", "demo-hive", "exp3-schema", "uc3-forecasts", "uc4-m71", "uc3-n30d", "exp2-cells",
+                  "uc2-late-match", "exp5-formats", "uc2-counts", "exp3-v1-v2", "uc2-revised", "exp1-counts", "exp4-duplicates", "uc1-counts")
 
 
 def fits(lines: list, screen=SCREEN) -> dict:
@@ -188,7 +188,8 @@ def expected(sid: str) -> dict:
     if sid == "uc2-late-match":
         return {"contains": [{"state": "UNMATCHED"}, {"state": "MATCHED", "catalog_event_id": "38456279"}]}
     if sid == "uc3-n30d":
-        return {"key": "cell", "rows": {"35.5_-118.0": {"n_30d": 3}, "34.0_-117.5": {"n_30d": 19}}, "absent": ["33.5_-118.5"]}   # ROADMAP 5b
+        return {"key": "cell", "rows": {"35.5_-118.0": {"n_30d": 3}, "34.0_-117.5": {"n_30d": 19}}, "absent": ["33.5_-118.5"],   # ROADMAP 5b
+                "absent_or_zero": "n_30d"}                       # the query lists the cell with 0 (9d); an older output had no row for it
     if sid == "uc3-forecasts":
         return {"key": "slot_utc", "rows": {"2019-07-04 12:00:00": {"forecast": 0.017}, "2019-07-04 18:00:00": {"forecast": 0.574}},
                 "tolerance": 0.0005}                                                         # ROADMAP 5e
@@ -283,8 +284,9 @@ def check(sid: str, rows: list) -> dict:
                 elif str(got) != str(v):
                     problems.append(f"{key} {c}: {got}, expected {v}")
         for key in exp.get("absent", []):
-            if key in by:
-                problems.append(f"{exp['key']} {key}: present, expected no row")
+            col = exp.get("absent_or_zero")
+            if key in by and not (col and num(by[key].get(col)) == 0):
+                problems.append(f"{exp['key']} {key}: present, expected no row" + (f" or {col} 0" if col else ""))
     if "contains" in exp:
         for want in exp["contains"]:
             if not any(all(str(r.get(c)) == str(v) for c, v in want.items()) for r in rows):

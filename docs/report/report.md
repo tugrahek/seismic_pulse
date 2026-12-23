@@ -43,9 +43,9 @@ ML platform and the six experiments were run; a three-command live demo replays 
 
 **Main limits.** The 14-day figures come from 14 runs of one day each, scored together; no state crosses midnight and no continuous
 14-day run was made. UC4 is weak: the model saturates near M 4.8 and most alerts are false. UC2's matched rate falls as the
-aftershock sequence decays. Experiments 2 and 4 used one 40-station hour; Experiment 5 compared its settings on that hour and gives
-the 14 days at the default setting only. Experiments 3 and 4 were checked on copies of the HDFS files with the project's comparison
-tool; the Hive comparisons the course asks for are prepared (sections 12 and 13) but not yet run. The input topics carried a project
+aftershock sequence decays. Experiments 2 and 4 used one 40-station hour; Experiment 5 compared its settings on that hour and on one
+full day (4 threads did not fit the day into the 2 GiB container) and gives the 14 days at the default setting only. Experiments 3 and
+4 were checked on copies of the HDFS files with the project's comparison tool and again in Hive (sections 12 and 13). The input topics carried a project
 prefix (`p*.*`) with the fixed partitioning instead of the course's `seis.*` names. Section 18 lists every deviation.
 
 ---
@@ -175,7 +175,8 @@ SHA-256 of the file and status. It was **generated from the versioned JSON model
 `docs/results/p9-model-registry.tsv`); no run wrote it. It is an external table of the Hive database `report`, which holds only tables
 made for this report over files that exist already (nothing in it writes to `/seismic`). Status "default" marks the two models the runs
 used (`eew_magnitude` v1, `forecast_m3_7d` v1), "tested, not adopted" `eew_magnitude` v2 (section 12) and the alternative parameter
-set `forecast_m3_7d` v1-5a (ROADMAP 5c), "probe" two hand-set models of the plumbing tests.
+set `forecast_m3_7d` v1-5a (ROADMAP 5c), "probe" two hand-set models of the plumbing tests. In Hive the table returns the 6 rows of
+the file (`docs/results/p9-hive-pass.json`).
 [[SCREENSHOT ml-registry: the model registry of the ML platform in Hive, one row per model file with version, training years, status and SHA-256]]
 
 ---
@@ -502,8 +503,12 @@ Source: `docs/results/p7k-reprocessing-v2.json`, `p7k-v2-training.json`. Station
 rule-affected tables differ; v2 against r2 differs in `predictions_avro` only.
 
 **Compared in Hive.** [[SCREENSHOT exp3-v1-v2: v1 beside v2 in Hive, trigger and prediction counts per rule_version and model_version]]
-(the comparison above was made on copies of the HDFS files with the project's comparison tool `src/replay/reconcile.py`; the Hive
-query is prepared and not yet run).
+The table above was made on copies of the HDFS files with the project's comparison tool `src/replay/reconcile.py`; the same runs
+were then compared in Hive (`docs/results/p9-hive-pass.json`): v1 `p7-exp1b-0706-live` 84,831 trigger rows
+(rule v1), 4,100 predictions (model v1), 119 alerts; `p7k-b-r2` 95,424 (rule v2),
+4,470 (model v1), 126 alerts; `p7k-b-v2` 95,424 (rule v2), 4,470 (model v2), 494 alerts. The trigger counts equal
+the table above, the prediction counts the result file, and the alerts are its hits plus false alarms (24 + 95, 21 + 105, 40 + 454). v1 is read in the contract tables; the v2 runs, which
+wrote only to scratch folders, are read through external tables of the separate Hive database `report` (section 5).
 
 **Switch and roll-back.** v1 and v2 never overwrite each other: they are separate partitions (`rule_version=v1|v2`,
 `model_version=v1|v2`) of the same tables. Readers use a view that selects one version; switching to v2 and rolling back to v1 is a
@@ -513,14 +518,17 @@ query is prepared and not yet run).
 **Schema resolution.** The v2 prediction rows carry `calibration`; the v1 files do not. Hive reads both through one table whose Avro
 reader schema has `calibration` with a default: shown on synthetic files (ROADMAP 4f) (`spike.predictions_evo`: all 40 rows come back,
 the 25 old rows with `calibration` NULL after `ALTER TABLE ... ADD COLUMNS`), and in this experiment through Spark's Avro reader with the real
-writer (`src/jobs/p7k_schema_probe.py`). [[SCREENSHOT exp3-schema: v1 and v2 prediction files read through one table, calibration defaulted for v1]]
+writer (`src/jobs/p7k_schema_probe.py`). **On the real files of this experiment, in Hive:** one table, `report.predictions_v2`, whose
+Avro reader schema adds `calibration` with the default "uncalibrated", reads the 4,470 v1 predictions of `p7k-b-r2` (files
+without the field) as "uncalibrated" and the 4,470 v2 predictions of `p7k-b-v2` as "stretch" (`docs/results/p9-hive-pass.json`).
+[[SCREENSHOT exp3-schema: v1 and v2 prediction files read through one table, calibration defaulted for v1]]
 
 **What it means.** The stretch raises the large-event estimates (M7.1 4.76 -> 6.09, hits 21 -> 40) but overestimates every bin below
 magnitude 4 by about +0.4: false alarms rise from 105 to 454. **v2 is not adopted**; defaults stay v1. The 2018 validation (matched
 events, one row at M >= 4) could not show that cost.
 
-**Limits.** No bounded v2 run (full topic consumption shown instead); switch, roll-back and schema resolution were shown on the Dev
-hour and on synthetic rows; on the runs of this experiment they are prepared as Hive queries and not yet run.
+**Limits.** No bounded v2 run (full topic consumption shown instead); switch and roll-back were shown on the Dev hour only (a view
+switched v1 -> v2 -> v1), not on the runs of this experiment; schema resolution is shown in Hive on the real files.
 
 ---
 
@@ -556,10 +564,11 @@ on the demo (ROADMAP 8j) add a Kafka broker restart during the live part: produc
 duplicate messages (`docs/results/p8j-drills.json`).
 
 **Hive.** [[SCREENSHOT exp4-duplicates: counts, distinct keys and duplicates per interrupted run and the reference in Hive]]
-(the check above was made on copies of the HDFS files with the project's comparison tool; the Hive query is prepared and not yet
-run).
+The check above was made on copies of the HDFS files with the project's comparison tool; in Hive (`docs/results/p9-hive-pass.json`)
+all 12 interrupted runs and the reference `p7i-a-j0l1r1` hold 3,139 trigger rows, 514 candidate rows and 149 predictions each, with 0
+duplicates in every table (rows minus distinct keys: `trigger_id`; the whole candidate row; the candidate of a prediction).
 
-**Limits.** Speed 20 and scratch output; the Hive queries asked for by the course are still to be run.
+**Limits.** Speed 20 and scratch output (read in Hive through the database `report`).
 
 ---
 
@@ -570,7 +579,7 @@ run).
 **Method.** One 40-station hour 2019-07-06 02:45-03:45 (178,200 waveform messages) produced once at `--speed max`; UC1 at
 `local[1]`, `local[2]`, `local[4]` on the 12 partitions, live (Avro) and bounded (Parquet), 3 repeats each in rotated order; UC3 over
 797,911 catalog messages; HDFS bytes and one Hive aggregate per table over the four days of Experiment 1. **The course asks for the
-14 days; the settings were compared on one hour, and the 14 days are given at the default setting only (below).**
+14 days; the settings were compared on one hour and on one full day, and the 14 days are given at the default setting only (below).**
 
 **run_id.** `p7h-a-avro1r1` ... `p7h-a-parquet4r3`, `p7h-c-uc3*` (Appendix B); format: `p7-exp1b-0704` ... `p7-exp1c-0707`.
 
@@ -619,6 +628,28 @@ In total 59,301,449 messages in 6,561 s of UC1; per day a median of 448.5 s and
 about twice the rate of the hour at `local[2]` (4,420-5,050 per second); hypothesis: the start-up of about 25 s weighs less in a run of
 7 minutes.
 
+**One full day at 1, 2 and 4 threads.** UC1 bounded with the defaults of the code on 2019-07-06, 40 stations, from the existing topic
+of Experiment 1 (`p6.p7g-c-0706.waveform.chunks`, 4,234,578 messages, read only), one fresh container per setting, in the order
+`local[2]`, `local[4]`, `local[1]`, output in scratch folders only (`docs/results/p9-exp5-day.json`, harness `scripts/p9-exp5-day.ps1`).
+Unlike the hour runs and the 14 days above, the defaults of the code have no UC4 hook and no triggers topic, so these rates are compared
+with each other only. "Span" is the time from the start of the first batch to the end of the last one (without the start-up).
+
+| Setting | run_id | Result | Wall (s) | Messages/s, wall | Messages/s, span | Batches; median (s) | UC1 peak (MiB) | Host CPU before / during, mean (%) |
+|---|---|---|---|---|---|---|---|---|
+| `local[1]` | `p9-exp5-day-b-local1` | completed; rows equal | 562.3 | 7,531 | 7,720 | 85; 6.40 | 1,542 | 8 / 19.9 |
+| `local[2]` | `p9-exp5-day-b-local2` | completed; rows equal | 371 | 11,414 | 11,859 | 85; 4.15 | 1,664 | 17 / 13.7 |
+| `local[4]` | `p9-exp5-day-b-local4` | **not possible within the 2 GiB container**: the memory guard stopped it at 1,916.9 MiB after 65 batches (3,249,536 of 4,234,578 messages) | 235.6 (to the stop) | 13,793 (to the stop) | 14,730 (to the stop) | 65; 3.26 | 1,918 | 70 / 19.6 |
+
+Both completed runs consumed every message, and their triggers (84,831 rows) and station-health rows (57,560) equal those of
+`p7-exp1b-0706-bounded` apart from `run_id` and the wall-clock fields. One run per setting: no spread is given.
+
+![UC1 on one day by parallelism](../figures/p9/exp5_day_parallelism.png)
+
+On the day, 2 threads give 52 % more messages per second of wall time than 1 (on the hour: +26 %); the start-up before the first
+batch is about 12 s of a run of 371 to 562 s. **4 threads do not fit a full day into the 2 GiB container** at the defaults: the UC1
+memory rose to the guard after 65 of 85 batches (on the hour it peaked at 1,362-1,506 MiB). Hypothesis (not tested): more task
+threads hold more state and buffers in memory at the same time. The host CPU before the `local[4]` run was 70 % (one reading).
+
 **Latencies at real speed** (the two `--speed 1` windows, 5 Dev stations): see section 9 (scoring 2.94 / 7.49 s and 3.14 / 8.63 s,
 end to end 7.58 / 10.33 s and 3.84 / 9.56 s). At 40 stations and speed 1 the UC1 lag was 1.34-1.49 s median (the 40-station real-speed check runs of ROADMAP 7f,
 `docs/results/p7f-measure.json`).
@@ -629,7 +660,8 @@ end to end 7.58 / 10.33 s and 3.84 / 9.56 s). At 40 stations and speed 1 the UC1
 JVM, Spark and Python start-up dominate a 4-batch hour). Parquet is larger on disk for three of four tables (TIMESTAMP twins and one
 footer per micro-batch file) and the Hive read is 1.8-2.6 times faster net of the 3.52 s client cost. All 22 row comparisons equal.
 
-**Limits.** Settings compared on one hour; the 14 days only at `local[2]`; UC3 single runs; write time only through a Python-library stand-in.
+**Limits.** Settings compared on one hour and on one day (one run per setting; `local[4]` did not fit the day); the 14 days only at
+`local[2]`; UC3 single runs; write time only through a Python-library stand-in.
 
 ---
 
@@ -642,8 +674,10 @@ evidence run ids have 30 rows (ROADMAP 8e); runs before 4d have one row per job,
 `experiment_runs_by_run`. Aborted runs have no row by design (Appendix C). An example row is in `docs/results/p2-uc1-live-dev-a.json`
 (`run` block). [[SCREENSHOT exp6-runs: experiment_runs rows of the 30 evidence run ids in Hive]]
 
-Two runs record a commit with uncommitted changes (`-dirty`): both real-speed latency runs (`2afd895-dirty`), and the model
-`eew_magnitude.v1` records `0477731-dirty`.
+Five of the 30 evidence runs record a commit with uncommitted changes (`-dirty`, visible in the Hive output): `p7-exp1c-0707-live` /
+`-bounded` and `p7-exp1c-uc3-live` / `-bounded` (`0d1f4a4-dirty`: the periodic GC default was not yet committed, ROADMAP 7g) and
+`p8b-0714-bounded` (`319cf7b-dirty`: a harness change, scripts only, ROADMAP 8d4). Outside the evidence runs, both real-speed latency
+runs record `2afd895-dirty`, and the model `eew_magnitude.v1` records `0477731-dirty`.
 
 **The live demo** (runbook section 8). `demo-run.ps1` starts the cluster without Hive, both jobs, and the producers on the window
 2019-07-06 03:17:00-03:22:00 (5 Dev stations, speed 1, two minutes of warm-up sent at once); the screen shows each trigger and the
@@ -708,16 +742,19 @@ The report states every item below; the detail is in the named sections and in t
    `demo-hive` restarts HiveServer2 by itself; HiveServer2 memory was not sampled in one drill (only raw cgroup peaks of 1,398 and
    1,299 MiB); Kafka ends with exit code 137 at every stop (0 records lost on the next start).
 4. **HiveServer2 memory margin:** 1,275 of 1,280 MiB in the first Hive stages (ROADMAP 2, 3; limit raised to 1,536 MiB); raw cgroup at the limit in two
-   earlier Hive stages (36 and 12 `max` events, 0 OOM); peaks 1,396-1,506 MiB later with 0 `max` events.
+   earlier Hive stages (36 and 12 `max` events, 0 OOM); peaks 1,396-1,506 MiB later with 0 `max` events; at the limit again in the Hive
+   pass of this report (16 queries: raw cgroup peak 1,536 MiB, 288 `max` events, 0 OOM, no restart;
+   `docs/results/p9-hive-pass.json`).
 5. **UC4 underestimation** (section 9) and **v2 not adopted** (section 12); **UC1 rule v2 not adopted** (section 12).
 6. **Scorer rank rule** hides 4 replaced matches (section 7).
 7. **UC1 minima-slope deviation** of one 40-station gate run (+96 MiB per 10 minutes against +20; heap flat; peak 1,603 MiB),
    accepted; **hour-boundary pause** of UC1 (10.6 s in that run), cause not isolated.
 8. **Scorer figures over 14 days:** read as in sections 6, 7 and 9; the counts are small for UC4 (107 events).
 9. **Reduced scope of the experiments:** Experiment 1 at 14 days (per-day runs); Experiments 2, 4 and 5 on one hour of 2019-07-06
-   (speeds 20, 20 and max), Experiment 5 also over the 14 days at the default setting only; Experiment 3 on one day.
-10. **Provenance with uncommitted changes:** both real-speed latency runs, the model `eew_magnitude.v1`, and one block of the 14-day runs ran with
-    their driver scripts uncommitted.
+   (speeds 20, 20 and max), Experiment 5 also on one full day (one run per setting, 4 threads stopped by the memory guard) and over
+   the 14 days at the default setting only; Experiment 3 on one day.
+10. **Provenance with uncommitted changes:** five evidence runs (section 15: four with the periodic GC default not yet committed, one
+    with a harness change), both real-speed latency runs and the model `eew_magnitude.v1`.
 11. **`p6-val2018-a` not run:** the 2018 MAE comes from training rows.
 12. **UC3:** AUC below the base rate; base rate 0 in 36 cells; `region_profiles_pq` written only by scratch runs; one `MSCK REPAIR`
     of 730 partitions failed with `RetryException` and passed on repeat; the Spark container at its 2 GiB limit during the MLlib fits.

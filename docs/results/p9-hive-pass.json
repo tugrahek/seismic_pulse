@@ -1,0 +1,687 @@
+{
+ "what": "the Hive pass of the evidence pack (database report, 16 screenshot queries), run once in full, three queries repeated after SQL fixes",
+ "generated_by": "scripts/p9_hive_pass.py",
+ "harness": "scripts/report-hive.ps1",
+ "full_pass": {
+  "stamp": "20261223-163240",
+  "start_seconds": 76.7,
+  "ddl": [
+   {
+    "file": "sql\\report\\ddl-tables.sql",
+    "exit": 0,
+    "seconds": 6.5,
+    "hs2_mib_before": 1153
+   },
+   {
+    "file": "sql\\report\\ddl-registry.sql",
+    "exit": 0,
+    "seconds": 4.7,
+    "hs2_mib_before": 1161.2
+   },
+   {
+    "file": "sql\\report\\ddl-partitions-exp2.sql",
+    "exit": 0,
+    "seconds": 5.2,
+    "hs2_mib_before": 1161.2
+   },
+   {
+    "file": "sql\\report\\ddl-partitions-exp3.sql",
+    "exit": 0,
+    "seconds": 4.7,
+    "hs2_mib_before": 1161.2
+   },
+   {
+    "file": "sql\\report\\ddl-partitions-exp4.sql",
+    "exit": 0,
+    "seconds": 4.9,
+    "hs2_mib_before": 1162.2
+   }
+  ],
+  "registry": {
+   "dir": "/spike/report/model_registry",
+   "state": "put",
+   "exit": 0
+  },
+  "queries": [
+   {
+    "id": "ml-registry",
+    "seconds": 7.8,
+    "exit": 0,
+    "equal_to_committed": true,
+    "rows": 6,
+    "problems": [],
+    "screen": {
+     "width": 135,
+     "height": 10,
+     "fits": true
+    },
+    "hs2_mib_before_docker_stats": 1161.2
+   },
+   {
+    "id": "uc1-counts",
+    "seconds": 58.6,
+    "exit": 0,
+    "equal_to_committed": true,
+    "rows": 15,
+    "problems": [],
+    "screen": {
+     "width": 58,
+     "height": 19,
+     "fits": true
+    },
+    "hs2_mib_before_docker_stats": 1165.3
+   },
+   {
+    "id": "uc2-counts",
+    "seconds": 25.3,
+    "exit": 0,
+    "equal_to_committed": true,
+    "rows": 15,
+    "problems": [],
+    "screen": {
+     "width": 117,
+     "height": 19,
+     "fits": true
+    },
+    "hs2_mib_before_docker_stats": 1271.8
+   },
+   {
+    "id": "uc2-revised",
+    "seconds": 26.8,
+    "exit": 0,
+    "equal_to_committed": true,
+    "rows": 5,
+    "problems": [],
+    "screen": {
+     "width": 122,
+     "height": 9,
+     "fits": true
+    },
+    "hs2_mib_before_docker_stats": 1333.2
+   },
+   {
+    "id": "uc2-late-match",
+    "seconds": 19.1,
+    "exit": 0,
+    "equal_to_committed": true,
+    "rows": 5,
+    "problems": [],
+    "screen": {
+     "width": 122,
+     "height": 9,
+     "fits": true
+    },
+    "hs2_mib_before_docker_stats": 1332.2
+   },
+   {
+    "id": "uc3-n30d",
+    "seconds": 9.1,
+    "exit": 0,
+    "equal_to_committed": true,
+    "rows": 2,
+    "problems": [],
+    "screen": {
+     "width": 67,
+     "height": 6,
+     "fits": true
+    },
+    "hs2_mib_before_docker_stats": 1333.2
+   },
+   {
+    "id": "uc3-forecasts",
+    "seconds": 8.7,
+    "exit": 0,
+    "equal_to_committed": true,
+    "rows": 10,
+    "problems": [],
+    "screen": {
+     "width": 82,
+     "height": 14,
+     "fits": true
+    },
+    "hs2_mib_before_docker_stats": 1344.5
+   },
+   {
+    "id": "uc4-m71",
+    "seconds": 13.2,
+    "exit": 0,
+    "equal_to_committed": true,
+    "rows": 2,
+    "problems": [],
+    "screen": {
+     "width": 110,
+     "height": 6,
+     "fits": true
+    },
+    "hs2_mib_before_docker_stats": 1346.6
+   },
+   {
+    "id": "exp1-counts",
+    "seconds": 29.8,
+    "exit": 0,
+    "equal_to_committed": true,
+    "rows": 2,
+    "problems": [],
+    "screen": {
+     "width": 97,
+     "height": 6,
+     "fits": true
+    },
+    "hs2_mib_before_docker_stats": 1350.7
+   },
+   {
+    "id": "exp2-cells",
+    "seconds": 21.6,
+    "exit": 0,
+    "equal_to_committed": false,
+    "rows": 4,
+    "problems": [
+     "p7i-b-j5l1r1 candidates: NULL, expected 0"
+    ],
+    "screen": {
+     "width": 71,
+     "height": 8,
+     "fits": true
+    },
+    "hs2_mib_before_docker_stats": 1354.8
+   },
+   {
+    "id": "exp3-v1-v2",
+    "seconds": 25.4,
+    "exit": 0,
+    "equal_to_committed": true,
+    "rows": 3,
+    "problems": [],
+    "screen": {
+     "width": 112,
+     "height": 7,
+     "fits": true
+    },
+    "hs2_mib_before_docker_stats": 1369.1
+   },
+   {
+    "id": "exp3-schema",
+    "seconds": 5,
+    "exit": 2,
+    "equal_to_committed": false,
+    "rows": 0,
+    "problems": [
+     "run_id p7k-b-r2: missing",
+     "run_id p7k-b-v2: missing"
+    ],
+    "screen": {
+     "width": 0,
+     "height": 0,
+     "fits": true
+    },
+    "hs2_mib_before_docker_stats": 1384.4
+   },
+   {
+    "id": "exp4-duplicates",
+    "seconds": 30.7,
+    "exit": 0,
+    "equal_to_committed": true,
+    "rows": 13,
+    "problems": [],
+    "screen": {
+     "width": 143,
+     "height": 17,
+     "fits": true
+    },
+    "hs2_mib_before_docker_stats": 1384.4
+   },
+   {
+    "id": "exp5-formats",
+    "seconds": 20.4,
+    "exit": 0,
+    "equal_to_committed": true,
+    "rows": 8,
+    "problems": [],
+    "screen": {
+     "width": 72,
+     "height": 12,
+     "fits": true
+    },
+    "hs2_mib_before_docker_stats": 1392.6
+   },
+   {
+    "id": "exp6-runs",
+    "seconds": 7.1,
+    "exit": 0,
+    "equal_to_committed": true,
+    "rows": 30,
+    "problems": [],
+    "screen": {
+     "width": 142,
+     "height": 34,
+     "fits": true
+    },
+    "hs2_mib_before_docker_stats": 1408
+   },
+   {
+    "id": "demo-hive",
+    "seconds": 8.1,
+    "exit": 0,
+    "equal_to_committed": true,
+    "rows": 3,
+    "problems": [],
+    "screen": {
+     "width": 51,
+     "height": 7,
+     "fits": true
+    },
+    "hs2_mib_before_docker_stats": 1412.1
+   }
+  ],
+  "hs2_peak_mib_docker_stats_before_steps": 1412.1,
+  "cgroup_after": {
+   "memory_peak_bytes": 1610625024,
+   "memory_peak_mib": 1536.0,
+   "events": {
+    "low": 0,
+    "high": 0,
+    "max": 288,
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0
+   }
+  },
+  "ok": false
+ },
+ "repeated_after_fixes": [
+  {
+   "id": "exp2-cells",
+   "seconds": 18.7,
+   "exit": 0,
+   "equal_to_committed": true,
+   "rows": 4,
+   "screen": {
+    "width": 67,
+    "height": 8,
+    "fits": true
+   },
+   "hs2_mib_before_docker_stats": 1436.7,
+   "cgroup_after": {
+    "memory_peak_bytes": 1610625024,
+    "memory_peak_mib": 1536.0,
+    "events": {
+     "low": 0,
+     "high": 0,
+     "max": 340,
+     "oom": 0,
+     "oom_kill": 0,
+     "oom_group_kill": 0
+    }
+   }
+  },
+  {
+   "id": "exp3-schema",
+   "seconds": 8.4,
+   "exit": 0,
+   "equal_to_committed": true,
+   "rows": 2,
+   "screen": {
+    "width": 54,
+    "height": 6,
+    "fits": true
+   },
+   "hs2_mib_before_docker_stats": 1437.7,
+   "cgroup_after": {
+    "memory_peak_bytes": 1610625024,
+    "memory_peak_mib": 1536.0,
+    "events": {
+     "low": 0,
+     "high": 0,
+     "max": 349,
+     "oom": 0,
+     "oom_kill": 0,
+     "oom_group_kill": 0
+    }
+   }
+  },
+  {
+   "id": "uc3-n30d",
+   "seconds": 15.3,
+   "exit": 0,
+   "equal_to_committed": true,
+   "rows": 3,
+   "screen": {
+    "width": 67,
+    "height": 7,
+    "fits": true
+   },
+   "hs2_mib_before_docker_stats": 1437.7,
+   "cgroup_after": {
+    "memory_peak_bytes": 1610625024,
+    "memory_peak_mib": 1536.0,
+    "events": {
+     "low": 0,
+     "high": 0,
+     "max": 369,
+     "oom": 0,
+     "oom_kill": 0,
+     "oom_group_kill": 0
+    }
+   }
+  }
+ ],
+ "fix_rounds": [
+  {
+   "round": 1,
+   "queries": [
+    "exp2-cells",
+    "exp3-schema"
+   ],
+   "why": "exp2-cells: the cell without candidates showed NULL from the LEFT JOIN (coalesce to 0); exp3-schema: the alias rows is a reserved word in Hive 4 and the query failed (alias quoted as `rows`)"
+  },
+  {
+   "round": 2,
+   "queries": [
+    "uc3-n30d"
+   ],
+   "why": "the placeholder names three cells; the cell without events had no row (the three cells are listed and the empty one shows 0)"
+  }
+ ],
+ "final_all_equal_to_committed": true,
+ "final_queries": 16,
+ "cgroup_note": "memory.peak and memory.events are cumulative since HiveServer2 started (demo-start of the pass); they cannot be read per query in the full pass. Between the end of the full pass and the end of the exp2-cells repeat, two diagnostic queries also ran (a test of the predictions_v2 query and of the alias rows).",
+ "shown_rows": {
+  "exp3-v1-v2": {
+   "output": "out/report/20261223-163240_exp3-v1-v2.txt",
+   "rows": [
+    {
+     "run_id": "p7-exp1b-0706-live",
+     "rule_version": "v1",
+     "model_version": "v1",
+     "trigger_rows": "84831",
+     "prediction_rows": "4100",
+     "alerted": "119"
+    },
+    {
+     "run_id": "p7k-b-r2",
+     "rule_version": "v2",
+     "model_version": "v1",
+     "trigger_rows": "95424",
+     "prediction_rows": "4470",
+     "alerted": "126"
+    },
+    {
+     "run_id": "p7k-b-v2",
+     "rule_version": "v2",
+     "model_version": "v2",
+     "trigger_rows": "95424",
+     "prediction_rows": "4470",
+     "alerted": "494"
+    }
+   ],
+   "equal_to_committed": true
+  },
+  "exp3-schema": {
+   "output": "out/report/20261223-164151_exp3-schema.txt",
+   "rows": [
+    {
+     "run_id": "p7k-b-r2",
+     "model_version": "v1",
+     "calibration": "uncalibrated",
+     "rows": "4470"
+    },
+    {
+     "run_id": "p7k-b-v2",
+     "model_version": "v2",
+     "calibration": "stretch",
+     "rows": "4470"
+    }
+   ],
+   "equal_to_committed": true
+  },
+  "exp4-duplicates": {
+   "output": "out/report/20261223-163240_exp4-duplicates.txt",
+   "rows": [
+    {
+     "run_id": "p7i-a-j0l1r1",
+     "trigger_rows": "3139",
+     "trigger_dups": "0",
+     "candidate_rows": "514",
+     "candidate_dups": "0",
+     "prediction_rows": "149",
+     "prediction_dups": "0"
+    },
+    {
+     "run_id": "p7x4-b-uc1grace",
+     "trigger_rows": "3139",
+     "trigger_dups": "0",
+     "candidate_rows": "514",
+     "candidate_dups": "0",
+     "prediction_rows": "149",
+     "prediction_dups": "0"
+    },
+    {
+     "run_id": "p7x4-b-uc1kill9",
+     "trigger_rows": "3139",
+     "trigger_dups": "0",
+     "candidate_rows": "514",
+     "candidate_dups": "0",
+     "prediction_rows": "149",
+     "prediction_dups": "0"
+    },
+    {
+     "run_id": "p7x4-b-uc4kill9",
+     "trigger_rows": "3139",
+     "trigger_dups": "0",
+     "candidate_rows": "514",
+     "candidate_dups": "0",
+     "prediction_rows": "149",
+     "prediction_dups": "0"
+    },
+    {
+     "run_id": "p7x4-c-uc1kill9",
+     "trigger_rows": "3139",
+     "trigger_dups": "0",
+     "candidate_rows": "514",
+     "candidate_dups": "0",
+     "prediction_rows": "149",
+     "prediction_dups": "0"
+    },
+    {
+     "run_id": "p7x4-c-uc4grace",
+     "trigger_rows": "3139",
+     "trigger_dups": "0",
+     "candidate_rows": "514",
+     "candidate_dups": "0",
+     "prediction_rows": "149",
+     "prediction_dups": "0"
+    },
+    {
+     "run_id": "p7x4-c-uc4kill9",
+     "trigger_rows": "3139",
+     "trigger_dups": "0",
+     "candidate_rows": "514",
+     "candidate_dups": "0",
+     "prediction_rows": "149",
+     "prediction_dups": "0"
+    },
+    {
+     "run_id": "p7x4-d-uc1killcommit",
+     "trigger_rows": "3139",
+     "trigger_dups": "0",
+     "candidate_rows": "514",
+     "candidate_dups": "0",
+     "prediction_rows": "149",
+     "prediction_dups": "0"
+    },
+    {
+     "run_id": "p7x4-d-uc1killfile",
+     "trigger_rows": "3139",
+     "trigger_dups": "0",
+     "candidate_rows": "514",
+     "candidate_dups": "0",
+     "prediction_rows": "149",
+     "prediction_dups": "0"
+    },
+    {
+     "run_id": "p7x4-d-uc4killfile",
+     "trigger_rows": "3139",
+     "trigger_dups": "0",
+     "candidate_rows": "514",
+     "candidate_dups": "0",
+     "prediction_rows": "149",
+     "prediction_dups": "0"
+    },
+    {
+     "run_id": "p7x4-e-uc1kill9r2",
+     "trigger_rows": "3139",
+     "trigger_dups": "0",
+     "candidate_rows": "514",
+     "candidate_dups": "0",
+     "prediction_rows": "149",
+     "prediction_dups": "0"
+    },
+    {
+     "run_id": "p7x4-e-uc1killcommit",
+     "trigger_rows": "3139",
+     "trigger_dups": "0",
+     "candidate_rows": "514",
+     "candidate_dups": "0",
+     "prediction_rows": "149",
+     "prediction_dups": "0"
+    },
+    {
+     "run_id": "p7x4-e-uc4kill9r2",
+     "trigger_rows": "3139",
+     "trigger_dups": "0",
+     "candidate_rows": "514",
+     "candidate_dups": "0",
+     "prediction_rows": "149",
+     "prediction_dups": "0"
+    }
+   ],
+   "equal_to_committed": true
+  },
+  "exp2-cells": {
+   "output": "out/report/20261223-164128_exp2-cells.txt",
+   "rows": [
+    {
+     "run_id": "p7i-a-j0l1r1",
+     "triggers_on": "1571",
+     "candidates": "149",
+     "chunks_too_late": "0"
+    },
+    {
+     "run_id": "p7i-a-j0l5r1",
+     "triggers_on": "1570",
+     "candidates": "149",
+     "chunks_too_late": "0"
+    },
+    {
+     "run_id": "p7i-b-j5l1r1",
+     "triggers_on": "71",
+     "candidates": "0",
+     "chunks_too_late": "42470"
+    },
+    {
+     "run_id": "p7i-b-j5l5r1",
+     "triggers_on": "1571",
+     "candidates": "149",
+     "chunks_too_late": "0"
+    }
+   ],
+   "equal_to_committed": true
+  },
+  "uc3-n30d": {
+   "output": "out/report/20261223-164326_uc3-n30d.txt",
+   "rows": [
+    {
+     "run_id": "p5b-live-b",
+     "cell": "33.5_-118.5",
+     "n_30d": "0",
+     "n_7d": "0",
+     "n_1d": "0",
+     "n_m3_30d": "0"
+    },
+    {
+     "run_id": "p5b-live-b",
+     "cell": "34.0_-117.5",
+     "n_30d": "19",
+     "n_7d": "3",
+     "n_1d": "1",
+     "n_m3_30d": "0"
+    },
+    {
+     "run_id": "p5b-live-b",
+     "cell": "35.5_-118.0",
+     "n_30d": "3",
+     "n_7d": "1",
+     "n_1d": "0",
+     "n_m3_30d": "0"
+    }
+   ],
+   "equal_to_committed": true
+  },
+  "ml-registry": {
+   "output": "out/report/20261223-163240_ml-registry.txt",
+   "rows": [
+    {
+     "model": "eew_magnitude:p6b-placeholder",
+     "model_type": "linear",
+     "feature_version": "f1",
+     "n_features": "3",
+     "train_years": "not trained",
+     "status": "probe",
+     "sha256_12": "e08ff5137dc0"
+    },
+    {
+     "model": "eew_magnitude:v1",
+     "model_type": "linear",
+     "feature_version": "f1",
+     "n_features": "3",
+     "train_years": "2010-2017",
+     "status": "default",
+     "sha256_12": "80f4ff7d8f2f"
+    },
+    {
+     "model": "eew_magnitude:v2",
+     "model_type": "linear",
+     "feature_version": "f1",
+     "n_features": "3",
+     "train_years": "2010-2017",
+     "status": "tested, not adopted",
+     "sha256_12": "61f0579e4434"
+    },
+    {
+     "model": "forecast_m3_7d:p5b-probe",
+     "model_type": "logistic",
+     "feature_version": "f1",
+     "n_features": "8",
+     "train_years": "not trained",
+     "status": "probe",
+     "sha256_12": "23116cd9987e"
+    },
+    {
+     "model": "forecast_m3_7d:v1",
+     "model_type": "logistic",
+     "feature_version": "f1",
+     "n_features": "8",
+     "train_years": "2001-2017",
+     "status": "default",
+     "sha256_12": "73e9b87ef3f3"
+    },
+    {
+     "model": "forecast_m3_7d:v1-5a",
+     "model_type": "logistic",
+     "feature_version": "f1",
+     "n_features": "8",
+     "train_years": "2001-2017",
+     "status": "tested, not adopted",
+     "sha256_12": "83e092d62577"
+    }
+   ],
+   "equal_to_committed": true
+  }
+ },
+ "sources_sha256": {
+  "out/report/20261223-163240_result.json": "bc9fa83c9deba5c2bd83a11aebd974cda43fb58f85a5273a53fc3187f6a3f39b",
+  "out/report/20261223-164128_result.json": "38e5b1efc90bdfd0c9d204123f6307e282391c54f47fa6d167aa68c57944dfa2",
+  "out/report/20261223-164151_result.json": "0bc5f755fd3fa7db989ec44714925304894757e6973015997a08dbbc2adbfbb5",
+  "out/report/20261223-164326_result.json": "594b8c88b908d32e862dca68de15d9243b44322cb772fb4d1926ad42588ce35c"
+ }
+}
