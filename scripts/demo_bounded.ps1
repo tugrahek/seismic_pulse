@@ -43,10 +43,13 @@ function Invoke-Native {
     $cmd = Get-Command $Exe -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
     $psi.FileName = $(if ($cmd) { $cmd.Source } else { $Exe })
     $psi.Arguments = (@($Arguments) | ForEach-Object { Format-NativeArg "$_" }) -join ' '
-    $psi.UseShellExecute = $false; $psi.RedirectStandardOutput = $true; $psi.RedirectStandardError = $true; $psi.CreateNoWindow = $true
+    # stdin is redirected and closed at once: inside a job of Invoke-Bounded the child would otherwise inherit the job's stdin and never end
+    # (drill 2 of 8j: demo-hive run by Invoke-Bounded waited 60 s for 'demo_lib names', which takes 0.5 s)
+    $psi.UseShellExecute = $false; $psi.RedirectStandardInput = $true; $psi.RedirectStandardOutput = $true; $psi.RedirectStandardError = $true; $psi.CreateNoWindow = $true
     $psi.WorkingDirectory = (Get-Location).ProviderPath
     $t = Get-Date
     $p = [Diagnostics.Process]::Start($psi)
+    $p.StandardInput.Close()
     $so = $p.StandardOutput.ReadToEndAsync(); $se = $p.StandardError.ReadToEndAsync()
     $timedOut = -not $p.WaitForExit([int]([math]::Min([int]::MaxValue, 1000.0 * $TimeoutSec)))
     if ($timedOut) { Stop-ProcessTree $p.Id; [void]$p.WaitForExit(5000) } else { $p.WaitForExit() }

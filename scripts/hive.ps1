@@ -2,7 +2,8 @@
 # -Xmx256m, removed when the query ends (no volume; the memory counts against the client, not against HiveServer2).
 #   .\scripts\hive.ps1 -Query 'SHOW TABLES IN spike'
 #   .\scripts\hive.ps1 -File sql\phase1_spike.sql
-# Output is tab-separated with a header row; progress noise goes to stderr and is dropped. Every session runs in UTC
+# Output is tab-separated with a header row; progress noise goes to stderr and is dropped. When the client fails, one line on stderr
+# names the exit code (the query failed or HiveServer2 is not reachable). Every session runs in UTC
 # (hive.local.time.zone), so unix_timestamp() of a TIMESTAMP does not depend on where HiveServer2 runs.
 # Queries run one at a time (the container has a fixed name, which sample-stats.ps1 then shows as one line); after an
 # interrupted run, remove a leftover with 'docker rm -f seismic-hiveclient'.
@@ -34,4 +35,8 @@ if ($File) {
 } else {
     [Console]::Error.WriteLine('usage: hive.ps1 -Query <sql> | -File <path>'); exit 2
 }
-exit $LASTEXITCODE
+$rc = $LASTEXITCODE
+# beeline's own messages are dropped above; on a failure one line says so (stderr only: stdout and the exit code stay as they are). 8j drill 2:
+# with HiveServer2 down the query printed nothing at all
+if ($rc -ne 0) { [Console]::Error.WriteLine("hive.ps1: the Hive client ended with exit code $rc - the query failed or HiveServer2 is not reachable; check it with scripts\demo-start.ps1") }
+exit $rc

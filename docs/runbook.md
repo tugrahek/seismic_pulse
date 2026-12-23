@@ -211,7 +211,8 @@ Hive is queried only through `scripts/hive.ps1`, which runs beeline in a throwaw
 ```
 After a job has written a new day or partition, register it: `.\scripts\hive-register.ps1`. Partitions of many days at once:
 the serve stage of `scripts/p7g.ps1` (`-Kind serve`, `MSCK REPAIR` in batches of `-MsckBatch` 100) did the 14 days in 380 s.
-After an interrupted query: `docker rm -f seismic-hiveclient`.
+After an interrupted query: `docker rm -f seismic-hiveclient`. beeline's own messages are dropped; when the client fails, `hive.ps1`
+writes one line to stderr with the exit code (the query failed or HiveServer2 is not reachable) and exits with that code.
 
 ## 5. Stop and resume
 
@@ -298,7 +299,7 @@ Measured in the two accepted 8i runs (A / B). Times count from the start of `dem
 | real time starts (wall zero) | 126.4 s | 129.6 s | `REPLAY 03:19:00 UTC real time from 03:19:00` |
 | warm-up read by both jobs | 3.2 s after the wall zero | 3.3 s after the wall zero | `WARM-UP warm-up read by both jobs ..., 49.9 s before the M7.1 data reaches them` (49.7 s in B) |
 | M7.1 origin | wall zero + 53.0 s | wall zero + 53.0 s | `REPLAY 03:19:53.0 UTC catalog reference: origin time of the M7.1 (not computed by the system)` |
-| first M7.1 trigger (CLC, data time origin + 0.94 s) | 7.4 s after the origin | 5.8 s after the origin | `TRIGGER CLC ON ...` (Kafka: about 5 to 8 s after its data time) |
+| first M7.1 trigger (CLC, data time origin + 0.94 s) | 7.4 s after the origin | 5.8 s after the origin | `TRIGGER CLC ON ...` (Kafka: the five ON triggers 4.9 to 7.5 s after their data time) |
 | candidate and magnitude | 20.0 s after the origin | 17.9 s after the origin | `CANDIDATE 63590e3b ... 3 stations PRELIMINARY`, then `MAGNITUDE M 4.7 predicted by the system ... emitted 14.4 s` (13.0 s in B) `after the M7.1 origin` |
 | candidate states | `CONFIRMED` 19 s, `PENDING_VALIDATION` 27 s after the first trigger | 24 s and 32 s | 4 and then 5 stations; these lines come from HDFS polls (median 5.3 s per poll) |
 | end of the live part | 323.8 s | 329.4 s | `SUMMARY` lines, `RESULT: OK` |
@@ -316,14 +317,18 @@ Show the 14-day figures in `docs/figures/p8e/` (results in `docs/results/p8e-14d
 
 ### 8.5 What to say
 
-- **The low magnitude.** The system estimates M 4.74 for an M7.1 (4.76 in run `p6-lat-m71-a` and in the evidence run). This is
-  the known saturation of a model trained on 2018 events of M 2.5 to 4.45 with features from the first seconds of the P wave. The
-  highest estimate of any M >= 5 event in the Phase 6 results is 4.84. No tuning was done for the demo; models and rules are v1.
+- **The low magnitude.** The system estimates M 4.74 for an M7.1 (4.759 in run `p6-lat-m71-a`, `docs/results/p6e-m71-a-latency.json`;
+  4.76 in the evidence run). This is the known saturation of a linear model trained on 501 rows of 2010 to 2017 (events of M 2.5 to
+  4.45; 2018 only for validation, 32 rows; no 2019 data; `conf/models/eew_magnitude.v1.json`, `docs/results/p6c-uc4-training-c1.json`)
+  with features from the first seconds of the P wave. The highest estimate of any M >= 5 event in the Phase 6 results is 4.84
+  (4.839 for the M6.4, `docs/results/p6e-m64-b-latency.json`; M5.44 4.83, M5.5 4.45, `docs/results/p6d-dev-day-bias-a.json`).
+  No tuning was done for the demo; models and rules are v1.
 - **The catalog match comes later.** In the demo window the candidate stays `PENDING_VALIDATION` with no catalog match, because
   the catalog version of the M7.1 is published after the window ends. The last query shows the finished evidence run
   `p7-exp1b-0706-live`: the same event, candidate `08e5e2fa`, becomes `MATCHED` with event 38457511 at 03:28:48, then `REVISED`
-  (catalog version 2) at 11:25:33 (event time).
-- **Ridgecrest and Trona are in the blind zone.** For them the estimate comes after the strong shaking (Phase 6e lead times).
+  (catalog version 2) at 11:25:33 (event time), as printed by that query in runs A and B of 8i.
+- **Ridgecrest and Trona are in the blind zone.** For them the estimate comes after the strong shaking: lead times -13.0 s and
+  -12.3 s in run `p6-lat-m71-a` (`docs/results/p6e-m71-a-latency.json`).
 
 ### 8.6 If the live run fails
 
@@ -333,5 +338,22 @@ Show the 14-day figures in `docs/figures/p8e/` (results in `docs/results/p8e-14d
   `.\scripts\hive.ps1 -File out\demo\demo_<tag>_evidence.sql -Format table`. That file is the `evidence` section of `sql/demo.sql`,
   rendered for any tag by `python -B scripts\demo_lib.py render --tag <tag> --dir out\demo`; its query does not depend on the tag
   (run id `p7-exp1b-0706-live`). Or point database `demo` at an earlier completed demo run: `.\scripts\demo-hive.ps1 -Tag <tag>`
-  (completed runs: `out\demo\demo_<tag>_summary.json` with `"completed": true`).
-- Then `.\scripts\demo-stop.ps1`. Do not repeat the live run during the talk; a new run needs about 8.5 minutes.
+  (completed runs: `out\demo\demo_<tag>_summary.json` with `"completed": true`). The run must not have been served before: for a
+  tag whose Hive part already ran, demo-hive stops at once with exit 2 (`... the Hive part of <tag> ran before`); prepare one
+  completed run that was never served before the talk.
+- Then `.\scripts\demo-stop.ps1`. Do not repeat the live run during the talk; a new run with its Hive part needs about 8.5 minutes
+  (488.5 and 500.1 s in 8i).
+
+### 8.7 If something fails during the demo
+
+Measured in the failure drills of 8j (`.\scripts\p8j-drill.ps1 -Drill kafka|hive|abort`, logs in `out\p8j`, 2026-12-23; results in
+`docs/results/p8j-drills.json`) and,
+for the last two rows, in the experiments of Phase 7 (no new run).
+
+| Case | What you see | What to do | How long it took |
+|---|---|---|---|
+| Kafka restarts during the live part (drill 1: `docker restart seismic-kafka-1` after the first M7.1 trigger) | the view prints `KAFKA the trigger follower cannot reach Kafka (...)`, then `Kafka answers the trigger follower again`; the remaining triggers appear together, about 45 s after their data time; the magnitude 50 s after the origin instead of about 13 s; `demo-run` ends with `SERVICE STATE: ... seismic-kafka-1 ...` and `RESULT: CHECK`, exit 1 (the restart guard) | nothing during the run: producers and both jobs wait and continue by themselves, no manual restart; the 5 tables equal run B, 0 duplicate rows, 0 duplicate messages; then `.\scripts\demo-hive.ps1 -Tag <tag>` (the run is not marked completed, so give the tag) | Kafka healthy 34.6 s after the restart; first new output 11.3 s later (45.9 s after the restart); the live part ended 288.5 s after the start of `demo-run` (cluster already up: READY after 29.1 s) |
+| HiveServer2 down (drill 2: `docker kill seismic-hiveserver2-1` after a good query) | `.\scripts\hive.ps1` prints no rows and exits 1 (after 11.1 s in the drill, which printed nothing at all); since the close of 8j it writes one line to stderr: `hive.ps1: the Hive client ended with exit code 1 - the query failed or HiveServer2 is not reachable; check it with scripts\demo-start.ps1` (checked with the cluster stopped: exit 1 after 16.1 s); `demo-hive -Tag <served tag>` exits 2 at once (`ran before`, a documented limit) | `.\scripts\demo-start.ps1` (starts HiveServer2 again and waits until healthy), or `.\scripts\demo-hive.ps1 -Tag <a tag not served yet>`, which runs demo-start itself; then the query again; the HDFS files are not touched | demo-hive with the restart of HiveServer2 169.6 s (READY 55.8 s); kill to the same query answering again 196.4 s; same result and the same row counts |
+| The demo is stopped by a guard (drill 3: UC1 limit set to 1,000 MiB) | `STOPPED, the demo run <tag> is aborted: UC1 memory guard: 1032.2 MiB, more than 1000 MiB, while waiting for the producers`, then `stopped this run's containers: ...; containers of this run left: none`, exit 1 | nothing to clean up (no container or host process of the run is left; the services keep running); run `.\scripts\demo-run.ps1` again, or use the fallback of 8.6 | stop 6 s; the next run READY after 25.7 s and done after 306.6 s, rows equal run B |
+| A job is killed (Experiment 4, `docs/results/p7x4-fault-tolerance.json`) | in the demo `STOPPED ... a job ended during the replay` | outside the demo: start the same job with the same `--run-id` (section 5); in the demo: run again or the fallback | kill to first output again 26 to 29 s, caught up 31 to 44 s; all 12 runs row-equal to the uninterrupted run |
+| Late data (Experiment 2, `docs/results/p7i-late-data.json`) | `chunks_too_late` above 0 in `station_health_avro` | nothing in the demo: the replay at speed 1 has no jitter (0 late chunks in every demo run); with 5 s jitter a lateness of 1 s drops 31.5 % of the chunks and 95 % of the triggers, 5 s covers it | no run |

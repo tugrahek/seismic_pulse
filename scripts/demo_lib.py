@@ -189,6 +189,7 @@ class View:
         self.warmup_said = False
         self.warmup_done_said = False
         self.seen_triggers, self.seen_cand, self.seen_pred = set(), set(), set()
+        self.kafka_down = False
         self.first = {}
 
     def wall_of(self, event_ms: int) -> int:
@@ -240,9 +241,23 @@ class View:
         return [fmt(now_ms, "WARM-UP", f"warm-up read by both jobs at {host_clock(int(status['consumed_wall_ms']))}, {where} the M7.1 data reaches them")]
 
     def on_follow(self, rec: dict, now_ms: int) -> list:
+        # the follower writes {"kind": "error"} when Kafka does not answer (a broker restart, drill 1 of 8j) and goes on: one line when it starts,
+        # one when Kafka answers again
+        if rec.get("kind") == "error":
+            if self.kafka_down:
+                return []
+            self.kafka_down = True
+            return [fmt(now_ms, "KAFKA", f"the trigger follower cannot reach Kafka ({rec.get('error', '')[:80]}); trigger lines resume when it answers")]
+        out = []
+        if self.kafka_down and rec.get("kind") in ("msg", "offsets"):
+            self.kafka_down = False
+            out.append(fmt(now_ms, "KAFKA", "Kafka answers the trigger follower again"))
         v = rec.get("value") or {}
         if v.get("type") != "trigger":
-            return []
+            return out
+        return out + self.on_trigger(v, now_ms)
+
+    def on_trigger(self, v: dict, now_ms: int) -> list:
         key = (v["seed_id"], v["kind"], v["trigger_event_ms"])
         if key in self.seen_triggers:
             return []

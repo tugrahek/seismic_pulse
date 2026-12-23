@@ -7,6 +7,7 @@ offsets), writes to no topic and ends when the marker file appears.
 The trigger topic carries far more progress records (one per partition clock and batch) than triggers, and they come first in each batch (the
 publisher of uc1_triggers.py). The follower therefore drains everything that is there in batches before it asks for end offsets; in rehearsal 2 it
 took one message per loop turn and never got past the progress records to the first trigger (offset 240).
+A step that fails because no broker answers (a Kafka restart, drill 1 of 8j) is written as {"kind": "error", ...} and the loop goes on.
 
   python /s/demo_follow.py --triggers p6.demo-T.triggers --wave p6.demo-T.waveform.chunks --catalog p6.demo-T.catalog.feed \
       --out /o/demo_T_follow.jsonl --marker /o/demo_T_follow.stop
@@ -34,6 +35,16 @@ def records(messages, now_ms: int) -> list:
         if isinstance(value, dict) and value.get("type") in SHOWN:
             out.append({"kind": "msg", "t_ms": now_ms, "offset": m.offset(), "value": value})
     return out
+
+
+def guarded(step, write, what: str):
+    """Runs one step of the loop. An exception (no broker answers, for example while Kafka restarts: drill 1 of 8j, where the follower ended at
+    the first failed offset request) is written as {"kind": "error", "t_ms", "what", "error"} and the loop goes on; returns None then."""
+    try:
+        return step()
+    except Exception as e:  # noqa: BLE001 - any client error; the consumer reconnects by itself
+        write({"kind": "error", "t_ms": int(time.time() * 1000), "what": what, "error": f"{type(e).__name__}: {e}"[:300]})
+        return None
 
 
 def drain(consumer, write, batch: int = 500, timeout: float = 0.2, max_batches: int = 200) -> int:
@@ -102,11 +113,15 @@ def main():
             f.flush()
 
         while time.time() < end and not os.path.exists(a.marker):
-            drain(c, write)
+            guarded(lambda: drain(c, write), write, "read the trigger topic")
             now = time.time()
             if now - last >= a.offsets_every:
                 last = now
-                write({"kind": "offsets", "t_ms": int(now * 1000), **end_offsets()})
+                rec = guarded(end_offsets, write, "end offsets")
+                if rec is not None:
+                    write({"kind": "offsets", "t_ms": int(now * 1000), **rec})
+                else:
+                    time.sleep(1)
     c.close()
 
 
