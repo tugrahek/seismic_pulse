@@ -10,7 +10,8 @@ Status (2026-12-24):
   HDFS, queried in Hive and scored with the course scorer.
 - **Results:** the report draft [docs/report/report.md](docs/report/report.md), the requirement-by-requirement check
   [docs/report/coverage.md](docs/report/coverage.md), and the result files in `docs/results/`.
-- **Open:** the Hive screenshots, the names and student numbers in the report, and the presentation.
+- **Open:** the Hive screenshots, the names and student numbers in the report and on the slides, and a full rehearsal of the
+  talk. The presentation draft and its plan are in `docs/presentation/`.
 - **Setup from a clean clone:** tested on the same computer on 2026-12-24, without starting the cluster (runbook section 2).
 - **How to run it:** the [runbook](docs/runbook.md) covers setup, daily start and stop, the jobs, the scorer, Hive, troubleshooting
   and the demo. Phases, decisions and the change log are in [docs/ROADMAP.md](docs/ROADMAP.md).

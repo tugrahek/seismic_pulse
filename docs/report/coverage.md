@@ -4,7 +4,7 @@ Checked on 2026-12-23 against the assignment text (Seismic Pulse Term Project v4
 the PDF itself was not rendered in this session) and the committed evidence. Judged literally: a smaller scope than asked is
 "met with a deviation" or "partial", never "met". No run, no cluster, no Hive query was made for this file.
 Updated 2026-12-23 with Phase 9c (rows 16, 24, 26, 32, 41, 46, 50-52, 55-57; host files only, still no cluster) and with the Hive pass and
-the one-day Experiment 5 run of 9d (rows 12, 26, 34, 36, 38, 41, 45, 54), and on 2026-12-24 with the clean-clone check of 9e (row 53).
+the one-day Experiment 5 run of 9d (rows 12, 26, 34, 36, 38, 41, 45, 54), and on 2026-12-24 with the clean-clone check of 9e (row 53) and the presentation draft of 9f (row 58).
 
 Status: **met**, **met with a deviation** (done, smaller or different from the text; the report must say so), **partial**
 (part of the requirement has no evidence), **missing**. "Hive": **yes** = a Hive table of the default database over `/seismic`
@@ -72,10 +72,11 @@ them; **no** = no files that Hive could read. Report section = the planned secti
 | 55 | Report: the hardest data problems | met | report section 16 | n/a | n/a | Hardest data problems | none |
 | 56 | Report: what another track would have done differently | met | report section 17 (reasoning, not measurement) | n/a | n/a | Kafka Streams and Flink | none |
 | 57 | Report: citations SCEDC doi:10.7909/C3WD3xH1 and SCSN doi:10.7914/SN/CI | met | report section 20 (SCEDC and SCSN named with their DOIs) | n/a | n/a | Data citations | none |
-| 58 | Presentation: design and results | missing | none | n/a | n/a | slides (9f) | the slides |
+| 58 | Presentation: design and results | partial | `docs/presentation/slides.pptx` (draft: 9 main and 6 backup slides, from `scripts/p9_slides.py`), `timeline.md`, `questions.md` (ROADMAP 9f) | n/a | n/a | slides (9f) | names and numbers on the title slide; review and a full rehearsal |
 | 59 | Presentation: live demo of a short window, triggers and candidates arriving, queried in Hive | met | `docs/runbook.md` section 8; ROADMAP 8i (runs A and B), 8j | `demo-20261222-231515`, `demo-20261222-232433` | database `demo` (one run at a time) | Presentation | a full rehearsal from Docker Desktop closed (9f) |
 
-Counts: met 39, met with a deviation 15, partial 3, missing 2 (59 rows; missing: 49 the names and numbers, 58 the slides). At 9c: met 36, met with a deviation 15, partial 4, missing 4; at 9a: met 29,
+Counts: met 39, met with a deviation 15, partial 4, missing 1 (59 rows; missing: 49 the names and numbers; 58 the slides is a draft since 9f). At 9d: met 39,
+met with a deviation 15, partial 3, missing 2. At 9c: met 36, met with a deviation 15, partial 4, missing 4; at 9a: met 29,
 met with a deviation 16, partial 5, missing 9.
 
 ## Differences between the requirement list of the 9a prompt and the assignment text
