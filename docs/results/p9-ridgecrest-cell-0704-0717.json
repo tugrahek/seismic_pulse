@@ -1,0 +1,462 @@
+{
+ "what": "forecast and base rate of cell 35.5_-118.0 per 6-hourly slot, 2019-07-04 00:00 to 2019-07-17 18:00 UTC",
+ "run_id": "p5-backtest-d1",
+ "model_name": "forecast_m3_7d",
+ "cell": "35.5_-118.0",
+ "generated_by": "scripts/p9_ridgecrest_figure.py --build-data",
+ "source": "out/export/p5d-d1-after (local export of /seismic), side/uc3_evaluation, latest label version per slot, no warm-up",
+ "events": [
+  {
+   "event_id": "38443183",
+   "label": "M6.4",
+   "origin_utc": "2019-07-04T17:33:49.000Z",
+   "magnitude": 6.4,
+   "catalog_version": 2
+  },
+  {
+   "event_id": "38457511",
+   "label": "M7.1",
+   "origin_utc": "2019-07-06T03:19:53.040Z",
+   "magnitude": 7.1,
+   "catalog_version": 2
+  }
+ ],
+ "slots": [
+  {
+   "slot_utc": "2019-07-04T00:00:00Z",
+   "forecast": 0.016948529676842954,
+   "base_rate": 0.04606955053650308,
+   "label": 1,
+   "model_version": "v1"
+  },
+  {
+   "slot_utc": "2019-07-04T06:00:00Z",
+   "forecast": 0.01694847685926111,
+   "base_rate": 0.04606797171404542,
+   "label": 1,
+   "model_version": "v1"
+  },
+  {
+   "slot_utc": "2019-07-04T12:00:00Z",
+   "forecast": 0.016948424042501107,
+   "base_rate": 0.04606639299977744,
+   "label": 1,
+   "model_version": "v1"
+  },
+  {
+   "slot_utc": "2019-07-04T18:00:00Z",
+   "forecast": 0.5741672228259055,
+   "base_rate": 0.0710373969408703,
+   "label": 1,
+   "model_version": "v1"
+  },
+  {
+   "slot_utc": "2019-07-05T00:00:00Z",
+   "forecast": 0.8350149024852455,
+   "base_rate": 0.1129550744856973,
+   "label": 1,
+   "model_version": "v1"
+  },
+  {
+   "slot_utc": "2019-07-05T06:00:00Z",
+   "forecast": 0.9164613133386834,
+   "base_rate": 0.12334741355925505,
+   "label": 1,
+   "model_version": "v1"
+  },
+  {
+   "slot_utc": "2019-07-05T12:00:00Z",
+   "forecast": 0.9283692091086367,
+   "base_rate": 0.13870900170029699,
+   "label": 1,
+   "model_version": "v1"
+  },
+  {
+   "slot_utc": "2019-07-05T18:00:00Z",
+   "forecast": 0.9316765450842533,
+   "base_rate": 0.13955017007064419,
+   "label": 1,
+   "model_version": "v1"
+  },
+  {
+   "slot_utc": "2019-07-06T00:00:00Z",
+   "forecast": 0.9310337689581853,
+   "base_rate": 0.14376147147364915,
+   "label": 1,
+   "model_version": "v1"
+  },
+  {
+   "slot_utc": "2019-07-06T06:00:00Z",
+   "forecast": 0.9598520684734027,
+   "base_rate": 0.37100876566483176,
+   "label": 1,
+   "model_version": "v1"
+  },
+  {
+   "slot_utc": "2019-07-06T12:00:00Z",
+   "forecast": 0.968266148354841,
+   "base_rate": 0.4458566437747058,
+   "label": 1,
+   "model_version": "v1"
+  },
+  {
+   "slot_utc": "2019-07-06T18:00:00Z",
+   "forecast": 0.9721593169048736,
+   "base_rate": 0.46457190418084227,
+   "label": 1,
+   "model_version": "v1"
+  },
+  {
+   "slot_utc": "2019-07-07T00:00:00Z",
+   "forecast": 0.975312756088518,
+   "base_rate": 0.47083390938977865,
+   "label": 1,
+   "model_version": "v1"
+  },
+  {
+   "slot_utc": "2019-07-07T06:00:00Z",
+   "forecast": 0.9754677686918815,
+   "base_rate": 0.47958415375144436,
+   "label": 1,
+   "model_version": "v1"
+  },
+  {
+   "slot_utc": "2019-07-07T12:00:00Z",
+   "forecast": 0.9755664214950238,
+   "base_rate": 0.48262992243737346,
+   "label": 1,
+   "model_version": "v1"
+  },
+  {
+   "slot_utc": "2019-07-07T18:00:00Z",
+   "forecast": 0.9751633213189876,
+   "base_rate": 0.4871707951568879,
+   "label": 1,
+   "model_version": "v1"
+  },
+  {
+   "slot_utc": "2019-07-08T00:00:00Z",
+   "forecast": 0.9739876379830276,
+   "base_rate": 0.4911720535735563,
+   "label": 1,
+   "model_version": "v1"
+  },
+  {
+   "slot_utc": "2019-07-08T06:00:00Z",
+   "forecast": 0.9726242581098128,
+   "base_rate": 0.49514181550188074,
+   "label": 1,
+   "model_version": "v1"
+  },
+  {
+   "slot_utc": "2019-07-08T12:00:00Z",
+   "forecast": 0.9726002312578977,
+   "base_rate": 0.4976024853815616,
+   "label": 1,
+   "model_version": "v1"
+  },
+  {
+   "slot_utc": "2019-07-08T18:00:00Z",
+   "forecast": 0.9701311090963097,
+   "base_rate": 0.5015215823471741,
+   "label": 1,
+   "model_version": "v1"
+  },
+  {
+   "slot_utc": "2019-07-09T00:00:00Z",
+   "forecast": 0.9704191050403814,
+   "base_rate": 0.5019986423732452,
+   "label": 1,
+   "model_version": "v1"
+  },
+  {
+   "slot_utc": "2019-07-09T06:00:00Z",
+   "forecast": 0.9630674053275347,
+   "base_rate": 0.5029634775753195,
+   "label": 1,
+   "model_version": "v1"
+  },
+  {
+   "slot_utc": "2019-07-09T12:00:00Z",
+   "forecast": 0.9710185464757923,
+   "base_rate": 0.5082906318315408,
+   "label": 1,
+   "model_version": "v1"
+  },
+  {
+   "slot_utc": "2019-07-09T18:00:00Z",
+   "forecast": 0.9710984796761838,
+   "base_rate": 0.508760928671449,
+   "label": 1,
+   "model_version": "v1"
+  },
+  {
+   "slot_utc": "2019-07-10T00:00:00Z",
+   "forecast": 0.9693272394967609,
+   "base_rate": 0.5101934396086075,
+   "label": 1,
+   "model_version": "v1"
+  },
+  {
+   "slot_utc": "2019-07-10T06:00:00Z",
+   "forecast": 0.9703444351729151,
+   "base_rate": 0.5111419807330773,
+   "label": 1,
+   "model_version": "v1"
+  },
+  {
+   "slot_utc": "2019-07-10T12:00:00Z",
+   "forecast": 0.9713748274829886,
+   "base_rate": 0.5125673653896899,
+   "label": 1,
+   "model_version": "v1"
+  },
+  {
+   "slot_utc": "2019-07-10T18:00:00Z",
+   "forecast": 0.9693169640371816,
+   "base_rate": 0.515893152404733,
+   "label": 1,
+   "model_version": "v1"
+  },
+  {
+   "slot_utc": "2019-07-11T00:00:00Z",
+   "forecast": 0.9664526657780103,
+   "base_rate": 0.5168303589020338,
+   "label": 1,
+   "model_version": "v1"
+  },
+  {
+   "slot_utc": "2019-07-11T06:00:00Z",
+   "forecast": 0.966968328291648,
+   "base_rate": 0.5172920942584985,
+   "label": 1,
+   "model_version": "v1"
+  },
+  {
+   "slot_utc": "2019-07-11T12:00:00Z",
+   "forecast": 0.9672096773350569,
+   "base_rate": 0.5186991360812119,
+   "label": 1,
+   "model_version": "v1"
+  },
+  {
+   "slot_utc": "2019-07-11T18:00:00Z",
+   "forecast": 0.9703337993746454,
+   "base_rate": 0.5191589880119138,
+   "label": 1,
+   "model_version": "v1"
+  },
+  {
+   "slot_utc": "2019-07-12T00:00:00Z",
+   "forecast": 0.9744743613107527,
+   "base_rate": 0.5191466462686796,
+   "label": 1,
+   "model_version": "v1"
+  },
+  {
+   "slot_utc": "2019-07-12T06:00:00Z",
+   "forecast": 0.9707932325071151,
+   "base_rate": 0.5210184012361077,
+   "label": 1,
+   "model_version": "v1"
+  },
+  {
+   "slot_utc": "2019-07-12T12:00:00Z",
+   "forecast": 0.9725095281190397,
+   "base_rate": 0.5205357165573086,
+   "label": 1,
+   "model_version": "v1"
+  },
+  {
+   "slot_utc": "2019-07-12T18:00:00Z",
+   "forecast": 0.9674802182609133,
+   "base_rate": 0.5219329460269115,
+   "label": 1,
+   "model_version": "v1"
+  },
+  {
+   "slot_utc": "2019-07-13T00:00:00Z",
+   "forecast": 0.9742481791455521,
+   "base_rate": 0.5214511846954644,
+   "label": 1,
+   "model_version": "v1"
+  },
+  {
+   "slot_utc": "2019-07-13T06:00:00Z",
+   "forecast": 0.9265415888144646,
+   "base_rate": 0.5204986583045046,
+   "label": 1,
+   "model_version": "v1"
+  },
+  {
+   "slot_utc": "2019-07-13T12:00:00Z",
+   "forecast": 0.943847544245699,
+   "base_rate": 0.5214264634381804,
+   "label": 1,
+   "model_version": "v1"
+  },
+  {
+   "slot_utc": "2019-07-13T18:00:00Z",
+   "forecast": 0.9347199301628154,
+   "base_rate": 0.5209442602158135,
+   "label": 1,
+   "model_version": "v1"
+  },
+  {
+   "slot_utc": "2019-07-14T00:00:00Z",
+   "forecast": 0.9457536308603222,
+   "base_rate": 0.5232764973056618,
+   "label": 1,
+   "model_version": "v1"
+  },
+  {
+   "slot_utc": "2019-07-14T06:00:00Z",
+   "forecast": 0.9337706053856784,
+   "base_rate": 0.5232641214347168,
+   "label": 1,
+   "model_version": "v1"
+  },
+  {
+   "slot_utc": "2019-07-14T12:00:00Z",
+   "forecast": 0.9367459986526921,
+   "base_rate": 0.5241863499626587,
+   "label": 1,
+   "model_version": "v1"
+  },
+  {
+   "slot_utc": "2019-07-14T18:00:00Z",
+   "forecast": 0.9305195074920994,
+   "base_rate": 0.5246405771649274,
+   "label": 1,
+   "model_version": "v1"
+  },
+  {
+   "slot_utc": "2019-07-15T00:00:00Z",
+   "forecast": 0.9426132602192001,
+   "base_rate": 0.525094338961771,
+   "label": 1,
+   "model_version": "v1"
+  },
+  {
+   "slot_utc": "2019-07-15T06:00:00Z",
+   "forecast": 0.9441326945004129,
+   "base_rate": 0.525547635861499,
+   "label": 1,
+   "model_version": "v1"
+  },
+  {
+   "slot_utc": "2019-07-15T12:00:00Z",
+   "forecast": 0.9490820611307219,
+   "base_rate": 0.5264652388516511,
+   "label": 1,
+   "model_version": "v1"
+  },
+  {
+   "slot_utc": "2019-07-15T18:00:00Z",
+   "forecast": 0.9383474365463481,
+   "base_rate": 0.5264528369999026,
+   "label": 1,
+   "model_version": "v1"
+  },
+  {
+   "slot_utc": "2019-07-16T00:00:00Z",
+   "forecast": 0.9480030668590307,
+   "base_rate": 0.5278319901153574,
+   "label": 1,
+   "model_version": "v1"
+  },
+  {
+   "slot_utc": "2019-07-16T06:00:00Z",
+   "forecast": 0.9555865754130136,
+   "base_rate": 0.5292070303934631,
+   "label": 1,
+   "model_version": "v1"
+  },
+  {
+   "slot_utc": "2019-07-16T12:00:00Z",
+   "forecast": 0.9422036426572628,
+   "base_rate": 0.5287325790265367,
+   "label": 1,
+   "model_version": "v1"
+  },
+  {
+   "slot_utc": "2019-07-16T18:00:00Z",
+   "forecast": 0.9380634487210137,
+   "base_rate": 0.5287201590493176,
+   "label": 1,
+   "model_version": "v1"
+  },
+  {
+   "slot_utc": "2019-07-17T00:00:00Z",
+   "forecast": 0.9511943713792136,
+   "base_rate": 0.5310133089958753,
+   "label": 1,
+   "model_version": "v1"
+  },
+  {
+   "slot_utc": "2019-07-17T06:00:00Z",
+   "forecast": 0.9430697131072684,
+   "base_rate": 0.531000870295099,
+   "label": 1,
+   "model_version": "v1"
+  },
+  {
+   "slot_utc": "2019-07-17T12:00:00Z",
+   "forecast": 0.9378935714195559,
+   "base_rate": 0.5314481829707155,
+   "label": 1,
+   "model_version": "v1"
+  },
+  {
+   "slot_utc": "2019-07-17T18:00:00Z",
+   "forecast": 0.9525237334312272,
+   "base_rate": 0.5323538837945005,
+   "label": 1,
+   "model_version": "v1"
+  }
+ ],
+ "checks": {
+  "slots": 56,
+  "quoted_values_equal": true,
+  "quoted": {
+   "2019-07-04T12:00:00Z": 0.017,
+   "2019-07-04T18:00:00Z": 0.574
+  }
+ },
+ "sources_sha256": {
+  "out/export/p5d-d1-after/seismic/side/uc3_evaluation/dt=2019-07-01/part-p5-backtest-d1-b000035.avro": "1cbabf8699961106db408481ac9eacb0fd458d91316e48125d91c4926f19550f",
+  "out/export/p5d-d1-after/seismic/side/uc3_evaluation/dt=2019-07-02/part-p5-backtest-d1-b000035.avro": "5ab1dd9940b623cd137a5e5bc23cd5bac1c3ab8688cfb35d1efd66cde2feda5b",
+  "out/export/p5d-d1-after/seismic/side/uc3_evaluation/dt=2019-07-03/part-p5-backtest-d1-b000035.avro": "6e45bd3e8b76009f5207422009c920cfccb309b9b62de9d1ff2f4f2ec1759da8",
+  "out/export/p5d-d1-after/seismic/side/uc3_evaluation/dt=2019-07-03/part-p5-backtest-d1-b000036.avro": "71c305a6cb471b1b345dec5ef41ab53eaf3e8dda3ed2d7232c63e9df008aece9",
+  "out/export/p5d-d1-after/seismic/side/uc3_evaluation/dt=2019-07-04/part-p5-backtest-d1-b000036.avro": "0056238efd9344d5b96eebe0dfcf0ea757a1a281eaa1bbb6cf1571dc1a478bb1",
+  "out/export/p5d-d1-after/seismic/side/uc3_evaluation/dt=2019-07-05/part-p5-backtest-d1-b000036.avro": "91a75567e4b43cccfa12841d129ccf85431b8541d822a4ae1960c4821b9e7e56",
+  "out/export/p5d-d1-after/seismic/side/uc3_evaluation/dt=2019-07-06/part-p5-backtest-d1-b000036.avro": "4533293c3aebd2d0fb6d8b8188bdfbfc064c35925fcf0161b435d86567c9790d",
+  "out/export/p5d-d1-after/seismic/side/uc3_evaluation/dt=2019-07-07/part-p5-backtest-d1-b000036.avro": "e50da1717ed3dc44c587e73825629dbd005a4c505e68bf18c5c68005fdf9f826",
+  "out/export/p5d-d1-after/seismic/side/uc3_evaluation/dt=2019-07-08/part-p5-backtest-d1-b000036.avro": "da3fe953447ba353ad58e8a30f044eabc9c2f97bb4e747815c7df7886c238412",
+  "out/export/p5d-d1-after/seismic/side/uc3_evaluation/dt=2019-07-09/part-p5-backtest-d1-b000036.avro": "6114656d9d0c7f415edc0198e4723debed5db0f01b5f830af15a6ef38a3e4082",
+  "out/export/p5d-d1-after/seismic/side/uc3_evaluation/dt=2019-07-10/part-p5-backtest-d1-b000036.avro": "88626ba63bad7329273f96bd4c496ed73ecdfe81f82e5e73140e3a42283e2d95",
+  "out/export/p5d-d1-after/seismic/side/uc3_evaluation/dt=2019-07-11/part-p5-backtest-d1-b000036.avro": "2778ee30527d032c9eeade619f47a74ffc4d0a3fdbe06514c0e793ead1b9694a",
+  "out/export/p5d-d1-after/seismic/side/uc3_evaluation/dt=2019-07-12/part-p5-backtest-d1-b000036.avro": "73a482fb2491850e89b7829d6bfbb9691337adb2e4c75a765ec267fedf7613f1",
+  "out/export/p5d-d1-after/seismic/side/uc3_evaluation/dt=2019-07-13/part-p5-backtest-d1-b000036.avro": "06f83e88f2162d4f97aaa0e287133644d43f52f9f3f49c7626b5746d77ec2254",
+  "out/export/p5d-d1-after/seismic/side/uc3_evaluation/dt=2019-07-14/part-p5-backtest-d1-b000036.avro": "ef499e73284f613a7ff88ada1441cd1ac43841041a99d585dc20d01535b6e81e",
+  "out/export/p5d-d1-after/seismic/side/uc3_evaluation/dt=2019-07-15/part-p5-backtest-d1-b000036.avro": "d1cab7dd62c18d1bb423166a238ac532b8a65d58fe253f399e455c8db7fa6022",
+  "out/export/p5d-d1-after/seismic/side/uc3_evaluation/dt=2019-07-16/part-p5-backtest-d1-b000036.avro": "9885cff1604959eb72d94cc8fe769429d723726943ccf2f2839dee6b2b75d39a",
+  "out/export/p5d-d1-after/seismic/side/uc3_evaluation/dt=2019-07-17/part-p5-backtest-d1-b000036.avro": "0c49575be0855b4fd0b0607c8fdd6c464abce85a49048b1ffeffe8695c135022",
+  "out/export/p5d-d1-after/seismic/side/uc3_evaluation/dt=2019-07-18/part-p5-backtest-d1-b000036.avro": "a355a12d190fd3f3435eba9c0559f1373fec37747025008de53f8c4814baf2e9",
+  "out/export/p5d-d1-after/seismic/side/uc3_evaluation/dt=2019-07-19/part-p5-backtest-d1-b000036.avro": "2474757e6d2a3b3690b499ce11782408f7fa58cdcf4e920a8335a70a0e0ed354",
+  "out/export/p5d-d1-after/seismic/side/uc3_evaluation/dt=2019-07-20/part-p5-backtest-d1-b000036.avro": "43dbb9ef3be07b0df5a2e8986382b702fe7acb4efdff307d9a31c61433f8b466",
+  "out/export/p5d-d1-after/seismic/side/uc3_evaluation/dt=2019-07-21/part-p5-backtest-d1-b000036.avro": "c51e9c5fdf8d7bb1698bfba40f0476ad2ec0a7e5ea9b484cad7ee870059b9e82",
+  "out/export/p5d-d1-after/seismic/side/uc3_evaluation/dt=2019-07-22/part-p5-backtest-d1-b000036.avro": "05ab21ca9b9defff75f27592cee9536c3cb9fac9710569b5da0ab667a0d9e661",
+  "out/export/p5d-d1-after/seismic/side/uc3_evaluation/dt=2019-07-22/part-p5-backtest-d1-b000037.avro": "7f96caa9a3f8a902b9c046a706ffc0626849399794042ea7e039923f76a9f896",
+  "out/export/p5d-d1-after/seismic/side/uc3_evaluation/dt=2019-07-23/part-p5-backtest-d1-b000037.avro": "14f1fac757852aea28ab6ff114fdf50cc1487fd08d368c51ae50312c6ed7d5f7",
+  "out/export/p5d-d1-after/seismic/side/uc3_evaluation/dt=2019-07-24/part-p5-backtest-d1-b000037.avro": "e9a0d2306afdaf5152d43864b31f81d3bfbaa661dea66eb35b3ec5069c8b54cf",
+  "out/export/p5d-d1-after/seismic/side/uc3_evaluation/dt=2019-07-25/part-p5-backtest-d1-b000037.avro": "ff0efcd09c51e140371dbac7cd8818a82738ab0ec4c66dcf8cabc53f0d39b234",
+  "out/export/p5d-d1-after/seismic/side/uc3_evaluation/dt=2019-07-26/part-p5-backtest-d1-b000037.avro": "353e3f4aa48bd7a8eac842f7339322c879256ce859d0a92010b17d20117e1a5c",
+  "out/export/p5d-d1-after/seismic/side/uc3_evaluation/dt=2019-07-27/part-p5-backtest-d1-b000037.avro": "02a0a01e76c36e50da974763c1a4130793020dee46ca12f2a1503b864f9e5c28",
+  "out/export/p5d-d1-after/seismic/side/uc3_evaluation/dt=2019-07-28/part-p5-backtest-d1-b000037.avro": "a3c32cb7e4591691158420f2f6dce6e67c3a17c8af0e1a6c33834ac998dd63f8",
+  "out/export/p5d-d1-after/seismic/side/uc3_evaluation/dt=2019-07-29/part-p5-backtest-d1-b000037.avro": "c46accb781fe3855fd77c0f670bfcf0bc4bfd3c9cb8d2528a7c5ab79e9a11ec5",
+  "out/export/p5d-d1-after/seismic/side/uc3_evaluation/dt=2019-07-30/part-p5-backtest-d1-b000037.avro": "842f62ff363242c72484f6176b534948710749584b45fd859e551a80cc4812a4",
+  "out/export/p5d-d1-after/seismic/side/uc3_evaluation/dt=2019-07-31/part-p5-backtest-d1-b000037.avro": "d73c162cebf6d3414a3ef684c65d5919838a332628bceb763c82f6f88de22493",
+  "course-assets-v1/data/catalog_feed.csv": "b99eef7d270b2e9af2c0522f763c49981017661c3478a31ad70c5cc2b272ca8e"
+ }
+}

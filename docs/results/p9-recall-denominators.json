@@ -1,0 +1,348 @@
+{
+ "what": "pick denominators of the UC1 recalls in the report against the picks of all stations of each run",
+ "generated_by": "scripts/p9_recall_denominators.py",
+ "scorer_rule": "course-assets-v1/scorer/scorer.py uc1(), lines 107-108: only picks of stations with at least one TRIGGER_ON in the run are counted",
+ "runs": [
+  {
+   "section": "6 UC1, Dev day",
+   "run_id": "p2-uc1-live-dev-a",
+   "stations_of_the_run": "5 Dev stations",
+   "window": [
+    "2019-07-06T00:00:00Z",
+    "2019-07-07T00:00:00Z"
+   ],
+   "scorer_picks": 5972,
+   "scorer_matched": 2295,
+   "scorer_recall": 0.3843,
+   "picks_of_all_stations_of_the_run": 5972,
+   "equal": true
+  },
+  {
+   "section": "6 UC1 and Appendix A, 14 days",
+   "run_id": "p7-exp1b-0704-live",
+   "stations_of_the_run": "40 stations",
+   "window": [
+    "2019-07-04T00:00:00Z",
+    "2019-07-05T00:00:00Z"
+   ],
+   "scorer_picks": 10316,
+   "scorer_matched": 3817,
+   "scorer_recall": 0.37,
+   "picks_of_all_stations_of_the_run": 10316,
+   "equal": true
+  },
+  {
+   "section": "6 UC1 and Appendix A, 14 days",
+   "run_id": "p7-exp1b-0705-live",
+   "stations_of_the_run": "40 stations",
+   "window": [
+    "2019-07-05T00:00:00Z",
+    "2019-07-06T00:00:00Z"
+   ],
+   "scorer_picks": 39693,
+   "scorer_matched": 12984,
+   "scorer_recall": 0.3271,
+   "picks_of_all_stations_of_the_run": 39693,
+   "equal": true
+  },
+  {
+   "section": "6 UC1 and Appendix A, 14 days",
+   "run_id": "p7-exp1b-0706-live",
+   "stations_of_the_run": "40 stations",
+   "window": [
+    "2019-07-06T00:00:00Z",
+    "2019-07-07T00:00:00Z"
+   ],
+   "scorer_picks": 25175,
+   "scorer_matched": 10699,
+   "scorer_recall": 0.425,
+   "picks_of_all_stations_of_the_run": 25175,
+   "equal": true
+  },
+  {
+   "section": "6 UC1 and Appendix A, 14 days",
+   "run_id": "p7-exp1c-0707-live",
+   "stations_of_the_run": "40 stations",
+   "window": [
+    "2019-07-07T00:00:00Z",
+    "2019-07-08T00:00:00Z"
+   ],
+   "scorer_picks": 15998,
+   "scorer_matched": 8125,
+   "scorer_recall": 0.5079,
+   "picks_of_all_stations_of_the_run": 15998,
+   "equal": true
+  },
+  {
+   "section": "6 UC1 and Appendix A, 14 days",
+   "run_id": "p8-0708-live",
+   "stations_of_the_run": "40 stations",
+   "window": [
+    "2019-07-08T00:00:00Z",
+    "2019-07-09T00:00:00Z"
+   ],
+   "scorer_picks": 17004,
+   "scorer_matched": 8394,
+   "scorer_recall": 0.4936,
+   "picks_of_all_stations_of_the_run": 17004,
+   "equal": true
+  },
+  {
+   "section": "6 UC1 and Appendix A, 14 days",
+   "run_id": "p8-0709-live",
+   "stations_of_the_run": "40 stations",
+   "window": [
+    "2019-07-09T00:00:00Z",
+    "2019-07-10T00:00:00Z"
+   ],
+   "scorer_picks": 18569,
+   "scorer_matched": 8638,
+   "scorer_recall": 0.4652,
+   "picks_of_all_stations_of_the_run": 18569,
+   "equal": true
+  },
+  {
+   "section": "6 UC1 and Appendix A, 14 days",
+   "run_id": "p8-0710-live",
+   "stations_of_the_run": "40 stations",
+   "window": [
+    "2019-07-10T00:00:00Z",
+    "2019-07-11T00:00:00Z"
+   ],
+   "scorer_picks": 18716,
+   "scorer_matched": 8743,
+   "scorer_recall": 0.4671,
+   "picks_of_all_stations_of_the_run": 18716,
+   "equal": true
+  },
+  {
+   "section": "6 UC1 and Appendix A, 14 days",
+   "run_id": "p8-0711-live",
+   "stations_of_the_run": "40 stations",
+   "window": [
+    "2019-07-11T00:00:00Z",
+    "2019-07-12T00:00:00Z"
+   ],
+   "scorer_picks": 14680,
+   "scorer_matched": 7461,
+   "scorer_recall": 0.5082,
+   "picks_of_all_stations_of_the_run": 14680,
+   "equal": true
+  },
+  {
+   "section": "6 UC1 and Appendix A, 14 days",
+   "run_id": "p8-0712-live",
+   "stations_of_the_run": "40 stations",
+   "window": [
+    "2019-07-12T00:00:00Z",
+    "2019-07-13T00:00:00Z"
+   ],
+   "scorer_picks": 13964,
+   "scorer_matched": 7184,
+   "scorer_recall": 0.5145,
+   "picks_of_all_stations_of_the_run": 13964,
+   "equal": true
+  },
+  {
+   "section": "6 UC1 and Appendix A, 14 days",
+   "run_id": "p8-0713-live",
+   "stations_of_the_run": "40 stations",
+   "window": [
+    "2019-07-13T00:00:00Z",
+    "2019-07-14T00:00:00Z"
+   ],
+   "scorer_picks": 9691,
+   "scorer_matched": 5868,
+   "scorer_recall": 0.6055,
+   "picks_of_all_stations_of_the_run": 9691,
+   "equal": true
+  },
+  {
+   "section": "6 UC1 and Appendix A, 14 days",
+   "run_id": "p8-0714-live",
+   "stations_of_the_run": "40 stations",
+   "window": [
+    "2019-07-14T00:00:00Z",
+    "2019-07-15T00:00:00Z"
+   ],
+   "scorer_picks": 8496,
+   "scorer_matched": 5380,
+   "scorer_recall": 0.6332,
+   "picks_of_all_stations_of_the_run": 8496,
+   "equal": true
+  },
+  {
+   "section": "6 UC1 and Appendix A, 14 days",
+   "run_id": "p8b-0715-live",
+   "stations_of_the_run": "40 stations",
+   "window": [
+    "2019-07-15T00:00:00Z",
+    "2019-07-16T00:00:00Z"
+   ],
+   "scorer_picks": 8339,
+   "scorer_matched": 5257,
+   "scorer_recall": 0.6304,
+   "picks_of_all_stations_of_the_run": 8339,
+   "equal": true
+  },
+  {
+   "section": "6 UC1 and Appendix A, 14 days",
+   "run_id": "p8-0716-live",
+   "stations_of_the_run": "40 stations",
+   "window": [
+    "2019-07-16T00:00:00Z",
+    "2019-07-17T00:00:00Z"
+   ],
+   "scorer_picks": 7755,
+   "scorer_matched": 4992,
+   "scorer_recall": 0.6437,
+   "picks_of_all_stations_of_the_run": 7755,
+   "equal": true
+  },
+  {
+   "section": "6 UC1 and Appendix A, 14 days",
+   "run_id": "p8-0717-live",
+   "stations_of_the_run": "40 stations",
+   "window": [
+    "2019-07-17T00:00:00Z",
+    "2019-07-18T00:00:00Z"
+   ],
+   "scorer_picks": 8167,
+   "scorer_matched": 4986,
+   "scorer_recall": 0.6105,
+   "picks_of_all_stations_of_the_run": 8167,
+   "equal": true
+  },
+  {
+   "section": "11 Experiment 2",
+   "run_id": "p7i-a-j0l1r1",
+   "stations_of_the_run": "40 stations",
+   "window": [
+    "2019-07-06T02:45:00Z",
+    "2019-07-06T03:45:00Z"
+   ],
+   "scorer_picks": 1084,
+   "scorer_matched": 358,
+   "scorer_recall": 0.3303,
+   "picks_of_all_stations_of_the_run": 1084,
+   "equal": true
+  },
+  {
+   "section": "11 Experiment 2",
+   "run_id": "p7i-a-j0l5r1",
+   "stations_of_the_run": "40 stations",
+   "window": [
+    "2019-07-06T02:45:00Z",
+    "2019-07-06T03:45:00Z"
+   ],
+   "scorer_picks": 1084,
+   "scorer_matched": 358,
+   "scorer_recall": 0.3303,
+   "picks_of_all_stations_of_the_run": 1084,
+   "equal": true
+  },
+  {
+   "section": "11 Experiment 2",
+   "run_id": "p7i-b-j5l1r1",
+   "stations_of_the_run": "40 stations",
+   "window": [
+    "2019-07-06T02:45:00Z",
+    "2019-07-06T03:45:00Z"
+   ],
+   "scorer_picks": 92,
+   "scorer_matched": 10,
+   "scorer_recall": 0.1087,
+   "picks_of_all_stations_of_the_run": 1084,
+   "equal": false
+  },
+  {
+   "section": "11 Experiment 2",
+   "run_id": "p7i-b-j5l5r1",
+   "stations_of_the_run": "40 stations",
+   "window": [
+    "2019-07-06T02:45:00Z",
+    "2019-07-06T03:45:00Z"
+   ],
+   "scorer_picks": 1084,
+   "scorer_matched": 358,
+   "scorer_recall": 0.3303,
+   "picks_of_all_stations_of_the_run": 1084,
+   "equal": true
+  },
+  {
+   "section": "12 Experiment 3",
+   "run_id": "p7-exp1b-0706-live",
+   "stations_of_the_run": "40 stations",
+   "window": [
+    "2019-07-06T00:00:00Z",
+    "2019-07-07T00:00:00Z"
+   ],
+   "scorer_picks": 25175,
+   "scorer_matched": 10699,
+   "scorer_recall": 0.425,
+   "picks_of_all_stations_of_the_run": 25175,
+   "equal": true
+  },
+  {
+   "section": "12 Experiment 3",
+   "run_id": "p7k-b-r2",
+   "stations_of_the_run": "40 stations",
+   "window": [
+    "2019-07-06T00:00:00Z",
+    "2019-07-07T00:00:00Z"
+   ],
+   "scorer_picks": 25175,
+   "scorer_matched": 11291,
+   "scorer_recall": 0.4485,
+   "picks_of_all_stations_of_the_run": 25175,
+   "equal": true
+  },
+  {
+   "section": "12 Experiment 3",
+   "run_id": "p7k-b-v2",
+   "stations_of_the_run": "40 stations",
+   "window": [
+    "2019-07-06T00:00:00Z",
+    "2019-07-07T00:00:00Z"
+   ],
+   "scorer_picks": 25175,
+   "scorer_matched": 11291,
+   "scorer_recall": 0.4485,
+   "picks_of_all_stations_of_the_run": 25175,
+   "equal": true
+  }
+ ],
+ "runs_checked": 22,
+ "runs_where_the_denominator_differs": [
+  "p7i-b-j5l1r1"
+ ],
+ "differing_run_detail": {
+  "run_id": "p7i-b-j5l1r1",
+  "stations_with_a_trigger_on": {
+   "CI.AVM..HHZ": 15,
+   "CI.DAW..HHZ": 22,
+   "CI.FDR..HHZ": 9,
+   "CI.POR..HHZ": 10,
+   "CI.WBM..HHZ": 15
+  },
+  "stations_with_a_trigger_on_n": 5,
+  "picks_of_those_stations": 92,
+  "stations_with_picks_in_the_hour": 40,
+  "scorer_matched": 10,
+  "scorer_picks": 92,
+  "recall_on_all_picks_own_calculation": 0.009,
+  "recall_on_all_picks_note": "our own calculation: the scorer's matched count over the picks of all 40 stations; not a scorer figure",
+  "export_files": 39
+ },
+ "not_affected_by_the_rule": {
+  "uc2_catalog_recall_m2_5_within_100km": "denominator = catalog events M >= 2.5 within 100 km of the array centre (scorer.py lines 180-183)",
+  "uc4_hits_misses": "event set = catalog events M >= 4 within 100 km (scorer.py line 261)",
+  "uc1_dev_day_hourly_recall_0_54_0_63": "own analysis (src/replay/diagnose_uc1.py line 97: picks of every station with a trigger record in the day); all 5 Dev stations triggered that day"
+ },
+ "sources_sha256": {
+  "course-assets-v1/data/picks_2019-07-04_17.csv": "605975004deefa403e1a64a90b0a90e5c1def23ea19d2ced975051097672bed1",
+  "course-assets-v1/data/manifest.csv": "bb0c5ff51142c5112afbeca444a163e03a7907768da261524556335c07f385d6",
+  "course-assets-v1/data/stations.csv": "d8a96b816715e49581f0b8aacb4b5833e0488d78b586e5568cb873fc37b546dc",
+  "course-assets-v1/scorer/scorer.py": "464f4e5caa18123e00c47c0efc2e17a7e5f64f4f125429991fd1236a9e3b67f0"
+ }
+}

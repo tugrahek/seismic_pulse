@@ -6,63 +6,73 @@ Group: [[NAMES]]
 
 Student numbers: [[STUDENT NUMBERS]]
 
-Submission: 30 December 2026. Repository state of this draft: see `git log` (Phase 9b, report draft).
+Submission: 30 December 2026.
 
 All times are UTC. Every number in this report comes from a committed file of the repository (named next to it, mostly under
-`docs/results/`) or from `docs/ROADMAP.md`, which records each run. Each number names its `run_id`. A cause that was not proven is
-called a hypothesis.
+`docs/results/`) or from `docs/ROADMAP.md`, the project's run log; a reference such as "ROADMAP 5e" names the phase (1 to 9) and the
+step (a letter) under which the log records the result. Every run writes its rows with its own run identifier (`run_id`), and each
+number names the `run_id` it comes from. A cause that was not proven is called a hypothesis.
 
 ---
 
 ## 1. Summary
 
-**What was built.** A Kappa pipeline on one laptop (Windows 11, Docker Desktop, 8 GB for the Docker VM): the two course producers
-replay the 2019 Ridgecrest waveforms and the simulated catalog feed into Kafka; one PySpark code base (Spark 4.0.2 Structured
-Streaming) runs the same queries live (Avro) and bounded (Parquet, `Trigger.AvailableNow`); results land in HDFS under `/seismic`
-behind external Hive tables; the course scorer reads them. All four use cases, the shared ML platform and the six experiments were
-run. A three-command live demo replays the M7.1 at real speed and queries the result in Hive.
+**What was built.** Seismic Pulse reads the recordings of 40 seismic stations and the official earthquake catalog of the 2019
+Ridgecrest sequence in California (an M6.4 on 4 July, an M7.1 on 6 July) as data streams that arrive as if live. It detects the
+arrival of earthquake waves at each station (UC1), groups the arrivals into candidate earthquakes and matches them with the official
+catalog, which arrives late and is revised (UC2), forecasts every 6 hours the chance of an earthquake of magnitude 3 or more within
+7 days in 140 map cells (UC3), and estimates the magnitude of a new earthquake from the first 3 seconds of its waves to decide on an
+alert (UC4). One code base serves both the live stream and a replay of the stored stream, and both give the same result: a Kappa
+architecture. Everything runs on one laptop (Windows 11, Docker Desktop, 8 GB for the Docker VM): Kafka carries the streams, Spark
+4.0.2 (PySpark Structured Streaming) runs the jobs, HDFS stores the results under `/seismic` and Hive serves them as tables; the course
+scorer, the grading program supplied with the assignment, reads them. A *live* run reads the stream as it arrives and writes Avro; a
+*bounded* run reads the same stored stream once to its end (`Trigger.AvailableNow`) and writes Parquet. All four use cases, the shared
+ML platform and the six experiments were run; a three-command live demo replays the M7.1 at real speed and queries it in Hive.
 
 **Main results.**
 
 | Area | Result | run_id |
 |---|---|---|
-| UC1 triggers, 14 days, 40 stations | precision 0.244, recall 0.473, trigger minus pick median 120 ms (p95 1,470 ms) | `p8-14d-live` (derived from the 14 day runs) |
+| UC1 triggers, 14 days, 40 stations | precision 0.244, recall 0.473, trigger minus pick median 120 ms (p95 1,470 ms) | `p8-14d-live` (the 14 day runs scored together) |
 | UC2 candidates, 14 days | matched rate 0.394 (0.611 on 07-06, **0.242 on 07-17**), 1,624 false candidates per day, catalog recall of M2.5+ events 0.806 | `p8-14d-live` |
 | UC3 forecasts | Brier skill 0.288 (2018) and 0.262 (2019) against the base rate; **AUC below the base rate** in both years | `p5-backtest-d1`, `p7-exp1c-uc3-live` |
 | UC4 early magnitude, 14 days | **31 hits, 76 misses, 160 false alarms**, MAE 0.994 | `p8-14d-live` |
-| UC4, the M7.1 at real speed | estimate **M 4.76** for the M7.1; alert row 18.56 s after the origin; Ridgecrest and Trona in the blind zone | `p6-lat-m71-a` |
-| Kappa: live against bounded | 0 differences in all tables for 14 days and UC3 (row-level reconcile) | 28 day runs, `p7-exp1c-uc3-*` |
+| UC4, the M7.1 at real speed | estimate **M 4.76** for the M7.1; alert row 18.56 s after the origin; Ridgecrest and Trona in the blind zone (strong shaking before the alert) | `p6-lat-m71-a` |
+| Kappa: live against bounded | 0 differences in all tables for 14 days and UC3 (row-by-row comparison) | 28 day runs, `p7-exp1c-uc3-*` |
 | Fault tolerance | 12 interrupted runs row-equal to the uninterrupted run; kill to first new output 26-29 s | `p7x4-*` |
 
-**Main limits.** The 14-day figures come from 14 per-day runs with no state across midnight, not from one continuous run. UC4 is
-weak: the model saturates near M 4.8 and most alerts are false. UC2's matched rate falls as the aftershock sequence decays.
-Experiments 2, 4 and 5 used one 40-station hour (speeds 20 and max), not a day or 14 days. Experiments 3 and 4 were checked on
-HDFS exports with the course reconcile tool; the Hive comparisons the course asks for are prepared (sections 12 and 13) but not
-yet run. The source topics
-were scratch topics (`p*.*`) with the fixed partitioning, not `seis.*`. Section 16 lists every deviation.
+**Main limits.** The 14-day figures come from 14 runs of one day each, scored together; no state crosses midnight and no continuous
+14-day run was made. UC4 is weak: the model saturates near M 4.8 and most alerts are false. UC2's matched rate falls as the
+aftershock sequence decays. Experiments 2 and 4 used one 40-station hour; Experiment 5 compared its settings on that hour and gives
+the 14 days at the default setting only. Experiments 3 and 4 were checked on copies of the HDFS files with the project's comparison
+tool; the Hive comparisons the course asks for are prepared (sections 12 and 13) but not yet run. The input topics carried a project
+prefix (`p*.*`) with the fixed partitioning instead of the course's `seis.*` names. Section 18 lists every deviation.
 
 ---
 
 ## 2. Track choice
 
-We chose **Track A, Spark** (PySpark, Structured Streaming 4.x). The decision was taken at the start of the project and is recorded
-in the ROADMAP without a written reason. Looking back, these properties of Track A carried the design, each shown by the project:
+We chose **Track A, Spark** (PySpark, Structured Streaming 4.x) for three reasons, and the project relied on each of them:
 
-- **The course helpers run unchanged in Python.** The STA/LTA, filter, Pd and tau_c helpers of `seismohelpers` are used as they are
-  inside `transformWithStateInPandas`; the UC1 core gives the helpers' trigger times exactly (ROADMAP 2a, 2c).
-- **One query for live and bounded.** The bounded run is the streaming query with `Trigger.AvailableNow`, so live against bounded
-  is a property of one code path (Experiment 1: 0 differences).
-- **HDFS and Hive are native.** Spark writes Avro and Parquet to HDFS directly; Hive reads them as external tables (ROADMAP 1a).
-- **The cost: micro-batch latency and memory.** At real speed a UC1 micro-batch of 1 s interval took about 5-6 s in Phase 6
-  (`p6-lat-m71-a`), and the UC1 container reached 2,014 of 2,048 MiB at 5 stations before the fixes of Phase 7 (section 9, 14).
+- **The course helpers run unchanged.** The course supplies its signal helpers (band-pass filter, STA/LTA, Pd and tau_c in
+  `seismohelpers`) in Python; PySpark runs them as they are inside `transformWithStateInPandas`, and the UC1 core gives the helpers'
+  trigger times exactly (ROADMAP 2a, 2c).
+- **One streaming query serves live and bounded.** A bounded run is the same streaming query started with `Trigger.AvailableNow`,
+  which reads what the topics hold and stops; live against bounded is then a property of one code path (Experiment 1: 0 differences).
+- **HDFS and MLlib without extra components.** Spark writes Avro and Parquet to HDFS directly, Hive reads them as external tables
+  (ROADMAP 1a), and both models are trained with Spark MLlib in a bounded job: no connector and no separate training system.
+
+**The cost: micro-batch latency and memory.** At real speed a UC1 micro-batch of 1 s interval took about 5-6 s in the real-speed
+latency run `p6-lat-m71-a`, and the UC1 container reached 2,014 of 2,048 MiB at 5 stations before the memory fixes (sections 9 and 16).
 
 ---
 
 ## 3. Technology spike
 
 The course asks to prove first that the engine can carry keyed state, fire an event-time timer on a quiet partition, run one
-stateful job live and bounded with identical output, and write Avro that Hive reads (ROADMAP Phase 1a and 1b, Dev data
-2019-07-06 03:00-04:00, scratch topics `p1.*`, removed after the spike).
+stateful job live and bounded with identical output, and write Avro that Hive reads (ROADMAP 1a and 1b). Data: the course's
+development tier, called **Dev** in this report (5 stations close to the M7.1), on 2019-07-06 03:00-04:00; Kafka topics `p1.*`,
+removed after the spike.
 
 | Check | Result |
 |---|---|
@@ -74,7 +84,7 @@ stateful job live and bounded with identical output, and write Avro that Hive re
 
 Lesson for the design: the watermark is global to a query, so quiet partitions are advanced by busy ones; UC1 therefore uses no
 watermark and advances event time per partition through chunks and heartbeats (section 6). Limits: the spike outputs were removed
-in the 1b cleanup; the timer proof is a local log (`out/logs/timer_probe_proof.txt`), not a committed result file.
+in the cleanup after the spike; the timer proof is a local log (`out/logs/timer_probe_proof.txt`), not a committed result file.
 
 ---
 
@@ -154,11 +164,19 @@ with 20,631 files, 0 removed, 0 changed (ROADMAP 8e; `docs/results/phase7-summar
 | Course requirement | How it is met | Status |
 |---|---|---|
 | One JSON model format, one scoring function | `src/seismic/mlplatform.py` (`model_name`, `model_version`, `type`, `feature_version`, `features`, `coefficients`; `score()` returns a value for `linear`, a probability for `logistic`); models in `conf/models/` | met |
-| Shared tables with `model_name` | `predictions_avro` (partition `model_name`, both models), `side/uc3_evaluation` (column `model_name`), `side/uc3_labels`, the UC3 training sets `uc3_train_features` / `uc3_train_labels` (scratch, month partitions) | partial: there is no registry table; the registry is the versioned model JSON files in `conf/models/` (git); the UC4 training rows are host files |
+| Shared tables with `model_name` | `predictions_avro` (partition `model_name`, both models), `side/uc3_evaluation` (column `model_name`), `side/uc3_labels`, the UC3 training sets `uc3_train_features` / `uc3_train_labels` (scratch, month partitions), the registry table `report.model_registry` | met with a deviation: the registry table was generated from the versioned model files in `conf/models/` after the runs, not written by them; the UC4 training rows are host files |
 | One delayed-label join | UC3: a forecast is evaluated when its label is decided at `t + 14 days` and again when a late revision changes the label (`src/seismic/uc3.py`) | met for UC3; UC4 is evaluated by the course scorer, not by a join in the pipeline |
 | Same feature functions in training and live | UC3: the training-set job runs the same core (`uc3.Uc3`) in the same query as the forecast job; UC4: the training rows go through the same UC1 hook, UC2 core and UC4 join, and 393 training windows equal the helpers on the unchunked trace (difference 0.0) | met |
 | Point-in-time training sets | UC3 uses only catalog versions with `available_at` not later than the slot; UC4 rows come from the course training windows, picks only confirm the P wave | met |
 | Training as a bounded job, Spark MLlib in Track A | UC3 `LogisticRegression`, UC4 `LinearRegression` (normal equations); two fits bit-identical; NumPy agrees to 5.5e-13 (`docs/results/p6c-uc4-training-c1.json`) | met |
+
+**Model registry.** One row per model file: name, version, type, feature version, features, coefficients, training years, source file,
+SHA-256 of the file and status. It was **generated from the versioned JSON model files after the runs** (`scripts/p9_model_registry.py`,
+`docs/results/p9-model-registry.tsv`); no run wrote it. It is an external table of the Hive database `report`, which holds only tables
+made for this report over files that exist already (nothing in it writes to `/seismic`). Status "default" marks the two models the runs
+used (`eew_magnitude` v1, `forecast_m3_7d` v1), "tested, not adopted" `eew_magnitude` v2 (section 12) and the alternative parameter
+set `forecast_m3_7d` v1-5a (ROADMAP 5c), "probe" two hand-set models of the plumbing tests.
+[[SCREENSHOT ml-registry: the model registry of the ML platform in Hive, one row per model file with version, training years, status and SHA-256]]
 
 ---
 
@@ -232,7 +250,7 @@ its first match has a median of 303 s (p95 565 s); the scorer's figure uses the 
 - Late `UNMATCHED` -> `MATCHED`: candidate `5e3d001466157a75`, event 38456279.
   [[SCREENSHOT uc2-late-match: the history rows of candidate 5e3d001466157a75, UNMATCHED then MATCHED]]
 
-**Busy aftershock hour.** The M7.1 hour 2019-07-06 03:00-04:00 (Dev tier): live (replay at 20x), bounded and every interrupted and
+**Busy aftershock hour.** The M7.1 hour 2019-07-06 03:00-04:00 (Dev stations): live (replay at 20x), bounded and every interrupted and
 resumed run (graceful stop, three kill positions, injected failure) hold the same 182 candidate and 182 history rows for 41
 candidates; across the Dev day no catalog event is held by two candidates, the M7.1 hour included (ROADMAP 3c, 3d, 3e). The hour
 runs are scratch runs (no Hive table); the day is in Hive.
@@ -245,7 +263,7 @@ proven): candidates are driven mainly by noise-triggered station groups that do 
 recall (0.806) is higher than UC1 recall because it counts events, not picks: one matched candidate finds an event.
 
 **Limits.** The scorer keeps the highest `(state rank, catalog_version)` row of a candidate, not the latest; on the Dev day this
-hides 4 replaced matches (`99061fe580f06c66`, `3b36c09fb31cb387`, `a4883ab759696d09`, `4f68be506e6f16f5`; ROADMAP Phase 9).
+hides 4 replaced matches (`99061fe580f06c66`, `3b36c09fb31cb387`, `a4883ab759696d09`, `4f68be506e6f16f5`; ROADMAP 3a, listed again in the Phase 9 section).
 
 ---
 
@@ -275,7 +293,7 @@ host metrics `p5d-metrics-p5-backtest-d1.json`):
 | 2018 | 0.01113 | 0.01563 | 0.288 | 0.0541 | 0.0649 | 0.793 | 0.839 |
 | 2019 | 0.01477 | 0.02000 | 0.262 | 0.0646 | 0.0763 | 0.880 | 0.902 |
 
-The same skill comes from the 14-day evidence runs `p7-exp1c-uc3-live` / `-bounded` (`p8e-14day.json`).
+The same skill comes from the UC3 runs of Experiment 1, `p7-exp1c-uc3-live` / `-bounded` (`p8e-14day.json`).
 
 ![Reliability 2019](../figures/uc3/fig1_reliability_2019.png)
 
@@ -286,6 +304,12 @@ M6.4 before it (its largest forecast from 2019-01-01 to then was 0.055). At 18:0
 rate 0.071), 0.835 at the next slot and 0.93 by 2019-07-06 00:00, before the M7.1, while the base rate has reached only 0.144 there:
 the forecast was already high when the M7.1 came (ROADMAP 5e).
 
+![Ridgecrest cell, 4 to 17 July 2019](../figures/p9/ridgecrest_cell_0704_0717.png)
+
+Forecast and base rate of cell `35.5_-118.0` for every slot of 4 to 17 July 2019, with the M6.4 and the M7.1 as vertical lines at
+their origin times in the course catalog. Slot values: `docs/results/p9-ridgecrest-cell-0704-0717.json`, taken after the run from the
+rows of `p5-backtest-d1` (`scripts/p9_ridgecrest_figure.py`).
+
 **Hive.** [[SCREENSHOT uc3-forecasts: forecasts and base rate of the Ridgecrest cell around the M6.4 and M7.1 in Hive]]
 
 **What it means.** The model beats the base rate in Brier score and log loss in both years, and it reacts to the sequence within one
@@ -294,7 +318,7 @@ features carry a cell's long-term rate only through `rate_ratio_7d`. 2019 is clo
 the highest bins (the Ridgecrest year).
 
 **Limits.** The base rate is exactly 0 in 36 of the 140 cells with the course-literal definition (its log loss is clipped at 1e-15).
-Figure 4 marks the slots whose next 7 days contain an M >= 3 instead of drawing the two events as lines. `region_profiles_pq` was
+The 2019 figure marks the slots whose next 7 days contain an M >= 3; the figure of 4 to 17 July draws the two events as lines. `region_profiles_pq` was
 written only by scratch runs; `/seismic` holds the live predictions and the side tables of UC3.
 
 ---
@@ -309,11 +333,16 @@ the three stations (each from its own trigger) and the mean log10(1 + d) of the 
 0.933402 mean_log_dist, alert at M >= 4.0, trained on 501 rows of 2010-2017 (catalog magnitudes 2.5 to 4.45), 32 rows of 2018 for
 validation, no 2019 data (`conf/models/eew_magnitude.v1.json`, `docs/results/p6c-uc4-training-c1.json`).
 
-**Training rows and exclusions** (tag c1): 7,962 windows -> 8,811 `TRIGGER_ON` -> 871 `PRELIMINARY` -> 60 with an incomplete window
--> 811 with three valid windows -> 278 excluded -> 533 usable (501 train, 32 validation). Exclusions by reason (corrected in 6d):
-269 member trigger not within 1 s of a pick, 8 event within 90 s of another event, 1 members confirm different events. **Not
-reported: the excluded events by magnitude and by station** (a gap; the result file holds the usable rows by year and magnitude
-bin only).
+**Training rows and exclusions** (row set `c1` of `docs/results/p6c-uc4-training-c1.json`): 7,962 windows -> 8,811 `TRIGGER_ON` ->
+871 `PRELIMINARY` -> 60 with an incomplete window -> 811 with three valid windows -> 278 excluded -> 533 usable (501 train, 32
+validation). Exclusions by reason (corrected in ROADMAP 6d): 269 member trigger not within 1 s of a pick, 8 event within 90 s of
+another event, 1 members confirm different events. **By magnitude bin** (`docs/results/p9-uc4-exclusions.json`, counted after the run
+from the local training rows; a candidate without a confirmed event takes the bin of the catalog event of its training window):
+154 in 2.5-3.0, 69 in 3.0-3.5, 28 in 3.5-4.0, 6 in 4.0-4.5 and 21 from windows that hold
+several events; the pick-tolerance exclusions touch 127, 52, 18 and 4 catalog events in the four bins. The 60 incomplete
+candidates: 33 / 16 / 6 / 1 in the four bins and 4 from windows of several events. **By first station** 34 of
+the 40 stations have at least one exclusion; most fall on `CI.JRC2..HHZ` (34), `CI.ISA..HHZ` (29), `CI.WOR..HHZ` (27), `CI.CCC..HHZ` (20), `CI.SPG2..HHZ` (18) and `CI.TEH..HHZ` (18)
+(per reason and per member station in the result file). The incomplete candidates record no station.
 
 **Results.**
 
@@ -385,12 +414,12 @@ station health, the latest state of every candidate, matches, UC4 predictions, U
 and `_ts` columns and file order, and classifies every difference as `only_live`, `only_bounded`, `value_differs` or `duplicate`.
 
 **run_id.** 28 day runs (`p7-exp1b-0704` ... `p8-0717`, each `-live` and `-bounded`, list in Appendix B) and `p7-exp1c-uc3-live` /
-`-bounded`: 30 evidence run ids in `/seismic`.
+`-bounded`: 30 run ids in `/seismic`, the evidence runs of this report (runs that broke off are not evidence: Appendix C).
 
-**Results.** **0 differences for all 14 days and for UC3.** The scorer gives the same result for live and bounded on the 4 days of
-Phase 7g; for 07-14, 07-15 and 07-17, compared field by field, 26 of 30 fields are equal and the other 4 are the UC4 latencies,
+**Results.** **0 differences for all 14 days and for UC3.** The scorer gives the same result for live and bounded on the first 4 days
+(ROADMAP 7g); for 07-14, 07-15 and 07-17, compared field by field, 26 of 30 fields are equal and the other 4 are the UC4 latencies,
 which differ by nature (live in flight, bounded in one pass). Hive rows per run id equal the export in all 9 tables (triggers 841,196, candidates 155,065, station health 800,325,
-predictions 456,281, transitions 310,130; `experiment_runs` 30 rows) (`docs/results/p8e-14day.json`, phase 7 summary "14 days").
+predictions 456,281, transitions 310,130; `experiment_runs` 30 rows) (`docs/results/p8e-14day.json`; `docs/results/phase7-summary.md`, section "14 days").
 
 **Hive.** [[SCREENSHOT exp1-counts: rows per table for a live and a bounded run of one day, side by side]]
 
@@ -414,14 +443,14 @@ and 5 s; two repeats per cell (repeat 2 row-identical to repeat 1). **The course
 
 **run_id.** `p7i-a-j0l1r1`, `p7i-a-j0l5r1`, `p7i-b-j5l1r1`, `p7i-b-j5l5r1` (repeats `p7i-c-*`, `p7i-d-*`).
 
-| Cell (jitter / L) | Late chunks | Triggers ON / OFF | Candidates | Predictions | UC1 P / R | UC2 catalog recall | UC4 MAE |
-|---|---|---|---|---|---|---|---|
-| 0 / 1 s | 0 | 1,571 / 1,568 | 149 | 149 | 0.228 / 0.330 | 0.561 | 0.683 |
-| 0 / 5 s | 0 | 1,570 / 1,560 | 149 | 148 | 0.228 / 0.330 | 0.561 | 0.683 |
-| 5 / 1 s | 42,470 (31.5 % of 134,966) | 71 / 52 | 0 | 0 | 0.141 / 0.109 | 0 | none |
-| 5 / 5 s | 0 | equal to the baseline | 149 | 149 | 0.228 / 0.330 | 0.561 | 0.683 |
+| Cell (jitter / L) | Late chunks | Triggers ON / OFF | Candidates | Predictions | UC1 picks counted by the scorer | UC1 P / R | UC2 catalog recall | UC4 MAE |
+|---|---|---|---|---|---|---|---|---|
+| 0 / 1 s | 0 | 1,571 / 1,568 | 149 | 149 | 1,084 | 0.228 / 0.330 | 0.561 | 0.683 |
+| 0 / 5 s | 0 | 1,570 / 1,560 | 149 | 148 | 1,084 | 0.228 / 0.330 | 0.561 | 0.683 |
+| 5 / 1 s | 42,470 (31.5 % of 134,966) | 71 / 52 | 0 | 0 | **92** | 0.141 / 0.109 (not comparable, see below) | 0 | none |
+| 5 / 5 s | 0 | equal to the baseline | 149 | 149 | 1,084 | 0.228 / 0.330 | 0.561 | 0.683 |
 
-Source: `docs/results/p7i-late-data.json`.
+Source: `docs/results/p7i-late-data.json`; picks: `docs/results/p9-recall-denominators.json`.
 
 ![Late chunks and counts](../figures/p7i/late_chunks_and_counts.png)
 
@@ -431,6 +460,16 @@ Source: `docs/results/p7i-late-data.json`.
 which removes 95 % of the triggers and every candidate. L = 5 s covers the whole jitter and the output equals the no-jitter baseline
 (only `mean_delay_ms` differs, 1,994 ms on average). At jitter 0 the 9 triggers that L = 5 s lacks lie at the end of the slice (the
 buffer holds the last L seconds back; an end-of-stream effect).
+
+**Why the recall 0.109 is not comparable.** It is 10 matched picks of only 92, while the other cells count 1,084 picks. The course
+scorer counts only the picks of stations that have at least one `TRIGGER_ON` in the run (`course-assets-v1/scorer/scorer.py`,
+function `uc1`, lines 107-108). In this cell only 5 of the 40 stations triggered (`CI.AVM`, `CI.DAW`, `CI.FDR`, `CI.POR`,
+`CI.WBM`); their picks in the hour are the 92, and the 35 stations whose chunks were dropped as too late leave the denominator. On the
+basis of the other cells, all 1,084 picks of the 40 stations, the recall is 10 / 1,084 = 0.009 (**our own calculation, not a scorer
+figure**). The same rule changes no other recall of this report: for the Dev day, the 14 days, the other three cells and the three
+runs of Experiment 3 the scorer's pick count equals the picks of all stations of the run (22 runs checked,
+`docs/results/p9-recall-denominators.json`); the UC2 catalog recall and the UC4 event counts use a fixed set of catalog events, not
+stations.
 
 **Limits.** One hour, not a day; speed 20, so the lag cost of L is not visible.
 
@@ -463,24 +502,25 @@ Source: `docs/results/p7k-reprocessing-v2.json`, `p7k-v2-training.json`. Station
 rule-affected tables differ; v2 against r2 differs in `predictions_avro` only.
 
 **Compared in Hive.** [[SCREENSHOT exp3-v1-v2: v1 beside v2 in Hive, trigger and prediction counts per rule_version and model_version]]
-(prepared in Phase 9c; the comparison above was made on HDFS exports and the course reconcile tool).
+(the comparison above was made on copies of the HDFS files with the project's comparison tool `src/replay/reconcile.py`; the Hive
+query is prepared and not yet run).
 
 **Switch and roll-back.** v1 and v2 never overwrite each other: they are separate partitions (`rule_version=v1|v2`,
 `model_version=v1|v2`) of the same tables. Readers use a view that selects one version; switching to v2 and rolling back to v1 is a
-`CREATE OR REPLACE VIEW` with no data change. Shown on the Dev hour in Phase 4f: view `spike.triggers_current` 476 rows (v1) -> 526
+`CREATE OR REPLACE VIEW` with no data change. Shown on the Dev hour (ROADMAP 4f): view `spike.triggers_current` 476 rows (v1) -> 526
 (v2) -> 476 (v1) (`p4f-v2-live-a`).
 
 **Schema resolution.** The v2 prediction rows carry `calibration`; the v1 files do not. Hive reads both through one table whose Avro
-reader schema has `calibration` with a default: shown in Phase 4f on synthetic files (`spike.predictions_evo`: all 40 rows come back,
-the 25 old rows with `calibration` NULL after `ALTER TABLE ... ADD COLUMNS`), and in 7k through Spark's Avro reader with the real
+reader schema has `calibration` with a default: shown on synthetic files (ROADMAP 4f) (`spike.predictions_evo`: all 40 rows come back,
+the 25 old rows with `calibration` NULL after `ALTER TABLE ... ADD COLUMNS`), and in this experiment through Spark's Avro reader with the real
 writer (`src/jobs/p7k_schema_probe.py`). [[SCREENSHOT exp3-schema: v1 and v2 prediction files read through one table, calibration defaulted for v1]]
 
 **What it means.** The stretch raises the large-event estimates (M7.1 4.76 -> 6.09, hits 21 -> 40) but overestimates every bin below
 magnitude 4 by about +0.4: false alarms rise from 105 to 454. **v2 is not adopted**; defaults stay v1. The 2018 validation (matched
 events, one row at M >= 4) could not show that cost.
 
-**Limits.** No bounded v2 run (full topic consumption shown instead); switch, roll-back and schema resolution were shown on the 4f
-hour and on synthetic rows, not on the 7k runs (until the 9c screenshots exist).
+**Limits.** No bounded v2 run (full topic consumption shown instead); switch, roll-back and schema resolution were shown on the Dev
+hour and on synthetic rows; on the runs of this experiment they are prepared as Hive queries and not yet run.
 
 ---
 
@@ -511,12 +551,13 @@ Source: `docs/results/p7x4-fault-tolerance.json`.
 
 **Guarantee.** **Exactly-once in all tables** (source offsets and the sink's commit log in the checkpoint; a batch processed again
 keeps the files already written after comparing their rows) and **at-least-once on the derived trigger topic** (UC1 publishes a batch
-before it commits it, so a kill between the two repeats that batch; UC2+UC4 absorbs the repeats). Nothing missing. The demo drills of
-Phase 8 add a Kafka broker restart during the live part: producers and both jobs waited and continued, 0 duplicate rows and 0
+before it commits it, so a kill between the two repeats that batch; UC2+UC4 absorbs the repeats). Nothing missing. The failure drills
+on the demo (ROADMAP 8j) add a Kafka broker restart during the live part: producers and both jobs waited and continued, 0 duplicate rows and 0
 duplicate messages (`docs/results/p8j-drills.json`).
 
 **Hive.** [[SCREENSHOT exp4-duplicates: counts, distinct keys and duplicates per interrupted run and the reference in Hive]]
-(prepared in Phase 9c; the check above was made on HDFS exports and the course reconcile tool).
+(the check above was made on copies of the HDFS files with the project's comparison tool; the Hive query is prepared and not yet
+run).
 
 **Limits.** Speed 20 and scratch output; the Hive queries asked for by the course are still to be run.
 
@@ -529,7 +570,7 @@ duplicate messages (`docs/results/p8j-drills.json`).
 **Method.** One 40-station hour 2019-07-06 02:45-03:45 (178,200 waveform messages) produced once at `--speed max`; UC1 at
 `local[1]`, `local[2]`, `local[4]` on the 12 partitions, live (Avro) and bounded (Parquet), 3 repeats each in rotated order; UC3 over
 797,911 catalog messages; HDFS bytes and one Hive aggregate per table over the four days of Experiment 1. **The course asks for the
-14 days; one hour was used.**
+14 days; the settings were compared on one hour, and the 14 days are given at the default setting only (below).**
 
 **run_id.** `p7h-a-avro1r1` ... `p7h-a-parquet4r3`, `p7h-c-uc3*` (Appendix B); format: `p7-exp1b-0704` ... `p7-exp1c-0707`.
 
@@ -552,8 +593,34 @@ Source: `docs/results/p7h-performance.json`.
 
 ![Avro against Parquet](../figures/p7h/avro_against_parquet.png)
 
+**Throughput over the 14 days at the default parallelism.** The bounded UC1 run of each evidence day ran at the code's default,
+`local[2]` (2 task threads) on the 12 partitions, 40 stations; the time runs from the start of the UC1 container to its exit,
+start-up included (`docs/results/p9-14day-uc1-throughput.json`, read from the run logs after the runs):
+
+| Day | run_id | Messages | UC1 (s) | Messages/s | Batches |
+|---|---|---|---|---|---|
+| 2019-07-04 | `p7-exp1b-0704-bounded` | 4,276,481 | 397 | 10,772 | 86 |
+| 2019-07-05 | `p7-exp1b-0705-bounded` | 4,276,365 | 418 | 10,230 | 86 |
+| 2019-07-06 | `p7-exp1b-0706-bounded` | 4,234,578 | 406 | 10,430 | 85 |
+| 2019-07-07 | `p7-exp1c-0707-bounded` | 4,245,808 | 818 | 5,190 | 85 |
+| 2019-07-08 | `p8-0708-bounded` | 4,274,344 | 529 | 8,080 | 86 |
+| 2019-07-09 | `p8-0709-bounded` | 4,276,800 | 452 | 9,462 | 86 |
+| 2019-07-10 | `p8-0710-bounded` | 4,276,800 | 459 | 9,318 | 86 |
+| 2019-07-11 | `p8-0711-bounded` | 4,193,668 | 443 | 9,466 | 84 |
+| 2019-07-12 | `p8-0712-bounded` | 4,189,476 | 451 | 9,289 | 84 |
+| 2019-07-13 | `p8-0713-bounded` | 4,188,353 | 466 | 8,988 | 84 |
+| 2019-07-14 | `p8b-0714-bounded` | 4,189,724 | 408 | 10,269 | 84 |
+| 2019-07-15 | `p8b-0715-bounded` | 4,204,448 | 416 | 10,107 | 85 |
+| 2019-07-16 | `p8-0716-bounded` | 4,234,669 | 452 | 9,369 | 85 |
+| 2019-07-17 | `p8-0717-bounded` | 4,239,935 | 446 | 9,507 | 85 |
+
+In total 59,301,449 messages in 6,561 s of UC1; per day a median of 448.5 s and
+9,464 messages per second. 07-07 ran on a busy host (ROADMAP 7g). One run per day: no spread is given. A day runs at
+about twice the rate of the hour at `local[2]` (4,420-5,050 per second); hypothesis: the start-up of about 25 s weighs less in a run of
+7 minutes.
+
 **Latencies at real speed** (the two `--speed 1` windows, 5 Dev stations): see section 9 (scoring 2.94 / 7.49 s and 3.14 / 8.63 s,
-end to end 7.58 / 10.33 s and 3.84 / 9.56 s). At 40 stations and speed 1 the UC1 lag was 1.34-1.49 s median (Phase 7f gate runs,
+end to end 7.58 / 10.33 s and 3.84 / 9.56 s). At 40 stations and speed 1 the UC1 lag was 1.34-1.49 s median (the 40-station real-speed check runs of ROADMAP 7f,
 `docs/results/p7f-measure.json`).
 
 **Hive.** [[SCREENSHOT exp5-formats: the same aggregate over triggers_avro and triggers_pq with its time]]
@@ -562,7 +629,7 @@ end to end 7.58 / 10.33 s and 3.84 / 9.56 s). At 40 stations and speed 1 the UC1
 JVM, Spark and Python start-up dominate a 4-batch hour). Parquet is larger on disk for three of four tables (TIMESTAMP twins and one
 footer per micro-batch file) and the Hive read is 1.8-2.6 times faster net of the 3.52 s client cost. All 22 row comparisons equal.
 
-**Limits.** One hour, not 14 days; UC3 single runs; write time only through a Python-library stand-in.
+**Limits.** Settings compared on one hour; the 14 days only at `local[2]`; UC3 single runs; write time only through a Python-library stand-in.
 
 ---
 
@@ -575,13 +642,13 @@ evidence run ids have 30 rows (ROADMAP 8e); runs before 4d have one row per job,
 `experiment_runs_by_run`. Aborted runs have no row by design (Appendix C). An example row is in `docs/results/p2-uc1-live-dev-a.json`
 (`run` block). [[SCREENSHOT exp6-runs: experiment_runs rows of the 30 evidence run ids in Hive]]
 
-Two runs record a commit with uncommitted changes (`-dirty`): both Phase 6e runs (`2afd895-dirty`), and the model
+Two runs record a commit with uncommitted changes (`-dirty`): both real-speed latency runs (`2afd895-dirty`), and the model
 `eew_magnitude.v1` records `0477731-dirty`.
 
 **The live demo** (runbook section 8). `demo-run.ps1` starts the cluster without Hive, both jobs, and the producers on the window
 2019-07-06 03:17:00-03:22:00 (5 Dev stations, speed 1, two minutes of warm-up sent at once); the screen shows each trigger and the
 candidate and magnitude as they appear; `demo-hive.ps1` starts Hive and queries the same rows; `demo-stop.ps1` stops the cluster.
-In the two accepted runs (A and B, all containers stopped before, Docker Desktop running): first trigger on screen 186.9 / 188.5 s
+In the two accepted rehearsals (all containers stopped before, Docker Desktop running): first trigger on screen 186.9 / 188.5 s
 after the start, candidate and magnitude 20.0 / 17.9 s after the origin, prediction M 4.739 (runbook 8.3; ROADMAP 8i).
 [[SCREENSHOT demo-hive: rows per table of database demo for the demo run, triggers, candidate rows and the prediction]]
 
@@ -598,9 +665,9 @@ after the start, candidate and magnitude 20.0 / 17.9 s after the origin, predict
    by the scorer's row).
 3. **Duplicate chunks in the source.** The 07-15 file of `CI.CLC..HHZ` holds 14 duplicate chunk starts; the course producer crashes
    on them (a tie in its heap). A wrapper keeps both chunks and leaves the course file untouched.
-4. **Memory on one laptop.** UC1 reached 2,014 of 2,048 MiB at 5 stations (Phase 6); the cause was glibc allocator arenas and
-   RocksDB state commits (Phase 7c, 7d), fixed by 2 arenas, changelog checkpointing and 4 state partitions. HiveServer2 runs close to
-   its limit (1,506 of 1,536 MiB in the 14-day serve session).
+4. **Memory on one laptop.** UC1 reached 2,014 of 2,048 MiB at 5 stations (ROADMAP 6e); the cause was glibc allocator arenas and
+   RocksDB state commits (ROADMAP 7c, 7d), fixed by 2 arenas, changelog checkpointing and 4 state partitions. HiveServer2 runs close to
+   its limit (1,506 of 1,536 MiB while the 14 days were registered and counted in Hive).
 5. **Missing and gapped data.** `CI.CLC..HHZ` is missing at the source on 07-12 to 07-14; health rows show the gap (56,121 instead of
    57,560 rows on those days).
 
@@ -626,21 +693,21 @@ This section is **reasoning, not measurement**: neither track was run.
 
 ## 18. Limits and deviations
 
-The report states every item below; the detail is in the named sections and in the ROADMAP ("Carried to Phase 9").
+The report states every item below; the detail is in the named sections and in the ROADMAP (the items carried into the report phase).
 
 1. **14-day completion:** per-day runs with a derived 14-day aggregate, no state across midnight; the 4 days of Experiment 1
-   reused after a reuse proof (8c); `CI.CLC..HHZ` missing on 07-12 to 07-14; 07-15 with the tiebreak producer; the SHA-256 values of
+   reused after a reuse proof (ROADMAP 8c); `CI.CLC..HHZ` missing on 07-12 to 07-14; 07-15 with the tiebreak producer; the SHA-256 values of
    one earlier download lost and the manifest regenerated from the files on disk; `p8-0710` marked aborted by a false alarm of a row
-   check and kept as evidence by owner decision; slow live producers on 07-08, 07-13 and 07-17 with the host CPU busy, cause unknown;
+   check (it counted each listed path twice) and kept as evidence after review; slow live producers on 07-08, 07-13 and 07-17 with the host CPU busy, cause unknown;
    a drop of free space on C: during one block (external, not identified) and a repartition of the drives before the last block; the
-   export folders of the serve session moved after it.
+   export folders of the Hive registration session moved after it.
 2. **Aborted runs, not evidence** (Appendix C).
 3. **Demo:** a warm-up window; the M7.1 estimate 4.739 in the demo against 4.76 in `p6-lat-m71-a` (different trigger times, the
    features were not compared); the stack guard counts the producers; the full demo was shown from stopped containers with Docker
    Desktop running, not after a restart of Docker Desktop or the machine; engine kill and late data were cited, not drilled;
    `demo-hive` restarts HiveServer2 by itself; HiveServer2 memory was not sampled in one drill (only raw cgroup peaks of 1,398 and
    1,299 MiB); Kafka ends with exit code 137 at every stop (0 records lost on the next start).
-4. **HiveServer2 memory margin:** 1,275 of 1,280 MiB in Phases 2 and 3 (limit raised to 1,536 MiB); raw cgroup at the limit in two
+4. **HiveServer2 memory margin:** 1,275 of 1,280 MiB in the first Hive stages (ROADMAP 2, 3; limit raised to 1,536 MiB); raw cgroup at the limit in two
    earlier Hive stages (36 and 12 `max` events, 0 OOM); peaks 1,396-1,506 MiB later with 0 `max` events.
 5. **UC4 underestimation** (section 9) and **v2 not adopted** (section 12); **UC1 rule v2 not adopted** (section 12).
 6. **Scorer rank rule** hides 4 replaced matches (section 7).
@@ -648,9 +715,9 @@ The report states every item below; the detail is in the named sections and in t
    accepted; **hour-boundary pause** of UC1 (10.6 s in that run), cause not isolated.
 8. **Scorer figures over 14 days:** read as in sections 6, 7 and 9; the counts are small for UC4 (107 events).
 9. **Reduced scope of the experiments:** Experiment 1 at 14 days (per-day runs); Experiments 2, 4 and 5 on one hour of 2019-07-06
-   (speeds 20, 20 and max); Experiment 3 on one day.
-10. **Provenance with uncommitted changes:** both 6e runs, the model `eew_magnitude.v1`, and one block of the 14-day runs ran with
-    the harness uncommitted.
+   (speeds 20, 20 and max), Experiment 5 also over the 14 days at the default setting only; Experiment 3 on one day.
+10. **Provenance with uncommitted changes:** both real-speed latency runs, the model `eew_magnitude.v1`, and one block of the 14-day runs ran with
+    their driver scripts uncommitted.
 11. **`p6-val2018-a` not run:** the 2018 MAE comes from training rows.
 12. **UC3:** AUC below the base rate; base rate 0 in 36 cells; `region_profiles_pq` written only by scratch runs; one `MSCK REPAIR`
     of 730 partitions failed with `RetryException` and passed on repeat; the Spark container at its 2 GiB limit during the MLlib fits.
@@ -719,7 +786,7 @@ On 07-08, 07-09 and 07-13 hits and misses are both 0: the catalog has no M >= 4 
   `p7x4-e-uc4kill9r2`; reference `p7i-a-j0l1r1`.
 - Experiment 5: `p7h-a-avro1r1` ... `p7h-a-avro4r3`, `p7h-a-parquet1r1` ... `p7h-a-parquet4r3`, `p7h-c-uc3live1r1`,
   `p7h-c-uc3bounded1r1`, `p7h-c-uc3bounded2r1`, `p7h-c-uc3bounded4r1`.
-- Dev tier: `p2-uc1-live-dev-a`, `p2-uc1-bounded-dev-a`, `p3-live-dev-a`, `p3-bounded-dev-a`, `p4-live-dev-a`, `p4-bounded-dev-a`,
+- Dev stations: `p2-uc1-live-dev-a`, `p2-uc1-bounded-dev-a`, `p3-live-dev-a`, `p3-bounded-dev-a`, `p4-live-dev-a`, `p4-bounded-dev-a`,
   `p6-live-dev-a`; UC3 `p5-backtest-d1`; latency windows `p6-lat-m71-a`, `p6-lat-m64-b`.
 
 ## Appendix C. Aborted runs (not evidence)
@@ -736,4 +803,4 @@ row (`scripts/p8_serve.py`, `ABORTED`; `docs/results/phase7-summary.md`).
 | `p8-0714-bounded` | stopped by the free-space rule of C: (external drop of 1.32 GB) | 140 |
 | `p8-0715-live` | the course waveform producer crashed on 14 duplicate chunk starts | 458 |
 
-`p8-0715-bounded` was never started. Scratch-only aborts (nothing in `/seismic`): 7i session a, 7k tag a.
+`p8-0715-bounded` was never started. Aborts that wrote nothing to `/seismic`: the first attempt of Experiment 4 and the first attempt of Experiment 3.

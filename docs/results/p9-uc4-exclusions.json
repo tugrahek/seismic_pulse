@@ -1,0 +1,231 @@
+{
+ "what": "UC4 training candidates excluded from the training rows, by magnitude bin and by station (tag c1, 2010-2018 windows)",
+ "generated_by": "scripts/p9_uc4_exclusions.py",
+ "source_rows": "out/p6c/rows-c1 (local, the rows of docs/results/p6c-uc4-training-c1.json) with the 6d correction; checked against out/p6c/rows-d1",
+ "correction_6d": "the 3 candidates 'membership_rule_differs_from_uc2' of 6c are counted under 'member_trigger_not_on_a_pick' (ROADMAP, Phase 6c results, Correction (6d))",
+ "magnitude_bin_rule": "the candidate's confirmed event when it has one (near-event exclusions); otherwise the training event of its cluster (builder clusters, gap 120 s); 'several events in the cluster' when the cluster holds windows of more than one event",
+ "totals": {
+  "member_trigger_not_on_a_pick": 269,
+  "event_within_90s_of_another_event": 8,
+  "members_confirm_different_events": 1,
+  "membership_rule_differs_from_uc2": 0,
+  "incomplete": 60
+ },
+ "committed_funnel": {
+  "member_trigger_not_on_a_pick": 269,
+  "event_within_90s_of_another_event": 8,
+  "members_confirm_different_events": 1,
+  "membership_rule_differs_from_uc2": 0,
+  "incomplete": 60
+ },
+ "excluded_by_reason_and_magnitude_bin": {
+  "member_trigger_not_on_a_pick": {
+   "2.5-3.0": 151,
+   "3.0-3.5": 67,
+   "3.5-4.0": 27,
+   "4.0-4.5": 4,
+   "several events in the cluster": 20
+  },
+  "event_within_90s_of_another_event": {
+   "2.5-3.0": 3,
+   "3.0-3.5": 2,
+   "3.5-4.0": 1,
+   "4.0-4.5": 2
+  },
+  "members_confirm_different_events": {
+   "several events in the cluster": 1
+  }
+ },
+ "excluded_events_by_reason_and_magnitude_bin": {
+  "member_trigger_not_on_a_pick": {
+   "2.5-3.0": 127,
+   "3.0-3.5": 52,
+   "3.5-4.0": 18,
+   "4.0-4.5": 4
+  },
+  "event_within_90s_of_another_event": {
+   "2.5-3.0": 3,
+   "3.0-3.5": 2,
+   "3.5-4.0": 1,
+   "4.0-4.5": 1
+  }
+ },
+ "excluded_by_magnitude_bin_all_reasons": {
+  "2.5-3.0": 154,
+  "3.0-3.5": 69,
+  "3.5-4.0": 28,
+  "4.0-4.5": 6,
+  "several events in the cluster": 21
+ },
+ "incomplete_by_magnitude_bin": {
+  "2.5-3.0": 33,
+  "3.0-3.5": 16,
+  "3.5-4.0": 6,
+  "4.0-4.5": 1,
+  "several events in the cluster": 4
+ },
+ "excluded_by_reason_and_first_station": {
+  "member_trigger_not_on_a_pick": {
+   "CI.JRC2..HHZ": 31,
+   "CI.ISA..HHZ": 28,
+   "CI.WOR..HHZ": 27,
+   "CI.CCC..HHZ": 20,
+   "CI.SPG2..HHZ": 18,
+   "CI.TEH..HHZ": 16,
+   "CI.GSC..HHZ": 13,
+   "CI.CLC..HHZ": 11,
+   "CI.EDW2..HHZ": 7,
+   "CI.LMR2..HHZ": 7,
+   "CI.SLA..HHZ": 7,
+   "CI.WBS..HHZ": 7,
+   "CI.FOX2..HHZ": 6,
+   "CI.WAS2..HHZ": 6,
+   "CI.WCS2..HHZ": 6,
+   "CI.WHF..HHZ": 6,
+   "CI.ARV..HHZ": 5,
+   "CI.LDR..HHZ": 5,
+   "CI.MPM..HHZ": 5,
+   "CI.CGO..HHZ": 4,
+   "CI.CWC..HHZ": 4,
+   "CI.WBM..HHZ": 4,
+   "CI.CCA..HHZ": 3,
+   "CI.LRL..HHZ": 3,
+   "CI.SHO..HHZ": 3,
+   "CI.SRT..HHZ": 3,
+   "CI.TOW2..HHZ": 3,
+   "CI.HAR..HHZ": 2,
+   "CI.RRX..HHZ": 2,
+   "CI.SBB2..HHZ": 2,
+   "CI.WRC2..HHZ": 2,
+   "CI.DTP..HHZ": 1,
+   "CI.FUR..HHZ": 1,
+   "CI.HYS..HHZ": 1
+  },
+  "event_within_90s_of_another_event": {
+   "CI.JRC2..HHZ": 3,
+   "CI.CGO..HHZ": 2,
+   "CI.TEH..HHZ": 2,
+   "CI.ISA..HHZ": 1
+  },
+  "members_confirm_different_events": {
+   "CI.GSC..HHZ": 1
+  }
+ },
+ "excluded_by_first_station_all_reasons": {
+  "CI.JRC2..HHZ": 34,
+  "CI.ISA..HHZ": 29,
+  "CI.WOR..HHZ": 27,
+  "CI.CCC..HHZ": 20,
+  "CI.SPG2..HHZ": 18,
+  "CI.TEH..HHZ": 18,
+  "CI.GSC..HHZ": 14,
+  "CI.CLC..HHZ": 11,
+  "CI.EDW2..HHZ": 7,
+  "CI.LMR2..HHZ": 7,
+  "CI.SLA..HHZ": 7,
+  "CI.WBS..HHZ": 7,
+  "CI.CGO..HHZ": 6,
+  "CI.FOX2..HHZ": 6,
+  "CI.WAS2..HHZ": 6,
+  "CI.WCS2..HHZ": 6,
+  "CI.WHF..HHZ": 6,
+  "CI.ARV..HHZ": 5,
+  "CI.LDR..HHZ": 5,
+  "CI.MPM..HHZ": 5,
+  "CI.CWC..HHZ": 4,
+  "CI.WBM..HHZ": 4,
+  "CI.CCA..HHZ": 3,
+  "CI.LRL..HHZ": 3,
+  "CI.SHO..HHZ": 3,
+  "CI.SRT..HHZ": 3,
+  "CI.TOW2..HHZ": 3,
+  "CI.HAR..HHZ": 2,
+  "CI.RRX..HHZ": 2,
+  "CI.SBB2..HHZ": 2,
+  "CI.WRC2..HHZ": 2,
+  "CI.DTP..HHZ": 1,
+  "CI.FUR..HHZ": 1,
+  "CI.HYS..HHZ": 1
+ },
+ "excluded_by_reason_and_member_station": {
+  "member_trigger_not_on_a_pick": {
+   "CI.JRC2..HHZ": 97,
+   "CI.ISA..HHZ": 62,
+   "CI.CLC..HHZ": 59,
+   "CI.TEH..HHZ": 48,
+   "CI.MPM..HHZ": 45,
+   "CI.WOR..HHZ": 39,
+   "CI.CCC..HHZ": 35,
+   "CI.SPG2..HHZ": 32,
+   "CI.SLA..HHZ": 31,
+   "CI.WBS..HHZ": 29,
+   "CI.CWC..HHZ": 27,
+   "CI.WCS2..HHZ": 26,
+   "CI.LMR2..HHZ": 22,
+   "CI.LRL..HHZ": 22,
+   "CI.EDW2..HHZ": 21,
+   "CI.GSC..HHZ": 21,
+   "CI.LDR..HHZ": 21,
+   "CI.CGO..HHZ": 16,
+   "CI.WAS2..HHZ": 15,
+   "CI.WMF..HHZ": 15,
+   "CI.WHF..HHZ": 12,
+   "CI.WRC2..HHZ": 12,
+   "CI.ARV..HHZ": 11,
+   "CI.DTP..HHZ": 10,
+   "CI.FOX2..HHZ": 10,
+   "CI.TOW2..HHZ": 10,
+   "CI.SBB2..HHZ": 9,
+   "CI.SHO..HHZ": 9,
+   "CI.CCA..HHZ": 7,
+   "CI.SRT..HHZ": 7,
+   "CI.RRX..HHZ": 6,
+   "CI.WBM..HHZ": 6,
+   "CI.HAR..HHZ": 4,
+   "CI.FUR..HHZ": 3,
+   "CI.HYS..HHZ": 3,
+   "CI.TPO..HHZ": 3,
+   "CI.DAW..HHZ": 2
+  },
+  "event_within_90s_of_another_event": {
+   "CI.JRC2..HHZ": 4,
+   "CI.CGO..HHZ": 3,
+   "CI.CLC..HHZ": 3,
+   "CI.DTP..HHZ": 2,
+   "CI.ISA..HHZ": 2,
+   "CI.MPM..HHZ": 2,
+   "CI.TEH..HHZ": 2,
+   "CI.ARV..HHZ": 1,
+   "CI.CCC..HHZ": 1,
+   "CI.CWC..HHZ": 1,
+   "CI.LDR..HHZ": 1,
+   "CI.LMR2..HHZ": 1,
+   "CI.WAS2..HHZ": 1
+  },
+  "members_confirm_different_events": {
+   "CI.EDW2..HHZ": 1,
+   "CI.GSC..HHZ": 1,
+   "CI.JRC2..HHZ": 1
+  }
+ },
+ "incomplete_by_station": "not recorded (the unscored records of the builder hold candidate id, cluster and first trigger time only)",
+ "clusters_with_several_events": 15,
+ "clusters": 474,
+ "checks": {
+  "totals_equal_the_committed_funnel": true,
+  "corrected_6c_reasons_equal_the_6d_rows_per_candidate": true,
+  "candidates_that_differ": [],
+  "incomplete_equal_in_6c_and_6d_rows": true,
+  "every_bin_total_equals_its_reason_total": true,
+  "every_first_station_total_equals_its_reason_total": true,
+  "member_station_counts_are_three_per_candidate": true,
+  "usable_rows": 533
+ },
+ "sources_sha256": {
+  "out/p6c/rows-c1/rows.jsonl": "64f6512c9bb9a82b9df18ead76ef3744bd6855535fd6dbcd7498e66d305f117a",
+  "out/p6c/rows-c1/unscored.jsonl": "ac263ba5da9345131342f02e144e6225737997fd5f3ba14fa4522821e0434c4d",
+  "out/p6c/rows-d1/rows.jsonl": "1fac3a55271b51d1d2594a7e03513bc4ae841f51855830895864ba8b413b23e4",
+  "out/p6c/rows-d1/unscored.jsonl": "ac263ba5da9345131342f02e144e6225737997fd5f3ba14fa4522821e0434c4d",
+  "course-assets-v1/data/training_windows/index.csv": "86130ebcb213eb64576dabcc2f845c54f497ecd9f09a64183f7ac87018944f86"
+ }
+}

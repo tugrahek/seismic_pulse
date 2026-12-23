@@ -1,0 +1,203 @@
+{
+ "what": "UC1 bounded throughput of the 14 evidence days, 40 stations, at the defaults of the code (local[2], 12 partitions)",
+ "generated_by": "scripts/p9_throughput_14d.py",
+ "uc1_seconds_definition": "harness stage 'UC1 bounded': UC1 container start to exit, start-up included",
+ "parallelism": "local[2] (code default; every session 'defaults of the code, no switch')",
+ "days": {
+  "0704": {
+   "exit": 0,
+   "consumed": 4276481,
+   "topic_messages": 4276481,
+   "batches": 86,
+   "uc1_seconds": 397,
+   "defaults_of_the_code": true,
+   "uc1_peak_mib": 1807.4,
+   "run_id": "p7-exp1b-0704-bounded",
+   "messages_per_second": 10772.0
+  },
+  "0705": {
+   "exit": 0,
+   "consumed": 4276365,
+   "topic_messages": 4276365,
+   "batches": 86,
+   "uc1_seconds": 418,
+   "defaults_of_the_code": true,
+   "uc1_peak_mib": 1610.8,
+   "run_id": "p7-exp1b-0705-bounded",
+   "messages_per_second": 10230.5
+  },
+  "0706": {
+   "exit": 0,
+   "consumed": 4234578,
+   "topic_messages": 4234578,
+   "batches": 85,
+   "uc1_seconds": 406,
+   "defaults_of_the_code": true,
+   "uc1_peak_mib": 1762.3,
+   "run_id": "p7-exp1b-0706-bounded",
+   "messages_per_second": 10430.0
+  },
+  "0707": {
+   "exit": 0,
+   "consumed": 4245808,
+   "topic_messages": 4245808,
+   "batches": 85,
+   "uc1_seconds": 818,
+   "defaults_of_the_code": true,
+   "uc1_peak_mib": 1652.7,
+   "run_id": "p7-exp1c-0707-bounded",
+   "messages_per_second": 5190.5
+  },
+  "0708": {
+   "exit": 0,
+   "consumed": 4274344,
+   "topic_messages": 4274344,
+   "batches": 86,
+   "uc1_seconds": 529,
+   "defaults_of_the_code": true,
+   "uc1_peak_mib": 1601.5,
+   "run_id": "p8-0708-bounded",
+   "messages_per_second": 8080.0
+  },
+  "0709": {
+   "exit": 0,
+   "consumed": 4276800,
+   "topic_messages": 4276800,
+   "batches": 86,
+   "uc1_seconds": 452,
+   "defaults_of_the_code": true,
+   "uc1_peak_mib": 1588.2,
+   "run_id": "p8-0709-bounded",
+   "messages_per_second": 9461.9
+  },
+  "0710": {
+   "exit": 0,
+   "consumed": 4276800,
+   "topic_messages": 4276800,
+   "batches": 86,
+   "uc1_seconds": 459,
+   "defaults_of_the_code": true,
+   "uc1_peak_mib": 1645.6,
+   "run_id": "p8-0710-bounded",
+   "messages_per_second": 9317.6
+  },
+  "0711": {
+   "exit": 0,
+   "consumed": 4193668,
+   "topic_messages": 4193668,
+   "batches": 84,
+   "uc1_seconds": 443,
+   "defaults_of_the_code": true,
+   "uc1_peak_mib": 1599.5,
+   "run_id": "p8-0711-bounded",
+   "messages_per_second": 9466.5
+  },
+  "0712": {
+   "exit": 0,
+   "consumed": 4189476,
+   "topic_messages": 4189476,
+   "batches": 84,
+   "uc1_seconds": 451,
+   "defaults_of_the_code": true,
+   "uc1_peak_mib": 1691.6,
+   "run_id": "p8-0712-bounded",
+   "messages_per_second": 9289.3
+  },
+  "0713": {
+   "exit": 0,
+   "consumed": 4188353,
+   "topic_messages": 4188353,
+   "batches": 84,
+   "uc1_seconds": 466,
+   "defaults_of_the_code": true,
+   "uc1_peak_mib": 1717.2,
+   "run_id": "p8-0713-bounded",
+   "messages_per_second": 8987.9
+  },
+  "0714": {
+   "exit": 0,
+   "consumed": 4189724,
+   "topic_messages": 4189724,
+   "batches": 84,
+   "uc1_seconds": 408,
+   "defaults_of_the_code": true,
+   "uc1_peak_mib": 1767.4,
+   "run_id": "p8b-0714-bounded",
+   "messages_per_second": 10268.9
+  },
+  "0715": {
+   "exit": 0,
+   "consumed": 4204448,
+   "topic_messages": 4204448,
+   "batches": 85,
+   "uc1_seconds": 416,
+   "defaults_of_the_code": true,
+   "uc1_peak_mib": 1778.7,
+   "run_id": "p8b-0715-bounded",
+   "messages_per_second": 10106.8
+  },
+  "0716": {
+   "exit": 0,
+   "consumed": 4234669,
+   "topic_messages": 4234669,
+   "batches": 85,
+   "uc1_seconds": 452,
+   "defaults_of_the_code": true,
+   "uc1_peak_mib": 1681.4,
+   "run_id": "p8-0716-bounded",
+   "messages_per_second": 9368.7
+  },
+  "0717": {
+   "exit": 0,
+   "consumed": 4239935,
+   "topic_messages": 4239935,
+   "batches": 85,
+   "uc1_seconds": 446,
+   "defaults_of_the_code": true,
+   "uc1_peak_mib": 1683.5,
+   "run_id": "p8-0717-bounded",
+   "messages_per_second": 9506.6
+  }
+ },
+ "summary": {
+  "days": 14,
+  "messages_total": 59301449,
+  "uc1_seconds_total": 6561,
+  "uc1_seconds_median": 448.5,
+  "uc1_seconds_min_max": [
+   397,
+   818
+  ],
+  "messages_per_second_median": 9464.2,
+  "messages_per_second_min_max": [
+   5190.5,
+   10772.0
+  ],
+  "batches_min_max": [
+   84,
+   86
+  ]
+ },
+ "checks": {
+  "every_day_consumed_its_whole_topic": true,
+  "every_day_exit_0": true,
+  "every_day_at_the_defaults_of_the_code": true
+ },
+ "note": "one run per day, sessions on different evenings with different host load (07-07: host busy, 818 s); no spread is claimed",
+ "sources_sha256": {
+  "out/p7g/c-bounded-0704_events.txt": "08b532faefc7ebaf0743b42ac34f5aa9459baa45a4ad0812cfec52d2bc5446ac",
+  "out/p7g/c-bounded-0705_events.txt": "7828cf7530bb0e0f46050590d60abaa974c5a2184adeb2c826109595155b24de",
+  "out/p7g/c-bounded-0706_events.txt": "04fabfe7cd9ca8ce7769e28ecbc61906fe243b20c638ebec480fc6aeaccca110",
+  "out/p7g/d-bounded-0707_events.txt": "15fb13eb4c493d5939b71cdbfe22bdea2e34b3317027a7027a3799a94efdf879",
+  "out/p7g/e-bounded-0708_events.txt": "edcad637e6b5f1645f23526c02ffc7fde3dfd1b5da2af21229fa3402f3d2fce3",
+  "out/p7g/e-bounded-0709_events.txt": "b14588212dd40d86f78287546447bc33bab38c963e6196387e05f21c4f50f665",
+  "out/p7g/e-bounded-0710_events.txt": "65d0d3300e0e2fb2b39e1c0098dbd21f4e5967d3fb584f9f0ec778d7a0872934",
+  "out/p7g/f-bounded-0711_events.txt": "14bcbe6fadc591ed6279792a8f33b88dd05b13e8ff3f9329da3398c472fcf137",
+  "out/p7g/f-bounded-0712_events.txt": "b9816942817256bd99bf78d0e1de499ebe7e3047aa1c74e3d421a1f6bf6b7254",
+  "out/p7g/f-bounded-0713_events.txt": "09b6fe1b5648d243d321cd4536d6ca0f6d00ca29b45ff370cef39763ccb70f2b",
+  "out/p7g/h-bounded-0714_events.txt": "cda852ae01b7a6cdf2675cdb5891b35c9f70c4c798702063d3e419f67ffc4920",
+  "out/p7g/i-bounded-0715_events.txt": "ab5e81447586ca25fbf5ccdc5bebd372e5a5e26fdcaeffce88a1747b612217d7",
+  "out/p7g/j-bounded-0716_events.txt": "2a3f3a3927efb16953b1050b45a8db5effde51bab28bca321006dd06edda9824",
+  "out/p7g/j-bounded-0717_events.txt": "a226ef6faf0ceb652f80abe683e44fb96b3e948c3fab489f5ac95f3d6fe58fc3"
+ }
+}
