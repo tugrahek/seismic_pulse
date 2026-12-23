@@ -42,7 +42,7 @@ the course scorer against the official catalog and phase picks.
 | 6 | UC4 early magnitude (`eew_magnitude`) | Done (6a-6f) |
 | 7 | Scorer integration and evaluation | Done (7a-7l, see `docs/results/phase7-summary.md`) |
 | 8 | 8A 14-day completion (8b-8f) and 8B demo hardening (8g-8k) | 8A done (8a-8f, 14 of 14 days, evidence 07-04 to 07-17, results in `docs/results/p8e-14day.json`); 8B done (8g clean start, 8h runbook, 8i demo replay, 8j failure drills, 8k close); **Done (8a-8k, 2026-12-23)** |
-| 9 | Report and submission | In progress (9a coverage done; 9b report draft, 9c Hive evidence pack, 9d Hive session and screenshots, 9e clean-clone check and archive, 9f slides and full rehearsal open) |
+| 9 | Report and submission | In progress (9a coverage and 9b report draft done; 9c Hive evidence pack, 9d Hive session and screenshots, 9e clean-clone check and archive, 9f slides and full rehearsal open) |
 
 Grading weights (§8.3): UC1 15, UC2 15, UC3 15, UC4 10, Kappa 15, Robustness 20, Report and demo 10.
 
@@ -1160,6 +1160,7 @@ Grading weights (§8.3): UC1 15, UC2 15, UC3 15, UC4 10, Kappa 15, Robustness 20
   | 9f | slides and full rehearsal starting with Docker Desktop closed | RISKY | demo without manual fixes |
 
 - **9a DONE (2026-12-23, no cluster):** `docs/report/coverage.md`: 59 rows (29 met, 16 met with a deviation, 5 partial, 9 missing), the differences between the prompt's list and the assignment text, and the gaps ranked by points at risk with the cheapest way to close each (nothing carried out).
+- **9b DONE as a draft (2026-12-23, no cluster):** `docs/report/report.md` (title page, summary with the main results and limits, track, spike, architecture with a Mermaid deployment diagram from the compose limits, storage and ML platform, UC1 to UC4, Experiments 1 to 6 with the demo, hardest data problems, Kafka Streams and Flink (reasoning only), limits and deviations (items 4 to 18 of the carried list), how to run, citations, appendices with the 14 live runs, run lists and aborted runs). Placeholders only `[[NAMES]]`, `[[STUDENT NUMBERS]]` and 15 `[[SCREENSHOT <id>: ...]]`. `tests/test_report.py` checks links, run ids against the committed records and the placeholder kinds; every number of its tables (296) and of its text (184) was found in the source files at the report's precision, and 32 text numbers were checked against their exact fields.
 - **Goal:** deliver the final .zip and report (§8.2).
 - **Prerequisites:** Phase 7 results; Phase 8 runbook.
 - **Deliverables:**
@@ -1279,3 +1280,4 @@ Grading weights (§8.3): UC1 15, UC2 15, UC3 15, UC4 10, Kappa 15, Robustness 20
 | 2026-12-23 | 8 | 8i demo replay (`demo-run.ps1`, `demo-hive.ps1`; runs A and B accepted; 8g reference committed); 8j failure drills (Kafka restart, Hive unavailable, abort; two fix rounds, two fixes after review; `docs/results/p8j-drills.json`) | Demo and drills of the Phase 8 deliverables |
 | 2026-12-23 | 8 | 8k done, Phase 8 done: exit criteria checked one by one (two with a stated difference), the consolidated list "Carried to Phase 9", README status and demo commands | No run, no cluster; one failing Hive client call in 8j close |
 | 2026-12-23 | 9 | Phase 9 started (9a-9f); 9a coverage matrix `docs/report/coverage.md` | The report needs one section per acceptance check and experiment |
+| 2026-12-23 | 9 | 9b report draft `docs/report/report.md` with `tests/test_report.py` | Draft for review; screenshots, names and numbers still open |
