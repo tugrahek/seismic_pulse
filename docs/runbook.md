@@ -2,7 +2,7 @@
 
 This is the operating guide for someone who has never seen the project. Every command is taken from a script or document in this
 repository. Measured times come from the runs named in [`ROADMAP.md`](ROADMAP.md); a step without a measured time has none.
-Steps marked **not yet tested from a clean clone** were run in this project, but never as one sequence on a fresh machine.
+Steps marked **not yet tested from a clean clone** were run in this project, but never from a fresh clone (section 2 says what was).
 
 Conventions:
 - Open PowerShell (Windows PowerShell 5.1) in the project root; every command below starts there.
@@ -17,7 +17,8 @@ Conventions:
 | Item | What is needed | Evidence in this project |
 |---|---|---|
 | Windows | Windows 11, Windows PowerShell 5.1, Git and Git Bash | the development host |
-| Docker Desktop | WSL2 backend; the CLI lives in `%LOCALAPPDATA%\Programs\DockerDesktop\resources\bin` (the scripts add it to `PATH` themselves) | Docker Engine 29.10.1 |
+| Docker Desktop | WSL2 backend; the CLI lives in `%LOCALAPPDATA%\Programs\DockerDesktop\resources\bin` (the scripts add it to `PATH` themselves; for the `docker build` commands of section 2, see step 4) | Docker Engine 29.10.1 |
+| Maven and a JDK | only to resolve the Spark image's extra jars (section 2, step 4); `mvn` on `PATH` | Maven 3.9.10 with JDK 21 |
 | WSL memory | cap the WSL VM in `%USERPROFILE%\.wslconfig`, for example `memory=8GB`; restart WSL and Docker Desktop after a change | 8 GB on a 15.7 GB host; the cluster limits add up to 5,248 MiB |
 | Free disk | at least 4 GB on C: and 10 GB on D: for a demo start (`demo-start.ps1` checks this); the 14-day waveforms take 6.5 GB in `data\waveforms`, an export of `/seismic` about 221 MB | |
 | Python | Python 3.12 (`py -3.12`) in `.venv` (section 2) | |
@@ -29,30 +30,42 @@ Linux replay image `seismic-replay:1`. Do not switch Smart App Control off.
 
 ## 2. First-time setup from a clean clone
 
-**Not yet tested from a clean clone** as a whole: each step was run during the project, at different times.
+**Tested from a clean clone on 2026-12-24** (ROADMAP 9e), on the development computer, as one sequence: a fresh `git clone`,
+steps 1 to 4, step 6 with the Dev files only, step 7 and `compose.ps1 config -q`. **Not tested from a clean clone:** starting the
+cluster (step 5 and everything after it), the 40-station downloads of step 6, and a second computer: the Docker build cache, the
+pip cache and the images of the project were present, so both builds came from the cache.
 
-1. Clone the repository and open PowerShell in it.
+1. Clone the repository and open PowerShell in it (2.2 s in the clone check).
 2. Course package: extract `course-assets-v1.zip` into the project root, so that `course-assets-v1\README.md` exists. Check it in
    Git Bash:
    ```bash
    cd course-assets-v1 && sha256sum -c --quiet SHA256SUMS
    ```
-   You should see no output and exit code 0 (all 8,020 files match).
-3. Python environment:
+   You should see no output and exit code 0 (all 8,020 files match). In the clone check: 30 s to extract, 3 s to check.
+3. Python environment (venv 9 s, install 67 s in the clone check, with a filled pip cache):
    ```powershell
    py -3.12 -m venv .venv
    .\.venv\Scripts\python -m pip install -r requirements.txt
    ```
-4. Images (once). The replay image:
+4. Images (once). If `docker` is not found in this window, add the Docker Desktop CLI first (the scripts do this themselves):
+   ```powershell
+   $env:Path = "$env:LOCALAPPDATA\Programs\DockerDesktop\resources\bin;$env:Path"
+   ```
+   The replay image:
    ```powershell
    docker build -f docker/replay/Dockerfile -t seismic-replay:1 .
    ```
-   The Spark image needs the Kafka and Avro jars that Spark does not ship. Resolve them with Maven as the header of
-   `docker/spark/pom.xml` shows (checksums in `docker/spark/jars.lock`), put them in `cache/jars`, then:
+   The Spark image needs the Kafka and Avro jars that Spark does not ship. `scripts/spark-jars.ps1` resolves `docker/spark/pom.xml`
+   with Maven (section 1) into `cache\jars-all`, copies only the five jars listed in `docker/spark/jars.lock` into `cache\jars` and
+   checks their SHA-256 (the other resolved jars are already part of Spark); exit code 0 when all five match. Then build:
    ```powershell
+   .\scripts\spark-jars.ps1
    docker build -f docker/spark/Dockerfile -t seismic-spark:4.0.2 .
    ```
-5. Containers, volumes and Hive tables (once per machine):
+   In the clone check Maven took 35 s with an empty local repository (about 86 MB from Maven Central). Both builds took 11 s and 5 s,
+   all layers from the build cache of earlier builds; a build without the cache was not timed.
+5. Containers, volumes and Hive tables (once per machine; **not yet tested from a clean clone**). The compose project name is always
+   `seismic`, so a second checkout on the same computer acts on the same containers and volumes as the first:
    ```powershell
    .\scripts\compose.ps1 config -q
    .\scripts\compose.ps1 up -d --wait
@@ -71,9 +84,13 @@ Linux replay image `seismic-replay:1`. Do not switch Smart App Control off.
    ```
    HDFS folders: the contract tables point at `/seismic/live/...`, `/seismic/bounded/...` and `/seismic/side/...`; the jobs create
    their folders when they write. No script contains a separate `mkdir` for `/seismic`.
+   On a new cluster `/seismic` is therefore empty, and `demo-start.ps1` (section 3) stops with NOT READY: at the check `seismic`
+   until a job has written below `/seismic`, and with Hive also at `runs` until the evidence runs `p8-0717-live` and
+   `p8-0717-bounded` exist (section 4.1). `demo-run.ps1` starts with `demo-start -NoHive` and stops with it. This was read from
+   the code (`scripts/p8g_ready.py`), not tried on a new cluster.
 6. Waveform data into `data\waveforms` (public SCEDC bucket; the files are not in git):
    ```powershell
-   .\scripts\fetch-waveforms.ps1                                              # the 5 Dev stations, 2019-07-06 (about 98 MB)
+   .\scripts\fetch-waveforms.ps1                                              # the 5 Dev stations, 2019-07-06 (93 MiB, 98 MB)
    .\scripts\fetch-waveforms.ps1 -Dates 2019-07-04,2019-07-06 -Stations all  # the 40 stations of stations.csv
    .\scripts\p7g-data.ps1 -Dates 2019-07-05,2019-07-07                       # 40 stations, 1.5 GB limit, ObsPy check, manifest
    .\scripts\p8-data.ps1 -Dates 2019-07-08,2019-07-09,2019-07-10,2019-07-11,2019-07-12,2019-07-13,2019-07-14,2019-07-15,2019-07-16,2019-07-17 -LimitBytes 7000000000
@@ -81,13 +98,23 @@ Linux replay image `seismic-replay:1`. Do not switch Smart App Control off.
    `p8-data.ps1` reported 397 files, 4.78 GB in 872 s, and three station-days that are missing at the source
    (`CI.CLC..HHZ` on 07-12, 07-13 and 07-14); they are gaps, not errors. `p7g-data.ps1` and `p8-data.ps1` check the size of every
    file before the first byte and write a SHA-256 manifest (`data\p7g_manifest.json`, `data\p8_manifest.json`, not committed).
+   In the clone check the first command fetched the 5 files (93.2 MiB) in 49 s; they equal the project's files byte for byte.
    The second command with `-Stations all` is **not yet tested from a clean clone** in this form (the 2019-07-04 files of the 40
-   stations were fetched in Phase 7e).
-7. Tests (about 13 minutes; one container test needs Docker and the replay image):
+   stations were fetched in Phase 7e); the clone check confirmed only its file list: the script's selection gives 80 files, 40
+   stations for each of the two dates.
+7. Tests (one container test needs Docker and the replay image):
    ```powershell
    .\.venv\Scripts\python -B -m pytest -q -p no:cacheprovider tests
    ```
-   You should see `passed` and one `skipped` (a test module that needs `pyspark` on the host).
+   In the project folder, with all data and the local files of the runs: 1,275 passed and 1 skipped (a test module that needs
+   `pyspark` on the host), in about 9 minutes. **In a clean clone with only the Dev files of step 6** (clone check, 342 s): 1,261
+   passed, 14 skipped, 1 failed:
+   - 13 of the skips need local files of earlier runs below `out\` (not in git: exports, run logs, training rows); the 14th is the
+     `pyspark` module.
+   - The failure is `tests/test_p8d_tiebreak.py::test_real_days_offline_07_14_is_identical_to_the_course_producer_and_07_15_sends_every_duplicate`.
+     It runs whenever `data\waveforms` exists and the image `seismic-replay:1` is present, but it needs the 40-station files of
+     2019-07-14 and 07-15 (`p8-data.ps1`, step 6). With the Dev files only, the producer sends heartbeats and no chunks: 1,036,800
+     = 12 x 86,400 messages instead of 4,189,724.
 
 ## 3. Daily start and stop
 
@@ -269,7 +296,7 @@ trigger 9.6 s before the origin and an estimate of M 4.1 (rehearsal 2 of 8i). In
 - Mains power and the lid open; rclone not running; at least 4 GB free on C: (`demo-start.ps1` checks power, keep-awake and space).
 - Docker Desktop running. If a cluster is up from earlier work, run `.\scripts\demo-stop.ps1`.
 - No job containers of other work running: `demo-start` refuses otherwise.
-- Open a PowerShell window in `D:\seismic_pulse` with a large font (the live view prints one line per event).
+- Open a PowerShell window in the project root with a large font (the live view prints one line per event).
 - Have `docs/figures/p8e/` open in an image viewer for the Hive start (see 8.4).
 
 ### 8.2 Commands, in order

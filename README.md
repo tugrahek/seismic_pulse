@@ -4,16 +4,16 @@ A Kappa pipeline for earthquake detection, forecasting and early magnitude estim
 High Performance Data Processing term project. Two weeks of 2019 Ridgecrest seismometer data are replayed through
 Kafka; results are written to HDFS and queried through Hive.
 
-Status: Phases 0-8 are done; Phase 9 (report and submission) is open. Phases 0-7 cover the cluster, the replay and Spark runtime, UC1 station triggers and UC2 event candidates on the Dev
-tier, the batch and serving layer in Hive, UC3 7-day forecasts with a trained model, scored for 2018 and 2019, UC4 early magnitude
-with `eew_magnitude` v1 on the Dev day and two real-speed hours; `region_profiles_pq` has so far been written only by scratch runs. Phase 7 (scorer integration and the five experiments) is summarized in
-[docs/results/phase7-summary.md](docs/results/phase7-summary.md). Phase 8A is done too: all 14 days (2019-07-04 to 07-17, one live and one
-bounded run per day, 40 stations) are in `/seismic`, served in Hive and scored; the figures are in the section "14 days" of the same summary and in
-[docs/results/p8e-14day.json](docs/results/p8e-14day.json) (made by `scripts/p8f_results.py`; figures in `docs/figures/p8e/`, made by `scripts/p8f_figures.py`).
-Phase 8B (demo hardening) is done too: the clean start (`scripts/demo-start.ps1`, `scripts/demo-stop.ps1`), the runbook, the
-demo replay in three commands and the failure drills (`docs/results/p8j-drills.json`). To operate the project (setup, daily start
-and stop, the jobs, the scorer, Hive, troubleshooting, the demo) use the [runbook](docs/runbook.md). Results, the exit criteria of
-each phase and what is carried to Phase 9 are in [docs/ROADMAP.md](docs/ROADMAP.md).
+Status (2026-12-24):
+- **Done:** all four use cases (UC1 station triggers, UC2 event candidates, UC3 7-day forecasts, UC4 early magnitude) and the
+  six experiments. The evidence is 14 days (2019-07-04 to 07-17, 40 stations, one live and one bounded run per day), written to
+  HDFS, queried in Hive and scored with the course scorer.
+- **Results:** the report draft [docs/report/report.md](docs/report/report.md), the requirement-by-requirement check
+  [docs/report/coverage.md](docs/report/coverage.md), and the result files in `docs/results/`.
+- **Open:** the Hive screenshots, the names and student numbers in the report, and the presentation.
+- **Setup from a clean clone:** tested on the same computer on 2026-12-24, without starting the cluster (runbook section 2).
+- **How to run it:** the [runbook](docs/runbook.md) covers setup, daily start and stop, the jobs, the scorer, Hive, troubleshooting
+  and the demo. Phases, decisions and the change log are in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Demo
 
@@ -115,10 +115,10 @@ Run from the project root in PowerShell with the cluster up (`.\scripts\compose.
 each phase are in `docs/ROADMAP.md`.
 
 1. Images, once. The Linux replay image: `docker build -f docker/replay/Dockerfile -t seismic-replay:1 .`. The Spark image
-   needs the Kafka and Avro jars that Spark does not ship. Resolve them with Maven into `cache/jars` (see
-   `docker/spark/pom.xml` and the checksums in `docker/spark/jars.lock`), then
-   `docker build -f docker/spark/Dockerfile -t seismic-spark:4.0.2 .`.
-2. Prefetch the Dev-tier waveforms, resumable (about 93 MB): `.\scripts\fetch-waveforms.ps1`.
+   needs the Kafka and Avro jars that Spark does not ship: `.\scripts\spark-jars.ps1` resolves them with Maven and puts the
+   five jars of `docker/spark/jars.lock` into `cache/jars`, checked by SHA-256. Then
+   `docker build -f docker/spark/Dockerfile -t seismic-spark:4.0.2 .` (runbook section 2, step 4).
+2. Prefetch the Dev-tier waveforms, resumable (93 MiB, 98 MB): `.\scripts\fetch-waveforms.ps1`.
 3. Replay into scratch topics. Only topics named `p1.*` are accepted; the real replay-set topics are never written by these
    scripts. A dry run (`--out`) writes the messages to a file instead of Kafka and gives the expected counts and fingerprint:
 

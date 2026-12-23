@@ -4,7 +4,7 @@ Checked on 2026-12-23 against the assignment text (Seismic Pulse Term Project v4
 the PDF itself was not rendered in this session) and the committed evidence. Judged literally: a smaller scope than asked is
 "met with a deviation" or "partial", never "met". No run, no cluster, no Hive query was made for this file.
 Updated 2026-12-23 with Phase 9c (rows 16, 24, 26, 32, 41, 46, 50-52, 55-57; host files only, still no cluster) and with the Hive pass and
-the one-day Experiment 5 run of 9d (rows 12, 26, 34, 36, 38, 41, 45, 54).
+the one-day Experiment 5 run of 9d (rows 12, 26, 34, 36, 38, 41, 45, 54), and on 2026-12-24 with the clean-clone check of 9e (row 53).
 
 Status: **met**, **met with a deviation** (done, smaller or different from the text; the report must say so), **partial**
 (part of the requirement has no evidence), **missing**. "Hive": **yes** = a Hive table of the default database over `/seismic`
@@ -67,7 +67,7 @@ them; **no** = no files that Hive could read. Report section = the planned secti
 | 50 | Report: the track and why | met | `docs/report/report.md` section 2 (three reasons and the cost) | n/a | n/a | Track choice | none |
 | 51 | Report: the technology spike described | met | report section 3; ROADMAP 1a, 1b | n/a | n/a | Technology spike | none |
 | 52 | Report: deployment diagram | met | report section 4 (Mermaid diagram with the memory limits of `docker/compose.override.yml`) | n/a | n/a | Architecture | none |
-| 53 | Report: how to run everything | met with a deviation | `docs/runbook.md` | n/a | n/a | How to run | "not yet tested from a clean clone" (9e) |
+| 53 | Report: how to run everything | met with a deviation | `docs/runbook.md`; section 2 tested from a fresh clone on 2026-12-24 (ROADMAP 9e) | n/a | n/a | How to run | the cluster started from a clone, the 40-station download and a second computer (not tested) |
 | 54 | Report: per section run_id, scorer output and Hive screenshot | partial | scorer JSONs exist; all 16 screenshot queries answer and equal the committed results (`docs/results/p9-hive-pass.json`); screenshots not taken yet | all | see rows | every section | the screenshots (owner, `scripts/report-hive.ps1 -Interactive`) |
 | 55 | Report: the hardest data problems | met | report section 16 | n/a | n/a | Hardest data problems | none |
 | 56 | Report: what another track would have done differently | met | report section 17 (reasoning, not measurement) | n/a | n/a | Kafka Streams and Flink | none |
@@ -110,4 +110,4 @@ not a measurement.
 | 12 | UC4 MAE 2018 through the pipeline (17) | low: UC4 | text only | needs a replay builder for the training windows: not proposed |
 | 13 | Exp 5 latencies at 40 stations (42) | low | text only (7f gives 40-station lag at speed 1: 1.34-1.49 s median) | none |
 | 14 | UC1 fixture runs without a run id in a result file (1); spike proof file local (30) | low | text only (cite the tests and the ROADMAP) | none |
-| 15 | Names and student numbers (49); slides (58); clean-clone check (53); full rehearsal (59) | required, no points at risk if done | owner (49), 9e, 9f | 9e: one clean clone and setup on the host; 9f: one full rehearsal of about 10 min from Docker Desktop closed |
+| 15 | Names and student numbers (49); slides (58); clean-clone check (53); full rehearsal (59) | required, no points at risk if done | owner (49), 9e, 9f | 9e: done on 2026-12-24 up to the tests, without the cluster (runbook section 2); 9f: one full rehearsal of about 10 min from Docker Desktop closed |

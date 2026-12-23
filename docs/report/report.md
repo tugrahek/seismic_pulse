@@ -766,8 +766,9 @@ The report states every item below; the detail is in the named sections and in t
 
 ## 19. How to run
 
-The full operating guide is `docs/runbook.md`: requirements (section 1), first-time setup from a clean clone (section 2; the setup
-as one sequence and the 40-station download are marked "not yet tested from a clean clone"), daily start and stop with
+The full operating guide is `docs/runbook.md`: requirements (section 1), first-time setup from a clean clone (section 2; tested from a
+fresh clone on 2026-12-24 up to the tests, without starting the cluster, with the Dev download only and on the development
+computer), daily start and stop with
 `scripts/demo-start.ps1` and `scripts/demo-stop.ps1` (3), running UC1 to UC4 live and bounded, the scorer and Hive (4), stop and
 resume (5), checks after a run (6), troubleshooting (7), the demo (8). The demo in three commands:
 
