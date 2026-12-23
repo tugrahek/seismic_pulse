@@ -300,6 +300,7 @@ Measured in the two accepted 8i runs (A / B). Times count from the start of `dem
 | warm-up read by both jobs | 3.2 s after the wall zero | 3.3 s after the wall zero | `WARM-UP warm-up read by both jobs ..., 49.9 s before the M7.1 data reaches them` (49.7 s in B) |
 | M7.1 origin | wall zero + 53.0 s | wall zero + 53.0 s | `REPLAY 03:19:53.0 UTC catalog reference: origin time of the M7.1 (not computed by the system)` |
 | first M7.1 trigger (CLC, data time origin + 0.94 s) | 7.4 s after the origin | 5.8 s after the origin | `TRIGGER CLC ON ...` (Kafka: the five ON triggers 4.9 to 7.5 s after their data time) |
+| first trigger on screen, counted from the start of `demo-run` (all seismic containers stopped before it, Docker Desktop running) | 186.9 s | 188.5 s | the CLC trigger above; no trigger comes before the M7.1 |
 | candidate and magnitude | 20.0 s after the origin | 17.9 s after the origin | `CANDIDATE 63590e3b ... 3 stations PRELIMINARY`, then `MAGNITUDE M 4.7 predicted by the system ... emitted 14.4 s` (13.0 s in B) `after the M7.1 origin` |
 | candidate states | `CONFIRMED` 19 s, `PENDING_VALIDATION` 27 s after the first trigger | 24 s and 32 s | 4 and then 5 stations; these lines come from HDFS polls (median 5.3 s per poll) |
 | end of the live part | 323.8 s | 329.4 s | `SUMMARY` lines, `RESULT: OK` |

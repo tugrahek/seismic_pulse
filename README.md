@@ -4,15 +4,29 @@ A Kappa pipeline for earthquake detection, forecasting and early magnitude estim
 High Performance Data Processing term project. Two weeks of 2019 Ridgecrest seismometer data are replayed through
 Kafka; results are written to HDFS and queried through Hive.
 
-Status: Phases 0-7 are done (cluster, replay and Spark runtime, UC1 station triggers and UC2 event candidates on the Dev
+Status: Phases 0-8 are done; Phase 9 (report and submission) is open. Phases 0-7 cover the cluster, the replay and Spark runtime, UC1 station triggers and UC2 event candidates on the Dev
 tier, the batch and serving layer in Hive, UC3 7-day forecasts with a trained model, scored for 2018 and 2019, UC4 early magnitude
-with `eew_magnitude` v1 on the Dev day and two real-speed hours), and `region_profiles_pq` has so far been written only by scratch runs. Phase 7 (scorer integration and the five experiments) is summarized in
+with `eew_magnitude` v1 on the Dev day and two real-speed hours; `region_profiles_pq` has so far been written only by scratch runs. Phase 7 (scorer integration and the five experiments) is summarized in
 [docs/results/phase7-summary.md](docs/results/phase7-summary.md). Phase 8A is done too: all 14 days (2019-07-04 to 07-17, one live and one
 bounded run per day, 40 stations) are in `/seismic`, served in Hive and scored; the figures are in the section "14 days" of the same summary and in
 [docs/results/p8e-14day.json](docs/results/p8e-14day.json) (made by `scripts/p8f_results.py`; figures in `docs/figures/p8e/`, made by `scripts/p8f_figures.py`).
-Phase 8B (demo hardening) is in progress: the clean start (`scripts/demo-start.ps1`, `scripts/demo-stop.ps1`) is done. To operate the
-project (setup, daily start and stop, the jobs, the scorer, Hive, troubleshooting) use the [runbook](docs/runbook.md). Results and
-what is left are in `docs/ROADMAP.md`.
+Phase 8B (demo hardening) is done too: the clean start (`scripts/demo-start.ps1`, `scripts/demo-stop.ps1`), the runbook, the
+demo replay in three commands and the failure drills (`docs/results/p8j-drills.json`). To operate the project (setup, daily start
+and stop, the jobs, the scorer, Hive, troubleshooting, the demo) use the [runbook](docs/runbook.md). Results, the exit criteria of
+each phase and what is carried to Phase 9 are in [docs/ROADMAP.md](docs/ROADMAP.md).
+
+## Demo
+
+The M7.1 of 2019-07-06 at real speed on the 5 Dev stations, then the same rows in Hive (scratch only: topics `p6.demo-<tag>.*`,
+files below `/spike/demo/<tag>`, Hive database `demo`):
+
+```powershell
+.\scripts\demo-run.ps1      # the live part without Hive: cluster READY, both jobs, the producers, the live view
+.\scripts\demo-hive.ps1     # metastore and HiveServer2, external tables of database demo, the prepared queries
+.\scripts\demo-stop.ps1     # stop the cluster
+```
+
+Preparation, what appears on screen and when, what to say, the fallback and what to do if something fails: [runbook section 8](docs/runbook.md#8-demo).
 
 ## Prerequisites and course package
 
