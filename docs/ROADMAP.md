@@ -42,7 +42,7 @@ the course scorer against the official catalog and phase picks.
 | 6 | UC4 early magnitude (`eew_magnitude`) | Done (6a-6f) |
 | 7 | Scorer integration and evaluation | Done (7a-7l, see `docs/results/phase7-summary.md`) |
 | 8 | 8A 14-day completion (8b-8f) and 8B demo hardening (8g-8k) | 8A done (8a-8f, 14 of 14 days, evidence 07-04 to 07-17, results in `docs/results/p8e-14day.json`); 8B done (8g clean start, 8h runbook, 8i demo replay, 8j failure drills, 8k close); **Done (8a-8k, 2026-12-23)** |
-| 9 | Report and submission | Not started |
+| 9 | Report and submission | In progress (9a coverage done; 9b report draft, 9c Hive evidence pack, 9d Hive session and screenshots, 9e clean-clone check and archive, 9f slides and full rehearsal open) |
 
 Grading weights (§8.3): UC1 15, UC2 15, UC3 15, UC4 10, Kappa 15, Robustness 20, Report and demo 10.
 
@@ -1148,7 +1148,18 @@ Grading weights (§8.3): UC1 15, UC2 15, UC3 15, UC4 10, Kappa 15, Robustness 20
 
 ### Phase 9: Report and submission
 
-- **Status:** Not started.
+- **Status:** In progress (started 2026-12-23). Steps (each RISKY step stops before git):
+
+  | # | Content | Label | Acceptance |
+  |---|---|---|---|
+  | 9a | coverage matrix of the course requirements, `docs/report/coverage.md` | SIMPLE | one row per requirement, judged literally, gaps ranked with the cheapest way to close each |
+  | 9b | report draft, `docs/report/report.md` | SIMPLE | every section with question, method, run_id, result, scorer output, screenshot placeholder, meaning, limits; links, run ids and placeholders checked by a test |
+  | 9c | Hive evidence pack: external tables in database `report` over the scratch folders, one SQL file per screenshot, `scripts/report-hive.ps1` | RISKY (code only) | no object outside database `report` changed; dropping a table never deletes data |
+  | 9d | Hive session and screenshots | RISKY | every query answers, counts equal the committed results, HiveServer2 within its limit |
+  | 9e | clean-clone check and archive | RISKY | setup from a fresh clone works as the runbook says; the .zip unpacks |
+  | 9f | slides and full rehearsal starting with Docker Desktop closed | RISKY | demo without manual fixes |
+
+- **9a DONE (2026-12-23, no cluster):** `docs/report/coverage.md`: 59 rows (29 met, 16 met with a deviation, 5 partial, 9 missing), the differences between the prompt's list and the assignment text, and the gaps ranked by points at risk with the cheapest way to close each (nothing carried out).
 - **Goal:** deliver the final .zip and report (§8.2).
 - **Prerequisites:** Phase 7 results; Phase 8 runbook.
 - **Deliverables:**
@@ -1267,3 +1278,4 @@ Grading weights (§8.3): UC1 15, UC2 15, UC3 15, UC4 10, Kappa 15, Robustness 20
 | 2026-12-22 | 8 | 8e serve and host scoring (Hive counts equal the export, reconcile 0, derived 14-day set), 8f results JSON and figures: 8A done; 8g clean start (`demo-start.ps1`, `demo-stop.ps1`, two cold starts); 8h runbook | Evidence for the 14 days; a demo that starts without manual repair |
 | 2026-12-23 | 8 | 8i demo replay (`demo-run.ps1`, `demo-hive.ps1`; runs A and B accepted; 8g reference committed); 8j failure drills (Kafka restart, Hive unavailable, abort; two fix rounds, two fixes after review; `docs/results/p8j-drills.json`) | Demo and drills of the Phase 8 deliverables |
 | 2026-12-23 | 8 | 8k done, Phase 8 done: exit criteria checked one by one (two with a stated difference), the consolidated list "Carried to Phase 9", README status and demo commands | No run, no cluster; one failing Hive client call in 8j close |
+| 2026-12-23 | 9 | Phase 9 started (9a-9f); 9a coverage matrix `docs/report/coverage.md` | The report needs one section per acceptance check and experiment |
