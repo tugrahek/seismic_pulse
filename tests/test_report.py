@@ -51,7 +51,8 @@ def test_only_the_three_placeholder_kinds_occur():
     bad = [p for p in found if not any(a.match(p) for a in ALLOWED)]
     assert bad == []
     shots = [p.split(":")[0][len("SCREENSHOT "):] for p in found if p.startswith("SCREENSHOT ")]
-    assert len(shots) >= 12
+    images = set(re.findall(r"!\[[^\]]*\]\(\.\./figures/hive/([a-z0-9-]+)\.png\)", REPORT))
+    assert len(shots) + len(images) >= 12  # each screenshot is still a placeholder or now an image
     # no other kind of open marker
     for marker in ("TODO", "TBD", "FIXME", "XXX", "<<", ">>"):
         assert marker not in REPORT, marker

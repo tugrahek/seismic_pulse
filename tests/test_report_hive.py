@@ -13,6 +13,7 @@ import report_hive_lib as rl  # noqa: E402
 SQL = os.path.join(ROOT, "sql", "report")
 REPORT = open(os.path.join(ROOT, "docs", "report", "report.md"), encoding="utf-8").read()
 SCRIPT = os.path.join(ROOT, "scripts", "report-hive.ps1")
+HIVE_IMAGE = re.compile(r"!\[[^\]]*\]\(\.\./figures/hive/([a-z0-9-]+)\.png\)")
 
 
 def text(name):
@@ -89,17 +90,45 @@ def test_the_partitions_are_the_confirmed_scratch_folders_one_per_tag_and_table(
 
 def test_every_screenshot_query_matches_a_placeholder_of_the_report_and_is_small_and_ordered():
     shots = {m.group(1): m.group(2) for m in re.finditer(r"\[\[SCREENSHOT ([a-z0-9-]+): ([^\]]+)\]\]", REPORT)}
+    images = set(HIVE_IMAGE.findall(REPORT))
+    covered = set(shots) | images
     files = rl.screenshot_files()
-    assert {i for i, _, _ in files} == set(shots)
+    assert {i for i, _, _ in files} == covered and not set(shots) & images
     for sid, title, name in files:
-        assert shots[sid] == title, sid
+        assert sid in images or shots[sid] == title, sid
         body = text(name)
         assert "ORDER BY" in body.upper(), sid
         assert "run_id" in body or sid == "uc3-n30d", sid
         assert "SELECT *" not in body.upper(), sid
         assert rl.scope(name), sid
-    assert [i for i, _, _ in files] == [i for i in rl.ORDER if i in shots]
-    assert sorted(rl.LIGHT_TO_HEAVY) == sorted(shots) and len(set(rl.LIGHT_TO_HEAVY)) == len(rl.LIGHT_TO_HEAVY)
+    assert [i for i, _, _ in files] == [i for i in rl.ORDER if i in covered]
+    assert sorted(rl.LIGHT_TO_HEAVY) == sorted(covered) and len(set(rl.LIGHT_TO_HEAVY)) == len(rl.LIGHT_TO_HEAVY)
+
+
+def test_each_screenshot_query_has_one_image_or_still_its_placeholder():
+    """Each of the 16 query ids is shown by an image that exists and is referenced exactly once, or keeps its placeholder."""
+    ids = [i for i, _, _ in rl.screenshot_files()]
+    assert len(ids) == 16
+    figures = os.path.join(ROOT, "docs", "figures", "hive")
+    for sid in ids:
+        refs = HIVE_IMAGE.findall(REPORT).count(sid)
+        holders = len(re.findall(r"\[\[SCREENSHOT " + re.escape(sid) + r": ", REPORT))
+        assert (refs, holders) in ((1, 0), (0, 1)), (sid, refs, holders)
+        path = os.path.join(figures, sid + ".png")
+        if refs:
+            assert os.path.isfile(path), sid
+            assert os.path.getsize(path) <= 500 * 1024, sid
+            assert "`" + sid + "`" in REPORT, sid  # the caption or the sentence beside the image names the query
+    # no image in the folder that the report does not show, and none with an unknown id
+    if os.path.isdir(figures):
+        assert sorted(f[:-4] for f in os.listdir(figures) if f.endswith(".png")) == sorted(set(HIVE_IMAGE.findall(REPORT)))
+
+
+def test_every_image_link_of_the_report_resolves():
+    base = os.path.join(ROOT, "docs", "report")
+    links = re.findall(r"!\[[^\]]*\]\(([^)\s]+)\)", REPORT)
+    assert len(links) >= 16
+    assert [l for l in links if not os.path.isfile(os.path.normpath(os.path.join(base, l)))] == []
 
 
 # ---------------------------------------------------------------------------------------------------- parsing and checks

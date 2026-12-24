@@ -101,7 +101,7 @@ def test_figures_on_the_slides_are_committed_figures():
 
 def test_timeline_and_questions():
     tl = open(os.path.join(ROOT, "docs", "presentation", "timeline.md"), encoding="utf-8").read()
-    for s in ("Recommendation: option (b)", "If the demo fails (at most 30 seconds)", "What cannot be decided without a rehearsal",
+    for s in ("Main plan: option (a)", "Fallback: option (b)", "If the demo fails (at most 30 seconds)", "What cannot be decided without a rehearsal",
               "488.5", "500.1", "186.9", "188.5", "145.9", "150.0", "ran before"):
         assert s in tl, s
     q = open(os.path.join(ROOT, "docs", "presentation", "questions.md"), encoding="utf-8").read()

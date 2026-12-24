@@ -293,7 +293,16 @@ def offline(day, mode):
     return subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
 
 
+def day_files(doy):
+    """Number of waveform files of one day (file names end in _<year><day of year>.ms) in data/waveforms."""
+    d = os.path.join(ROOT, "data", "waveforms")
+    return sum(1 for f in os.listdir(d) if f.endswith(f"_{doy}.ms")) if os.path.isdir(d) else 0
+
+
 @pytest.mark.skipif(not image_ready(), reason="needs Docker, the image seismic-replay:1 and data/waveforms (ObsPy runs only in the Linux image)")
+@pytest.mark.skipif(day_files("2019195") < 39 or day_files("2019196") < 40,
+                    reason="needs the 40-station waveform files of 2019-07-14 (39 files, CI.CLC..HHZ is a gap) and 2019-07-15 (40 files) "
+                           "in data/waveforms: scripts/fetch-waveforms.ps1 -Stations all")
 def test_real_days_offline_07_14_is_identical_to_the_course_producer_and_07_15_sends_every_duplicate():
     procs = {k: offline(*k) for k in (("2019-07-14", "course"), ("2019-07-14", "tiebreak"), ("2019-07-15", "tiebreak"))}
     res = {}

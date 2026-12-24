@@ -177,7 +177,12 @@ made for this report over files that exist already (nothing in it writes to `/se
 used (`eew_magnitude` v1, `forecast_m3_7d` v1), "tested, not adopted" `eew_magnitude` v2 (section 12) and the alternative parameter
 set `forecast_m3_7d` v1-5a (ROADMAP 5c), "probe" two hand-set models of the plumbing tests. In Hive the table returns the 6 rows of
 the file (`docs/results/p9-hive-pass.json`).
-[[SCREENSHOT ml-registry: the model registry of the ML platform in Hive, one row per model file with version, training years, status and SHA-256]]
+
+![Hive query ml-registry](../figures/hive/ml-registry.png)
+
+*Hive query `ml-registry`: the rows of `report.model_registry`, one per model file, with type, feature version, number of features,
+training years, status and the first 12 characters of the SHA-256. No run_id: the table was generated from the model files in
+`conf/models/`.*
 
 ---
 
@@ -208,7 +213,10 @@ Sources: `docs/results/p2-uc1-live-dev-a.json`, `docs/results/p8e-14day.json` (p
 
 **Scorer output.** `docs/results/p2-uc1-live-dev-a.json` (and `p2-uc1-bounded-dev-a.json`, identical); per day in `p8e-14day.json`.
 
-**Hive.** [[SCREENSHOT uc1-counts: triggers and station-health rows per run_id in Hive, Dev day and the 14 live runs]]
+**Hive.** Query `uc1-counts`: trigger rows (`TRIGGER_ON` and `TRIGGER_OFF`) and station-health rows per run_id in the contract
+tables, for the Dev day `p2-uc1-live-dev-a` and the 14 live day runs `p7-exp1b-0704-live` ... `p8-0717-live`.
+
+![Hive query uc1-counts](../figures/hive/uc1-counts.png)
 
 **L = 1 s against 5 s.** On the Dev day with no jitter, L = 5 s (`p2-uc1-bounded-dev-L5`) gives identical rows: no chunk was late.
 With jitter the difference is large (Experiment 2, section 11).
@@ -246,17 +254,22 @@ its first match has a median of 303 s (p95 565 s); the scorer's figure uses the 
 ![UC2 matched rate and M2.5 recall per day](../figures/p8e/uc2_matched_rate_and_m25_recall_per_day.png)
 
 **Examples (Dev day, `p3-live-dev-a`, from the history table).**
-- `REVISED`: candidate `000f7c910e147c86`, event 38459199 version 1 -> 2.
-  [[SCREENSHOT uc2-revised: the history rows of candidate 000f7c910e147c86, MATCHED then REVISED]]
-- Late `UNMATCHED` -> `MATCHED`: candidate `5e3d001466157a75`, event 38456279.
-  [[SCREENSHOT uc2-late-match: the history rows of candidate 5e3d001466157a75, UNMATCHED then MATCHED]]
+- `REVISED`: candidate `000f7c910e147c86`, event 38459199 version 1 -> 2. Hive query `uc2-revised`, the history rows of the
+  candidate in `candidate_transitions_avro` (run `p3-live-dev-a`, rule v1):
+  ![Hive query uc2-revised](../figures/hive/uc2-revised.png)
+- Late `UNMATCHED` -> `MATCHED`: candidate `5e3d001466157a75`, event 38456279. Hive query `uc2-late-match`, the history rows of the
+  candidate (run `p3-live-dev-a`, rule v1):
+  ![Hive query uc2-late-match](../figures/hive/uc2-late-match.png)
 
 **Busy aftershock hour.** The M7.1 hour 2019-07-06 03:00-04:00 (Dev stations): live (replay at 20x), bounded and every interrupted and
 resumed run (graceful stop, three kill positions, injected failure) hold the same 182 candidate and 182 history rows for 41
 candidates; across the Dev day no catalog event is held by two candidates, the M7.1 hour included (ROADMAP 3c, 3d, 3e). The hour
 runs are scratch runs (no Hive table); the day is in Hive.
 
-**Hive.** [[SCREENSHOT uc2-counts: candidates per state and run_id in Hive, Dev day and 14 days]]
+**Hive.** Query `uc2-counts`: candidate rows per state and run_id in `candidates_avro`, for the Dev day `p3-live-dev-a` and the 14
+live day runs. The `PRELIMINARY` rows are the candidates of the table above (986 on the Dev day, 47,498 over the 14 days).
+
+![Hive query uc2-counts](../figures/hive/uc2-counts.png)
 
 **What it means.** On the Dev day 9 of 10 non-discarded candidates match an official event. At 40 stations over 14 days the
 matched rate falls from 0.611 (07-06) to **0.242 (07-17)** while candidates per day stay at 3,192-3,832 from 07-07. Hypothesis (not
@@ -281,8 +294,9 @@ labels decided at `t + 14 days`, `PENDING_LABEL` before (`src/seismic/uc3.py`, `
 
 **Acceptance checks.**
 - `n_30d` at the first live slot (2019-07-04 00:00) equals an independent Hive query on the course CSV: 3 in cell `35.5_-118.0`,
-  0 in `33.5_-118.5`, 19 in `34.0_-117.5` (ROADMAP 5b; scratch run `p5b-live-b`).
-  [[SCREENSHOT uc3-n30d: n_30d of the three cells at 2019-07-04 00:00 from an independent Hive query]]
+  0 in `33.5_-118.5`, 19 in `34.0_-117.5` (ROADMAP 5b; scratch run `p5b-live-b`). Hive query `uc3-n30d`, recomputed from the
+  course CSV (`report.catalog_csv`) with the latest version of each event available at the slot:
+  ![Hive query uc3-n30d](../figures/hive/uc3-n30d.png)
 - Revision fixtures through Kafka and Spark: M2.9 -> M3.1 changes `n_m3_30d` by +1 from the 18:00 slot, the event moving between
   `35.0_-118.0` and `35.5_-118.0` counts once, a repeated publication counts once; all other cells unchanged (ROADMAP 5b).
 
@@ -311,7 +325,10 @@ Forecast and base rate of cell `35.5_-118.0` for every slot of 4 to 17 July 2019
 their origin times in the course catalog. Slot values: `docs/results/p9-ridgecrest-cell-0704-0717.json`, taken after the run from the
 rows of `p5-backtest-d1` (`scripts/p9_ridgecrest_figure.py`).
 
-**Hive.** [[SCREENSHOT uc3-forecasts: forecasts and base rate of the Ridgecrest cell around the M6.4 and M7.1 in Hive]]
+**Hive.** Query `uc3-forecasts`: forecast and base rate of cell `35.5_-118.0` in `p5-backtest-d1` for the slots from 2019-07-04
+00:00 to 2019-07-06 06:00, rounded to three decimals; the values are those of the paragraph "What the model saw".
+
+![Hive query uc3-forecasts](../figures/hive/uc3-forecasts.png)
 
 **What it means.** The model beats the base rate in Brier score and log loss in both years, and it reacts to the sequence within one
 slot. It ranks cells **worse than the base rate (AUC 0.793 against 0.839 in 2018, 0.880 against 0.902 in 2019)**: the course
@@ -392,7 +409,11 @@ training maximum of 4.45 and far below the catalog.
 
 ![UC4 per day](../figures/p8e/uc4_hits_misses_false_alarms_per_day.png)
 
-**Hive.** [[SCREENSHOT uc4-m71: the predictions of the M7.1 window by alert flag, with the largest estimate and the median latencies from the wall-clock fields]]
+**Hive.** Query `uc4-m71`: the 40 predictions of `p6-lat-m71-a` split by alert flag, with the largest estimate (4.76) and the
+median latencies per flag from the wall-clock fields. The alerted rows are the hits and false alarms of the results table; that
+table gives the medians over all 40 rows.
+
+![Hive query uc4-m71](../figures/hive/uc4-m71.png)
 
 **What it means.** The pipeline delivers an estimate within about 15 s of the third trigger at real speed, but the reference model
 saturates: a linear fit on 3 s features of M 2.5-4.45 events cannot see an M7. Over 14 days 31 of the 107 M >= 4 events got an
@@ -422,7 +443,10 @@ and `_ts` columns and file order, and classifies every difference as `only_live`
 which differ by nature (live in flight, bounded in one pass). Hive rows per run id equal the export in all 9 tables (triggers 841,196, candidates 155,065, station health 800,325,
 predictions 456,281, transitions 310,130; `experiment_runs` 30 rows) (`docs/results/p8e-14day.json`; `docs/results/phase7-summary.md`, section "14 days").
 
-**Hive.** [[SCREENSHOT exp1-counts: rows per table for a live and a bounded run of one day, side by side]]
+**Hive.** Query `exp1-counts`: trigger, station-health and candidate rows of `p7-exp1b-0706-live` (Avro tables) beside
+`p7-exp1b-0706-bounded` (Parquet tables); the counts are equal.
+
+![Hive query exp1-counts](../figures/hive/exp1-counts.png)
 
 **What it means.** The Kappa property holds at day scale at 40 stations: the same streaming code on bounded input rebuilds the same
 state.
@@ -455,7 +479,10 @@ Source: `docs/results/p7i-late-data.json`; picks: `docs/results/p9-recall-denomi
 
 ![Late chunks and counts](../figures/p7i/late_chunks_and_counts.png)
 
-**Scorer output.** In the result file per cell. **Hive.** [[SCREENSHOT exp2-cells: triggers, candidates and too-late chunks per cell in Hive]]
+**Scorer output.** In the result file per cell. **Hive.** Query `exp2-cells`: `TRIGGER_ON` rows, distinct candidates and
+too-late chunks of repeat 1 of the four cells, read through the database `report`; the values are those of the table above.
+
+![Hive query exp2-cells](../figures/hive/exp2-cells.png)
 
 **What it means.** With L smaller than the jitter a third of the chunks arrive behind the reorder buffer and are dropped and counted,
 which removes 95 % of the triggers and every candidate. L = 5 s covers the whole jitter and the output equals the no-jitter baseline
@@ -502,13 +529,17 @@ waveform messages) from the earliest offset with their own checkpoints (Spark's 
 Source: `docs/results/p7k-reprocessing-v2.json`, `p7k-v2-training.json`. Station health equals the baseline; only the
 rule-affected tables differ; v2 against r2 differs in `predictions_avro` only.
 
-**Compared in Hive.** [[SCREENSHOT exp3-v1-v2: v1 beside v2 in Hive, trigger and prediction counts per rule_version and model_version]]
-The table above was made on copies of the HDFS files with the project's comparison tool `src/replay/reconcile.py`; the same runs
+**Compared in Hive.** The table above was made on copies of the HDFS files with the project's comparison tool `src/replay/reconcile.py`; the same runs
 were then compared in Hive (`docs/results/p9-hive-pass.json`): v1 `p7-exp1b-0706-live` 84,831 trigger rows
 (rule v1), 4,100 predictions (model v1), 119 alerts; `p7k-b-r2` 95,424 (rule v2),
 4,470 (model v1), 126 alerts; `p7k-b-v2` 95,424 (rule v2), 4,470 (model v2), 494 alerts. The trigger counts equal
 the table above, the prediction counts the result file, and the alerts are its hits plus false alarms (24 + 95, 21 + 105, 40 + 454). v1 is read in the contract tables; the v2 runs, which
 wrote only to scratch folders, are read through external tables of the separate Hive database `report` (section 5).
+
+![Hive query exp3-v1-v2](../figures/hive/exp3-v1-v2.png)
+
+*Hive query `exp3-v1-v2`: trigger rows per rule version and prediction rows and alerts per model version, for v1
+`p7-exp1b-0706-live` beside `p7k-b-r2` and `p7k-b-v2`.*
 
 **Switch and roll-back.** v1 and v2 never overwrite each other: they are separate partitions (`rule_version=v1|v2`,
 `model_version=v1|v2`) of the same tables. Readers use a view that selects one version; switching to v2 and rolling back to v1 is a
@@ -521,7 +552,11 @@ the 25 old rows with `calibration` NULL after `ALTER TABLE ... ADD COLUMNS`), an
 writer (`src/jobs/p7k_schema_probe.py`). **On the real files of this experiment, in Hive:** one table, `report.predictions_v2`, whose
 Avro reader schema adds `calibration` with the default "uncalibrated", reads the 4,470 v1 predictions of `p7k-b-r2` (files
 without the field) as "uncalibrated" and the 4,470 v2 predictions of `p7k-b-v2` as "stretch" (`docs/results/p9-hive-pass.json`).
-[[SCREENSHOT exp3-schema: v1 and v2 prediction files read through one table, calibration defaulted for v1]]
+
+![Hive query exp3-schema](../figures/hive/exp3-schema.png)
+
+*Hive query `exp3-schema`: prediction rows of `report.predictions_v2` per run, model version and `calibration`, for `p7k-b-r2`
+(v1 files) and `p7k-b-v2` (v2 files).*
 
 **What it means.** The stretch raises the large-event estimates (M7.1 4.76 -> 6.09, hits 21 -> 40) but overestimates every bin below
 magnitude 4 by about +0.4: false alarms rise from 105 to 454. **v2 is not adopted**; defaults stay v1. The 2018 validation (matched
@@ -563,10 +598,14 @@ before it commits it, so a kill between the two repeats that batch; UC2+UC4 abso
 on the demo (ROADMAP 8j) add a Kafka broker restart during the live part: producers and both jobs waited and continued, 0 duplicate rows and 0
 duplicate messages (`docs/results/p8j-drills.json`).
 
-**Hive.** [[SCREENSHOT exp4-duplicates: counts, distinct keys and duplicates per interrupted run and the reference in Hive]]
-The check above was made on copies of the HDFS files with the project's comparison tool; in Hive (`docs/results/p9-hive-pass.json`)
+**Hive.** The check above was made on copies of the HDFS files with the project's comparison tool; in Hive (`docs/results/p9-hive-pass.json`)
 all 12 interrupted runs and the reference `p7i-a-j0l1r1` hold 3,139 trigger rows, 514 candidate rows and 149 predictions each, with 0
 duplicates in every table (rows minus distinct keys: `trigger_id`; the whole candidate row; the candidate of a prediction).
+
+![Hive query exp4-duplicates](../figures/hive/exp4-duplicates.png)
+
+*Hive query `exp4-duplicates`: rows and duplicates per table for the reference `p7i-a-j0l1r1` and the 12 interrupted runs
+`p7x4-b-*` ... `p7x4-e-*`, read through the database `report`.*
 
 **Limits.** Speed 20 and scratch output (read in Hive through the database `report`).
 
@@ -654,7 +693,12 @@ threads hold more state and buffers in memory at the same time. The host CPU bef
 end to end 7.58 / 10.33 s and 3.84 / 9.56 s). At 40 stations and speed 1 the UC1 lag was 1.34-1.49 s median (the 40-station real-speed check runs of ROADMAP 7f,
 `docs/results/p7f-measure.json`).
 
-**Hive.** [[SCREENSHOT exp5-formats: the same aggregate over triggers_avro and triggers_pq with its time]]
+**Hive.** Query `exp5-formats`: the same aggregate (trigger rows and mean `peak_ratio` per run) over `triggers_avro` for the four
+`-live` runs and `triggers_pq` for the four `-bounded` runs of Experiment 1 (`p7-exp1b-0704` ... `p7-exp1c-0707`); both formats give
+the same values. The time in the last line is that of the whole query through `scripts/hive.ps1`, both formats together; it is not
+comparable with the per-format times of the format table above.
+
+![Hive query exp5-formats](../figures/hive/exp5-formats.png)
 
 **What it means.** From 1 to 2 threads +26 % messages per second; from 2 to 4 +6 %, inside the spread of the repeats (about 25 s of
 JVM, Spark and Python start-up dominate a 4-batch hour). Parquet is larger on disk for three of four tables (TIMESTAMP twins and one
@@ -672,7 +716,12 @@ footer per micro-batch file) and the Hive read is 1.8-2.6 times faster net of th
 time: each job writes a segment to `side/experiment_run_segments` and `finalize_run` writes the run's single row (ROADMAP 4d). The 30
 evidence run ids have 30 rows (ROADMAP 8e); runs before 4d have one row per job, shown as one row per run by the view
 `experiment_runs_by_run`. Aborted runs have no row by design (Appendix C). An example row is in `docs/results/p2-uc1-live-dev-a.json`
-(`run` block). [[SCREENSHOT exp6-runs: experiment_runs rows of the 30 evidence run ids in Hive]]
+(`run` block).
+
+![Hive query exp6-runs](../figures/hive/exp6-runs.png)
+
+*Hive query `exp6-runs`: the `experiment_runs` rows of the 30 evidence run ids with track, run kind, code commit, rule version,
+model versions, replay speed and allowed lateness.*
 
 Five of the 30 evidence runs record a commit with uncommitted changes (`-dirty`, visible in the Hive output): `p7-exp1c-0707-live` /
 `-bounded` and `p7-exp1c-uc3-live` / `-bounded` (`0d1f4a4-dirty`: the periodic GC default was not yet committed, ROADMAP 7g) and
@@ -684,7 +733,12 @@ runs record `2afd895-dirty`, and the model `eew_magnitude.v1` records `0477731-d
 candidate and magnitude as they appear; `demo-hive.ps1` starts Hive and queries the same rows; `demo-stop.ps1` stops the cluster.
 In the two accepted rehearsals (all containers stopped before, Docker Desktop running): first trigger on screen 186.9 / 188.5 s
 after the start, candidate and magnitude 20.0 / 17.9 s after the origin, prediction M 4.739 (runbook 8.3; ROADMAP 8i).
-[[SCREENSHOT demo-hive: rows per table of database demo for the demo run, triggers, candidate rows and the prediction]]
+
+![Hive query demo-hive](../figures/hive/demo-hive.png)
+
+*Hive query `demo-hive`: rows per table of the database `demo` at the time of the screenshots. It served `demo-20261223-005003`,
+the run of the Kafka-restart drill (ROADMAP 8j, `docs/results/p8j-drills.json`), not one of the two rehearsals above; its counts
+equal those of the drill file.*
 
 ---
 
