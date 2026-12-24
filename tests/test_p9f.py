@@ -51,7 +51,11 @@ def test_structure_main_and_backup_slides():
     assert len(sep) == 1
     main, backup = parts[:sep[0]], parts[sep[0] + 1:]
     assert len(main) <= 9 and 1 <= len(backup) <= 6
-    assert "[[NAMES]]" in allt[0] and "[[STUDENT NUMBERS]]" in allt[0]
+    # 9h: the title slide names both members, each with the student number on the same line; no placeholder anywhere
+    for line in ("Tuğra Hekimoğlu, 05230000391", "Burak Efe Yıldız, 05240000812"):
+        assert line in allt[0].splitlines(), line
+    for x, n in parts:
+        assert "[[" not in "\n".join(texts(x)) + notes_text(n) and "]]" not in "\n".join(texts(x)) + notes_text(n)
     assert all("BACKUP" in "\n".join(texts(x)) for x, _ in backup)
     for x, n in parts:
         nt = notes_text(n)

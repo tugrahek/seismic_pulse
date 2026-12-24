@@ -5,7 +5,7 @@ the PDF itself was not rendered in this session) and the committed evidence. Jud
 "met with a deviation" or "partial", never "met". No run, no cluster, no Hive query was made for this file.
 Updated 2026-12-23 with Phase 9c (rows 16, 24, 26, 32, 41, 46, 50-52, 55-57; host files only, still no cluster) and with the Hive pass and
 the one-day Experiment 5 run of 9d (rows 12, 26, 34, 36, 38, 41, 45, 54), and on 2026-12-24 with the clean-clone check of 9e (row 53) and the presentation draft of 9f (row 58), and with the owner's Hive
-screenshots (rows 2, 3, 5-12, 14, 18, 19, 34, 36, 38, 44, 54).
+screenshots (rows 2, 3, 5-12, 14, 18, 19, 34, 36, 38, 44, 54), and with the names of 9h (rows 49, 58).
 
 Status: **met**, **met with a deviation** (done, smaller or different from the text; the report must say so), **partial**
 (part of the requirement has no evidence), **missing**. "Hive": **yes** = a Hive table of the default database over `/seismic`
@@ -64,7 +64,7 @@ them; **no** = no files that Hive could read. Report section = the planned secti
 | 46 | Exp 6: every number in the report names its run_id | partial | `docs/report/report.md` and `tests/test_report.py` (every run id in backticks exists in the results) | all | n/a | all | not every number is checked against its run id by a test |
 | 47 | Source topics `seis.waveform.chunks` (12 partitions) and `seis.catalog.feed` | met with a deviation | ROADMAP 1a (same partitioning and producers), decision to keep `seis.*` unwritten | all runs | n/a | Architecture | the fixed topic names were not used (scratch topics `p*.*` on purpose) |
 | 48 | Storage: external tables under `/seismic`, BIGINT ms in Avro, TIMESTAMP in Parquet, partitions and MSCK | met | ROADMAP 4c, 4d; `sql/serving.sql`; contract DDL | all `/seismic` runs | yes | Storage and ML platform | none |
-| 49 | Report: names and student numbers | missing | none | n/a | n/a | title page | names and numbers (owner) |
+| 49 | Report: names and student numbers | met | title page of `docs/report/report.md` and the title slide (ROADMAP 9h) | n/a | n/a | title page | none |
 | 50 | Report: the track and why | met | `docs/report/report.md` section 2 (three reasons and the cost) | n/a | n/a | Track choice | none |
 | 51 | Report: the technology spike described | met | report section 3; ROADMAP 1a, 1b | n/a | n/a | Technology spike | none |
 | 52 | Report: deployment diagram | met | report section 4 (Mermaid diagram with the memory limits of `docker/compose.override.yml`) | n/a | n/a | Architecture | none |
@@ -73,11 +73,11 @@ them; **no** = no files that Hive could read. Report section = the planned secti
 | 55 | Report: the hardest data problems | met | report section 16 | n/a | n/a | Hardest data problems | none |
 | 56 | Report: what another track would have done differently | met | report section 17 (reasoning, not measurement) | n/a | n/a | Kafka Streams and Flink | none |
 | 57 | Report: citations SCEDC doi:10.7909/C3WD3xH1 and SCSN doi:10.7914/SN/CI | met | report section 20 (SCEDC and SCSN named with their DOIs) | n/a | n/a | Data citations | none |
-| 58 | Presentation: design and results | partial | `docs/presentation/slides.pptx` (draft: 9 main and 6 backup slides, from `scripts/p9_slides.py`), `timeline.md`, `questions.md` (ROADMAP 9f) | n/a | n/a | slides (9f) | names and numbers on the title slide; review and a full rehearsal |
+| 58 | Presentation: design and results | partial | `docs/presentation/slides.pptx` (9 main and 6 backup slides, from `scripts/p9_slides.py`, names on the title slide), `timeline.md`, `questions.md` (ROADMAP 9f, 9h) | n/a | n/a | slides (9f) | a full rehearsal |
 | 59 | Presentation: live demo of a short window, triggers and candidates arriving, queried in Hive | met | `docs/runbook.md` section 8; ROADMAP 8i (runs A and B), 8j | `demo-20261222-231515`, `demo-20261222-232433` | database `demo` (one run at a time) | Presentation | a full rehearsal from Docker Desktop closed (9f) |
 
-Counts: met 40, met with a deviation 15, partial 3, missing 1 (59 rows; missing: 49 the names and numbers; 54 met since the screenshots of 2026-12-24).
-At 9f: met 39, met with a deviation 15, partial 4, missing 1. At 9d: met 39,
+Counts: met 41, met with a deviation 15, partial 3, missing 0 (59 rows; 49 met since the names of 9h).
+At 9g: met 40, met with a deviation 15, partial 3, missing 1. At 9f: met 39, met with a deviation 15, partial 4, missing 1. At 9d: met 39,
 met with a deviation 15, partial 3, missing 2. At 9c: met 36, met with a deviation 15, partial 4, missing 4; at 9a: met 29,
 met with a deviation 16, partial 5, missing 9.
 
@@ -113,4 +113,4 @@ not a measurement.
 | 12 | UC4 MAE 2018 through the pipeline (17) | low: UC4 | text only | needs a replay builder for the training windows: not proposed |
 | 13 | Exp 5 latencies at 40 stations (42) | low | text only (7f gives 40-station lag at speed 1: 1.34-1.49 s median) | none |
 | 14 | UC1 fixture runs without a run id in a result file (1); spike proof file local (30) | low | text only (cite the tests and the ROADMAP) | none |
-| 15 | Names and student numbers (49); slides (58); clean-clone check (53); full rehearsal (59) | required, no points at risk if done | owner (49), 9e, 9f | 9e: done on 2026-12-24 up to the tests, without the cluster (runbook section 2); 9f: one full rehearsal of about 10 min from Docker Desktop closed |
+| 15 | Names and student numbers (49, **closed in 9h**); slides (58); clean-clone check (53); full rehearsal (59) | required, no points at risk if done | owner (49), 9e, 9f | 9e: done on 2026-12-24 up to the tests, without the cluster (runbook section 2); 9f: one full rehearsal of about 10 min from Docker Desktop closed |

@@ -1,11 +1,11 @@
 # Phase 9g: build the PDF of the report from docs/report/report.md, repeatable (for example after the names are added).
-#   .\scripts\report-pdf.ps1            -> out\report_pdf\report-draft.pdf
+#   .\scripts\report-pdf.ps1            -> out\report_pdf\report.pdf
 #   .\scripts\report-pdf.ps1 -Pages     -> also one PNG per page in out\report_pdf\pages\ (for checking the layout)
-#   .\scripts\report-pdf.ps1 -Name report-final
+#   .\scripts\report-pdf.ps1 -Name report-draft -> out\report_pdf\report-draft.pdf
 # No global installation: Python-Markdown and PyMuPDF in their own environment cache\venv-pdf (pinned below), mermaid.js pinned by
 # version and SHA-256 in cache\pdf, and the installed Microsoft Edge in headless mode with its own profile folder in cache\. Nothing
 # in docs\ is written; the output folder is not committed.
-param([string]$Name = 'report-draft', [switch]$Pages, [int]$TimeoutSec = 180)
+param([string]$Name = 'report', [switch]$Pages, [int]$TimeoutSec = 180)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $cache = Join-Path $root 'cache'

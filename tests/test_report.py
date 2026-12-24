@@ -1,5 +1,5 @@
-"""Phase 9b: the report draft (docs/report/report.md) links only files that exist, names only run ids that occur in a committed
-record, and holds only the three kinds of placeholder. Static; nothing is run."""
+"""Phase 9b: the report (docs/report/report.md) links only files that exist, names only run ids that occur in a committed
+record, holds no placeholder any more and names both group members with their student numbers (9h). Static; nothing is run."""
 import os
 import re
 
@@ -8,7 +8,7 @@ from conftest import ROOT
 REPORT_PATH = os.path.join(ROOT, "docs", "report", "report.md")
 REPORT = open(REPORT_PATH, encoding="utf-8").read()
 PLACEHOLDER = re.compile(r"\[\[(.*?)\]\]", re.S)
-ALLOWED = (re.compile(r"^NAMES$"), re.compile(r"^STUDENT NUMBERS$"), re.compile(r"^SCREENSHOT [a-z0-9][a-z0-9-]*: [^\[\]]+$"))
+MEMBERS = (("Tuğra Hekimoğlu", "05230000391"), ("Burak Efe Yıldız", "05240000812"))
 RUN_ID = re.compile(r"`((?:p\d[a-z0-9]*|demo)-[a-z0-9-]*[a-z0-9])`")
 
 
@@ -45,14 +45,15 @@ def test_every_run_id_of_the_report_occurs_in_a_committed_record():
         assert i[len("demo-"):] in text, i
 
 
-def test_only_the_three_placeholder_kinds_occur():
-    found = PLACEHOLDER.findall(REPORT)
-    assert "NAMES" in found and "STUDENT NUMBERS" in found
-    bad = [p for p in found if not any(a.match(p) for a in ALLOWED)]
-    assert bad == []
-    shots = [p.split(":")[0][len("SCREENSHOT "):] for p in found if p.startswith("SCREENSHOT ")]
+def test_no_placeholder_is_left_and_both_members_are_named_with_their_numbers():
+    assert PLACEHOLDER.findall(REPORT) == [] and "[[" not in REPORT and "]]" not in REPORT
+    head = REPORT[:REPORT.index("Submission:")]
+    for name, number in MEMBERS:
+        # the number stands on the same line as its name, leading zero included
+        assert f"{name}, {number}" in head, name
+        assert re.search(rf"(?<!\d){number}(?!\d)", REPORT), number
     images = set(re.findall(r"!\[[^\]]*\]\(\.\./figures/hive/([a-z0-9-]+)\.png\)", REPORT))
-    assert len(shots) + len(images) >= 12  # each screenshot is still a placeholder or now an image
+    assert len(images) >= 12  # the screenshots are images now
     # no other kind of open marker
     for marker in ("TODO", "TBD", "FIXME", "XXX", "<<", ">>"):
         assert marker not in REPORT, marker

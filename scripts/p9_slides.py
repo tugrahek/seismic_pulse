@@ -44,7 +44,7 @@ MAIN = [
     dict(kind="title",
          title="Seismic Pulse: finding, forecasting and sizing earthquakes in live seismic streams",
          body=["High Performance Data Processing, term project, Track A (Spark)",
-               "Group: [[NAMES]]", "Student numbers: [[STUDENT NUMBERS]]"],
+               "Tuğra Hekimoğlu, 05230000391", "Burak Efe Yıldız, 05240000812"],
          target="0:15",
          notes="Hello. We built Seismic Pulse, a streaming system for earthquakes. "
                "It runs on one laptop, and later you will see it work live.",

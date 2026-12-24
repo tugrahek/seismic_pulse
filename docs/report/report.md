@@ -2,9 +2,10 @@
 
 High Performance Data Processing, term project (course document v4), Track A (Spark).
 
-Group: [[NAMES]]
+Group members and student numbers:
 
-Student numbers: [[STUDENT NUMBERS]]
+- Tuğra Hekimoğlu, 05230000391
+- Burak Efe Yıldız, 05240000812
 
 Submission: 30 December 2026.
 
@@ -96,10 +97,10 @@ Hive declares external tables over them. Every job runs in its own container of 
 
 ```mermaid
 flowchart LR
-  subgraph host["Windows 11 laptop, Docker Desktop, WSL VM capped at 8 GB"]
-    subgraph prod["producers (image seismic-replay:1, 768 MiB each)"]
-      W["waveform producer<br/>2 s chunks + heartbeats"]
-      C["catalog producer<br/>publications, revisions, slot ticks"]
+  subgraph host["laptop: WSL VM, 8 GB"]
+    subgraph prod["producers"]
+      W["waveform producer<br/>2 s chunks + heartbeats<br/>seismic-replay:1, 768 MiB"]
+      C["catalog producer<br/>publications, revisions, slot ticks<br/>seismic-replay:1, 768 MiB"]
     end
     K["Kafka 4.1 (KRaft)<br/>1,280 MiB<br/>waveform topic 12 partitions,<br/>catalog 1, derived triggers 1"]
     subgraph spark["Spark 4.0.2 job containers (service spark, 2,048 MiB each)"]
@@ -130,6 +131,9 @@ flowchart LR
   HC --> NN
   DN -- "export" --> SC
 ```
+
+The outer box is the Windows 11 laptop with Docker Desktop; every container runs in its WSL VM, capped at 8 GB. The two producers
+run from the image `seismic-replay:1` with 768 MiB each.
 
 Memory limits are those of `docker/compose.override.yml` (services, 5,248 MiB together) and of the job and client scripts
 (`scripts/replay.ps1` 768m, `scripts/hive.ps1` 512m). HiveServer2 is not started while the streaming jobs run in the demo
@@ -402,8 +406,11 @@ chunk sent to ready in UC1 7.1 / 9.6 s; ready to row emitted 2.9 / 7.5 s. The la
 ![Latency parts](../figures/uc4/fig2_latency_breakdown.png)
 
 **Underestimation.** Yes, clearly. Bias by catalog bin on the Dev day (`p6-live-dev-a`, `docs/results/p6d-dev-day-bias-a.json`):
--0.10 (3.5-4.0), -0.30 (4.0-4.5), -0.57 (4.5-5.0), -1.34 (5.0+). Every M >= 5 event is estimated between 4.45 and 4.84, above the
-training maximum of 4.45 and far below the catalog.
+-0.10 (3.5-4.0), -0.30 (4.0-4.5), -0.57 (4.5-5.0), -1.34 (5.0+). In the 5-station runs (the Dev day `p6-live-dev-a` and the
+real-speed windows `p6-lat-m71-a` and `p6-lat-m64-b`) every M >= 5 event is estimated between 4.45 and 4.84, above the training
+maximum of 4.45 and far below the catalog. In the 40-station run `p7-exp1b-0706-live` the two M5 events got less: M5.5 4.35
+(alerted), M5.44 3.99 (no alert), and the M7.1 4.76 (alerted); with rule v2 and the same model (`p7k-b-r2`) the M5.44 got 3.63
+(`docs/results/p7k-reprocessing-v2.json`, `events_m5_plus`).
 
 ![Estimate against catalog magnitude](../figures/uc4/fig3_estimate_vs_catalog.png)
 

@@ -8,11 +8,13 @@ Status (2026-12-24):
 - **Done:** all four use cases (UC1 station triggers, UC2 event candidates, UC3 7-day forecasts, UC4 early magnitude) and the
   six experiments. The evidence is 14 days (2019-07-04 to 07-17, 40 stations, one live and one bounded run per day), written to
   HDFS, queried in Hive and scored with the course scorer.
-- **Results:** the report draft [docs/report/report.md](docs/report/report.md), the requirement-by-requirement check
+- **Results:** the report [docs/report/report.md](docs/report/report.md), the requirement-by-requirement check
   [docs/report/coverage.md](docs/report/coverage.md), and the result files in `docs/results/`.
-- **Open:** the names and student numbers in the report and on the slides, and a full rehearsal of the talk (interview on
-  30 December). The 16 Hive screenshots are in the report. The presentation draft and its plan are in `docs/presentation/`; a draft
-  PDF of the report is built by `scripts/report-pdf.ps1`.
+- **Group:** Tuğra Hekimoğlu (05230000391) and Burak Efe Yıldız (05240000812), named in the report and on the title slide.
+- **Submission:** the 16 Hive screenshots are in the report; its PDF is built by `scripts/report-pdf.ps1` (not committed) and
+  goes with the files of the final commit into the submission archive (2026-12-24).
+- **Open:** a full rehearsal of the talk by the owner (interview on 30 December). The slides, the talk plan and likely questions
+  are in `docs/presentation/`.
 - **Setup from a clean clone:** tested on the same computer on 2026-12-24, without starting the cluster (runbook section 2).
 - **How to run it:** the [runbook](docs/runbook.md) covers setup, daily start and stop, the jobs, the scorer, Hive, troubleshooting
   and the demo. Phases, decisions and the change log are in [docs/ROADMAP.md](docs/ROADMAP.md).

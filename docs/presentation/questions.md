@@ -44,10 +44,12 @@ from the runbook. A cause that was not proven is called a hypothesis.
 
 7. **Why is the M7.1 estimated at about 4.7?**
    The reference model `eew_magnitude` v1 is linear in three features of the first 3 s of P wave and was trained on 501 events of
-   2010-2017 with magnitudes 2.5 to 4.45, so it saturates: every M >= 5 event is estimated between 4.45 and 4.84. The M7.1 got 4.76
+   2010-2017 with magnitudes 2.5 to 4.45, so it saturates: in the 5-station runs (`p6-live-dev-a`, `p6-lat-m71-a`, `p6-lat-m64-b`)
+   every M >= 5 event is estimated between 4.45 and 4.84; in the 40-station run `p7-exp1b-0706-live` the M5.5 got 4.35 (alerted)
+   and the M5.44 3.99 (no alert). The M7.1 got 4.76
    in the real-speed run `p6-lat-m71-a` and 4.739 in the demo. A stretched v2 raised it to 6.09 but the false alarms went from 105 to
    454, so v2 was not adopted.
-   Source: report §9, §12; `docs/results/p6e-m71-a-latency.json`.
+   Source: report §9, §12; `docs/results/p6e-m71-a-latency.json`, `docs/results/p7k-reprocessing-v2.json` (`events_m5_plus`).
 
 8. **Why Avro and Parquet?**
    The course contract asks for Avro with epoch milliseconds in live runs and Parquet with TIMESTAMP columns in bounded runs; our
