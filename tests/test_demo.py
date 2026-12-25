@@ -356,7 +356,7 @@ def test_a_guard_of_demo_run_stops_only_the_containers_of_this_run():
     assert "$own = @($N.uc1, $N.uc4, $N.follow)" in stop and "@('kill', $c)" in stop and "My-Replay" in stop
     assert "compose.ps1" not in stop and "demo-stop.ps1\"" not in stop and "exit 1" in stop and "'rm'" not in stop and "'-v'" not in stop
     assert "p6.demo-$tag." in c[c.index("function My-Replay"):c.index("function Stop-All")]
-    for guard in ("UC1 memory guard", "stack guard", "power watchdog", "Get-CFreeVerdict", "dropped by", "OutOfMemoryError", "'--filter', 'event=oom'", "a service restarted"):
+    for guard in ("UC1 memory guard", "stack guard", "power watchdog", "Get-CFreeVerdict", "Get-CDropVerdict", "OutOfMemoryError", "'--filter', 'event=oom'", "a service restarted"):
         assert guard in c, guard
     assert "[double]$MinFreeGB = 4" in c and "[double]$Uc1LimitMiB = 1900" in c and "[double]$StackLimitMiB = 5632" in c
 

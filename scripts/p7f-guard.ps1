@@ -74,6 +74,22 @@ function Get-CFreeVerdict {
     }
     return [pscustomobject]@{ Abort = $false; FreeGB = $FreeGB; Reason = '' }
 }
+# 9j: the drop rule of the demo (scripts/demo-run.ps1): a drop of more than DropGB since the start of the run aborts only while less than LowGB is free now;
+# with LowGB or more free the drop gives only a note (Note) and the run goes on (the rule dates from a time when C: had less than 10 GB free)
+function Get-CDropVerdict {
+    param([double]$BeforeGB, [double]$FreeGB, [double]$DropGB = 1.0, [double]$LowGB = 20)
+    $drop = $BeforeGB - $FreeGB
+    $d = '{0:N2}' -f $drop; $f = '{0:N2}' -f $FreeGB
+    if ($drop -gt $DropGB -and $FreeGB -lt $LowGB) {
+        return [pscustomobject]@{ Abort = $true; Note = ''; DropGB = $drop; FreeGB = $FreeGB
+            Reason = "C: free dropped by $d GB since the start of the run and only $f GB are free (rule: a drop of more than $DropGB GB while less than $LowGB GB is free)" }
+    }
+    if ($drop -gt $DropGB) {
+        return [pscustomobject]@{ Abort = $false; DropGB = $drop; FreeGB = $FreeGB; Reason = ''
+            Note = "Note: C: free dropped by $d GB since the start of the run; $f GB are still free ($LowGB GB or more), so the run goes on (shown once)" }
+    }
+    return [pscustomobject]@{ Abort = $false; Note = ''; DropGB = $drop; FreeGB = $FreeGB; Reason = '' }
+}
 function Get-Uc3GuardVerdict {
     param([string]$UsageText, [double]$LimitMiB = 1900)
     return Get-ContainerGuardVerdict -UsageText $UsageText -Name 'UC3' -LimitMiB $LimitMiB

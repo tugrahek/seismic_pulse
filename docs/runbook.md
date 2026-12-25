@@ -106,10 +106,10 @@ pip cache and the images of the project were present, so both builds came from t
    ```powershell
    .\.venv\Scripts\python -B -m pytest -q -p no:cacheprovider tests
    ```
-   In the project folder, with all data and the local files of the runs: 1,294 passed and 1 skipped (a test module that needs
-   `pyspark` on the host), in about 9 minutes. **From the extracted submission archive with only the Dev files of step 6** (9i: a
-   trial archive of the files of the 9i commit, extracted into a new folder, course package extracted and checked, a new `.venv`,
-   the Docker image `seismic-replay:1` present): 1,280 passed, 15 skipped, 0 failed, in 131 s:
+   In the project folder, with all data and the local files of the runs: 1,303 passed and 1 skipped (a test module that needs
+   `pyspark` on the host), in about 11 minutes. **From the extracted submission archive with only the Dev files of step 6** (9j: a
+   trial archive of the files of the 9j commit, extracted into a new folder, course package extracted and checked, a new `.venv`,
+   the Docker image `seismic-replay:1` present): 1,289 passed, 15 skipped, 0 failed, in 329 s:
    - 13 of the skips need local files of earlier runs below `out\` (not in git: exports, run logs, training rows); one is the
      `pyspark` module.
    - `tests/test_p8d_tiebreak.py::test_real_days_offline_07_14_is_identical_to_the_course_producer_and_07_15_sends_every_duplicate`
@@ -281,7 +281,7 @@ writes one line to stderr with the exit code (the query failed or HiveServer2 is
 | Kafka exit code 137 | on every `compose stop` Kafka ends with 137 after 3.6 to 3.8 s (before the 10 s grace period), OOMKilled false; the next start recovers all logs ("no clean shutdown file", 22 to 35 s) with 0 records lost | accepted as a known item, nothing changed; Kafka needed 28 to 48 s to become healthy after a start in 8g |
 | Times in Hive | `unix_timestamp()` of a `*_ts` column depends on the session time zone; a session in another zone fails the time checks for every row | `scripts/hive.ps1` sets `hive.local.time.zone=UTC` in every connection |
 | Waveform producer crash on 07-15 | the course producer stopped with `TypeError: '<' not supported between instances of 'dict' and 'dict'` on 14 duplicate chunk starts of `CI.CLC..HHZ` (`p8-0715-live`, aborted) | that day was run with the tiebreak wrapper (`p7g.ps1 -Tiebreak`, `src/replay/waveform_tiebreak.py`); the course file stays unchanged |
-| C: free space dropped during a run | C: lost 1.32 GB inside one session (`p8-0714-bounded`, aborted, cause external) | the harnesses stop below `-MinFreeGB` and on a drop of more than 1.0 GB in one session; repeat under a new run id |
+| C: free space dropped during a run | C: lost 1.32 GB inside one session (`p8-0714-bounded`, 8.54 GB free at its start, aborted, cause external); C: lost 1.12 GB during the final steps of the owner's demo run of 2026-12-26 (`20261226-003737`, 200.94 GB free at its start, aborted, likely the screen recording, not proven) | the older phase harnesses stop below `-MinFreeGB` and on a drop of more than 1.0 GB in one session (unchanged); repeat under a new run id. The demo (`demo-run.ps1`, 9j) stops below `-MinFreeGB` (4 GB) and on a drop of more than 1.0 GB only while less than 20 GB is free; with 20 GB or more free it prints one note and goes on (see 8.1) |
 
 ## 8. Demo
 
@@ -299,6 +299,9 @@ trigger 9.6 s before the origin and an estimate of M 4.1 (rehearsal 2 of 8i). In
 ### 8.1 Before the talk
 
 - Mains power and the lid open; rclone not running; at least 4 GB free on C: (`demo-start.ps1` checks power, keep-awake and space).
+- The C: guard of `demo-run` (9j): it stops the run below 4 GB free (`-MinFreeGB`), and on a drop of more than 1.0 GB since the
+  start of the run only while less than 20 GB is free. With 20 GB or more free, a larger drop (for example from a screen
+  recording) prints one line `Note: C: free dropped by ... so the run goes on (shown once)` and the run continues.
 - Docker Desktop running. If a cluster is up from earlier work, run `.\scripts\demo-stop.ps1`.
 - No job containers of other work running: `demo-start` refuses otherwise.
 - Open a PowerShell window with a large font (the live view prints one line per event). It may start in any folder (for example

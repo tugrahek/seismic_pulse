@@ -18,7 +18,8 @@
 # when it reached the screen; a polled value never claims a better latency than its poll.
 # Guards (a hit stops ONLY this run's own containers: producers, UC1, UC2+UC4, follower; the services keep running and nothing is retried or tuned): UC1 container
 # > 1,900 MiB; stack > 5,632 MiB (every seismic-* container plus this run's producers); the power watchdog (battery, or a gap of more than 60 s between two polls);
-# C: free below -MinFreeGB (4) or a drop of more than 1.0 GB since the start; OutOfMemoryError in a job log; after the run, a restart or an OOM event of a service.
+# C: free below -MinFreeGB (4), or a drop of more than 1.0 GB since the start while less than 20 GB is free (9j, Get-CDropVerdict; with 20 GB or more free
+# the drop is shown once as a note and the run goes on); OutOfMemoryError in a job log; after the run, a restart or an OOM event of a service.
 # Logs and summaries: out\demo\demo_<tag>_* (not committed). The cluster stays up for scripts\demo-hive.ps1; stop it with scripts\demo-stop.ps1.
 # Every phase ends by itself: each wait has a limit and every external call is bounded (scripts\demo_bounded.ps1); a limit that is reached stops the run with
 # "TIMEOUT after N s: <what>" and exit code 1 (demo-start 1800 s, the jobs' start -JobReadySec, the window -LeadSeconds + 480 s, the reads 600 s each, the stops
@@ -210,7 +211,9 @@ function Guard-Tick([string]$what) {
         $script:lastDisk = $now; $cf = (Get-PSDrive C).Free / 1GB
         $vc = Get-CFreeVerdict -FreeGB $cf -MinGB $MinFreeGB
         if ($vc.Abort) { Stop-All $vc.Reason }
-        if (($script:cBefore - $cf) -gt 1.0) { Stop-All ("C: free dropped by {0:N2} GB since the start of the run (rule: 1.0 GB)" -f ($script:cBefore - $cf)) }
+        $vd = Get-CDropVerdict -BeforeGB $script:cBefore -FreeGB $cf
+        if ($vd.Abort) { Stop-All $vd.Reason }
+        if ($vd.Note -and -not $script:cDropNoted) { $script:cDropNoted = $true; Say $vd.Note }
     }
     if (($now - $script:lastOom).TotalSeconds -ge 30) {
         $script:lastOom = $now
@@ -273,8 +276,8 @@ $t0 = Get-Date; Stamp 'command_start' $t0
 Say "demo-run ${tag}: data $ws to $we (warm-up before $al sent at once, real time from $al), 5 dev stations, speed 1; topics p6.demo-$tag.*, output $($N.out), run id $($N.run_id)"
 $S.head = ((Nat 60 'git rev-parse' @('rev-parse', '--short', 'HEAD') 'git') -join '').Trim(); $S.dirty_paths = @(Nat 60 'git status' @('status', '--porcelain') 'git').Count
 $rulesBefore = (Get-FileHash -LiteralPath 'conf\rules.v1.json' -Algorithm SHA256).Hash.ToLower(); $S.rules_sha256_before = $rulesBefore
-$script:cBefore = [math]::Round((Get-PSDrive C).Free / 1GB, 2); $S.c_free_gb_start = $script:cBefore
-Say "HEAD $($S.head) ($($S.dirty_paths) changed or untracked paths); rules hash $rulesBefore; C: free $($script:cBefore) GB (guard $MinFreeGB GB and a drop of 1.0 GB)"
+$script:cBefore = [math]::Round((Get-PSDrive C).Free / 1GB, 2); $S.c_free_gb_start = $script:cBefore; $script:cDropNoted = $false
+Say "HEAD $($S.head) ($($S.dirty_paths) changed or untracked paths); rules hash $rulesBefore; C: free $($script:cBefore) GB (guard $MinFreeGB GB; a drop of more than 1.0 GB stops the run only while less than 20 GB is free)"
 if ($script:cBefore -lt $MinFreeGB) { Say 'C: below the guard: stopped'; Save-Summary; exit 3 }
 if ((Get-PowerLine) -ne 'Online') { Say 'on battery: stopped (the demo runs on mains power only)'; Save-Summary; exit 3 }
 try {

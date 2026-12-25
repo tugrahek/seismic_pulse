@@ -90,6 +90,11 @@ not rehearsed.
 - **Try 1** (tag `20261225-221647`) stopped with `TIMEOUT after 300 s waiting for both jobs to start`: the PowerShell window was
   opened from the Start menu in System32 and moved to the project with `cd`, which does not move the .NET process folder, so the OOM
   scan of the job logs looked for its relative path in System32. Since 9i the demo scripts set that folder themselves.
+- **Run of 2026-12-26** (tag `20261226-003737`, aborted, not evidence): opened in System32, then `cd` to the project, so the 9i fix
+  works; READY after 84.1 s, the M7.1 at 5 of 5 stations and M 4.7 (seen by the owner), UC1 read 5,100 of 5,100 messages, both jobs
+  stopped with exit code 0. During the final steps it stopped with `C: free dropped by 1,12 GB since the start of the run (rule: 1.0 GB)`
+  (200.94 GB free at the start); the likely cause is the owner's screen recording, not proven. Since 9j the drop stops the demo only
+  while less than 20 GB is free (otherwise one note); the changed script has not yet been run live.
 
 ## What cannot be decided without a rehearsal
 
