@@ -36,8 +36,8 @@ cluster (step 5 and everything after it), the 40-station downloads of step 6, an
 pip cache and the images of the project were present, so both builds came from the cache.
 
 1. Clone the repository and open PowerShell in it (2.2 s in the clone check).
-2. Course package: extract `course-assets-v1.zip` into the project root, so that `course-assets-v1\README.md` exists. Check it in
-   Git Bash:
+2. Course package: `course-assets-v1.zip` is the course package handed out with the assignment; it is not in git and not in the
+   submission archive. Extract it into the project root, so that `course-assets-v1\README.md` exists. Check it in Git Bash:
    ```bash
    cd course-assets-v1 && sha256sum -c --quiet SHA256SUMS
    ```
@@ -106,15 +106,15 @@ pip cache and the images of the project were present, so both builds came from t
    ```powershell
    .\.venv\Scripts\python -B -m pytest -q -p no:cacheprovider tests
    ```
-   In the project folder, with all data and the local files of the runs: 1,275 passed and 1 skipped (a test module that needs
-   `pyspark` on the host), in about 9 minutes. **In a clean clone with only the Dev files of step 6** (clone check, 342 s): 1,261
-   passed, 14 skipped, 1 failed:
-   - 13 of the skips need local files of earlier runs below `out\` (not in git: exports, run logs, training rows); the 14th is the
+   In the project folder, with all data and the local files of the runs: 1,294 passed and 1 skipped (a test module that needs
+   `pyspark` on the host), in about 9 minutes. **From the extracted submission archive with only the Dev files of step 6** (9i: a
+   trial archive of the files of the 9i commit, extracted into a new folder, course package extracted and checked, a new `.venv`,
+   the Docker image `seismic-replay:1` present): 1,280 passed, 15 skipped, 0 failed, in 131 s:
+   - 13 of the skips need local files of earlier runs below `out\` (not in git: exports, run logs, training rows); one is the
      `pyspark` module.
-   - The failure is `tests/test_p8d_tiebreak.py::test_real_days_offline_07_14_is_identical_to_the_course_producer_and_07_15_sends_every_duplicate`.
-     It runs whenever `data\waveforms` exists and the image `seismic-replay:1` is present, but it needs the 40-station files of
-     2019-07-14 and 07-15 (`p8-data.ps1`, step 6). With the Dev files only, the producer sends heartbeats and no chunks: 1,036,800
-     = 12 x 86,400 messages instead of 4,189,724.
+   - `tests/test_p8d_tiebreak.py::test_real_days_offline_07_14_is_identical_to_the_course_producer_and_07_15_sends_every_duplicate`
+     skips: it needs the 40-station files of 2019-07-14 and 07-15
+     (`.\scripts\fetch-waveforms.ps1 -Dates 2019-07-14,2019-07-15 -Stations all`).
 
 ## 3. Daily start and stop
 
@@ -184,6 +184,11 @@ feed. UC3 (7-day forecasts) runs on its own over the catalog feed. Live mode is 
 topics once. Writing into `/seismic` is append-only and needs new run ids.
 
 ### 4.1 One day of the experiment (what produced the evidence)
+
+The older phase harnesses `p4-day`, `p4-hour`, `p6b`, `p6b-day`, `p6b-recovery`, `p6d`, `p6e`, `p7c` to `p7f`, `p7g`, `p7h`, `p7i`, `p7k`,
+`p7x4`, `p8c`, `p8g-run`, `p9-exp5-day`, `recovery-test`, `uc1-recovery`, `uc2-day`, `uc2-hour` and `uc2-recovery` must be started from a
+PowerShell window opened in the project root: unlike the demo scripts, they read their logs with relative .NET paths, which a `cd`
+alone does not move. `p8d` needs only the `cd`: it starts each `p7g` session as a new process, which begins in the current location.
 
 `scripts/p7g.ps1` runs one session per call: prerequisites, guards (UC1 memory 1,900 MiB, power watchdog, OOM scan, C: free
 space), `/seismic` listings before and after, and `compose stop` at the end. It needs `-ExpectedHead`, the commit it must run on
@@ -296,7 +301,8 @@ trigger 9.6 s before the origin and an estimate of M 4.1 (rehearsal 2 of 8i). In
 - Mains power and the lid open; rclone not running; at least 4 GB free on C: (`demo-start.ps1` checks power, keep-awake and space).
 - Docker Desktop running. If a cluster is up from earlier work, run `.\scripts\demo-stop.ps1`.
 - No job containers of other work running: `demo-start` refuses otherwise.
-- Open a PowerShell window in the project root with a large font (the live view prints one line per event).
+- Open a PowerShell window with a large font (the live view prints one line per event). It may start in any folder (for example
+  from the Start menu): `cd` to the project root is enough, because the demo scripts set the process folder themselves (9i).
 - Have `docs/figures/p8e/` open in an image viewer for the Hive start (see 8.4).
 
 ### 8.2 Commands, in order

@@ -24,6 +24,8 @@ param([switch]$NoHive, [int]$DockerTimeoutSec = 300, [int]$CoreHealthSec = 300, 
 $ErrorActionPreference = 'Continue'
 $root = Split-Path -Parent $PSScriptRoot
 Set-Location $root
+[Environment]::CurrentDirectory = $root   # Set-Location does not move the .NET process folder; relative [IO.File] paths
+                                          # (Read-OomScan, ReadLines) resolve against it (rehearsal 2026-12-25, try 1)
 $py = Join-Path $root '.venv\Scripts\python.exe'
 if (-not (Get-Command docker -ErrorAction SilentlyContinue)) {
     $dir = "$env:LOCALAPPDATA\Programs\DockerDesktop\resources\bin"

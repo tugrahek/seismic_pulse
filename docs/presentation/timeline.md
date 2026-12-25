@@ -73,20 +73,32 @@ Checked against runbook section 8 and the present scripts:
 
 **Main plan: option (a).** The audience sees in Hive the rows of the run they just watched, and the counts are checked against the
 output files on screen. Its cost: it ends at about 8:00 instead of about 7:00 and leaves 1:45 of buffer instead of 2:45, and it
-depends on a completed live run. **Fallback: option (b)**, the prepared run, when the live run fails or (a) stops (below). The final
-choice is made after the rehearsal: if the whole talk with (a) does not end by about 8:30, (b) becomes the main plan.
+depends on a completed live run. **Fallback: option (b)**, the prepared run, when the live run fails or (a) stops (below).
+**Final decision after the rehearsal of 2026-12-25:** option (a) stays the main plan, option (b) the fallback.
+
+## Rehearsal of 2026-12-25
+
+The owner's demo rehearsal, values from `out\demo\` (tag `20261225-223006`, both commands with `RESULT: OK`). The spoken talk was
+not rehearsed.
+
+- **Live part** (`demo-run.ps1`), started with Docker Desktop closed (`demo-start` started it): READY after 67.1 s, end of the live
+  part after 320.1 s. 10 trigger rows, the M7.1 at 5 of 5 stations, 1 candidate, M 4.74, trigger rows equal to the reference
+  (`docs/results/p8g-m71-triggers.json`). Memory peak of the stack 4,530 MiB, 0 OOM events.
+- **Hive part** (`demo-hive.ps1`): Hive READY after 57 s, total 128.8 s, all five row counts equal to the output files. Memory peaks:
+  HiveServer2 1,256.4 MiB, stack 3,793 MiB.
+- **Live plus Hive:** 448.9 s (*derived*: the owner paused about 15 minutes between the two commands, so it was not one continuous run).
+- **Try 1** (tag `20261225-221647`) stopped with `TIMEOUT after 300 s waiting for both jobs to start`: the PowerShell window was
+  opened from the Start menu in System32 and moved to the project with `cd`, which does not move the .NET process folder, so the OOM
+  scan of the job logs looked for its relative path in System32. Since 9i the demo scripts set that folder themselves.
 
 ## What cannot be decided without a rehearsal
 
 - The spoken pace: whether 636 words fit the target times.
-- Whether the talk with option (a) ends by about 8:30, the condition for keeping (a) as the main plan.
+- Whether the talk with option (a) ends by about 8:30 (the spoken talk was not rehearsed).
 - Whether to start the core services before the talk (`demo-start.ps1 -NoHive`): READY then took 25.7 s and 29.1 s in the drills
   instead of 68.9 / 71.5 s, so the first trigger would come about 40 s earlier (*derived*, never measured in one run); the slide
   times would have to move.
-- The Hive READY time right after the live part in this order (65.2 / 66.1 s in runs A and B; 55.8 s in drill 2).
-- HiveServer2 memory when Hive starts right after the live part.
 - The time to switch windows on the room's projector, and whether the live view is readable from the back.
-- A start with Docker Desktop closed (the full rehearsal of 9f).
 
 ## If the demo fails (at most 30 seconds)
 

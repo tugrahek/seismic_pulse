@@ -34,5 +34,7 @@ def test_the_runbook_states_what_the_clean_clone_check_covered():
     rb = read("docs", "runbook.md")
     sec2 = rb.split("## 2. First-time setup from a clean clone", 1)[1].split("## 3.", 1)[0]
     assert "Tested from a clean clone on 2026-12-24" in sec2 and "Not tested from a clean clone:" in sec2
-    assert "1,261" in sec2 and "14 skipped" in sec2 and "1 failed" in sec2 and "test_p8d_tiebreak.py" in sec2
+    # 9i: the measured result from the extracted submission archive with the Dev files only replaces the 9e clone result
+    assert "From the extracted submission archive with only the Dev files of step 6" in sec2
+    assert "1,280 passed, 15 skipped, 0 failed" in sec2 and "test_p8d_tiebreak.py" in sec2 and "1,261" not in sec2
     assert "Maven" in rb.split("## 2.", 1)[0]
